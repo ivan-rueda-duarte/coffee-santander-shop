@@ -66,11 +66,13 @@ jobs:
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       # `build` valida primero los CSV (prebuild: npm run datos).
       - run: npm run build
+      # Se empaca en tar: upload-artifact descarta las carpetas vacías (p. ej. out/assets/fotografia/,
+      # que el postbuild deja sin originales) y las pruebas e2e comprueban que existan.
+      - run: tar -cf sitio-out.tar out
       - uses: actions/upload-artifact@v4
         with:
           name: sitio-out
-          path: out/
-          include-hidden-files: true
+          path: sitio-out.tar
           retention-days: 1
 
   e2e:
@@ -104,7 +106,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: sitio-out
-          path: out/
+      - run: tar -xf sitio-out.tar
       # E2E_SIN_BUILD: Playwright sirve el out/ ya construido en vez de volver a correr npm run build.
       - name: Pruebas e2e
         run: npx playwright test --shard=${{ matrix.fragmento }}/4
