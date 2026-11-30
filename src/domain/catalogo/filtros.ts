@@ -1,4 +1,3 @@
-import { formatearCOP } from "../comun/dinero";
 import { slugify } from "../comun/slug";
 import {
   estaDisponible,
@@ -267,17 +266,15 @@ export function etiquetaCafes(n: number): string {
   return `${n} ${n === 1 ? "café" : "cafés"}`;
 }
 
-/** "4 cafés", "4 cafés en Guanentá", "5 cafés en Guanentá y Comunera", "5 cafés en 3 provincias". */
 /**
- * Encabezado de un grupo por provincia: «N cafés · desde $X», con el menor `precioDesde` del grupo (el mismo de sus
- * tarjetas). Sin PUM (LEG-202). Si ningún café del grupo tiene precio, solo el contador (nunca «$∞»).
+ * Encabezado de un grupo por provincia: solo «N cafés». Sin precio ni PUM (decisión del dueño del 2026-11-30:
+ * no se habla de precio en las provincias; LEG-202 lo da por conforme). El precio va en cada tarjeta.
  */
-export function textoEncabezadoGrupo(cafes: readonly Pick<Cafe, "presentaciones">[]): string {
-  const precios = cafes.flatMap((c) => precioDesde(c) ?? []);
-  const contador = textoContador(cafes.length, []);
-  return precios.length ? `${contador} · desde ${formatearCOP(Math.min(...precios))}` : contador;
+export function textoEncabezadoGrupo(cafes: readonly unknown[]): string {
+  return textoContador(cafes.length, []);
 }
 
+/** "4 cafés", "4 cafés en Guanentá", "5 cafés en Guanentá y Comunera", "5 cafés en 3 provincias". */
 export function textoContador(n: number, nombresProvinciasElegidas: readonly string[]): string {
   const total = etiquetaCafes(n);
   const k = nombresProvinciasElegidas.length;

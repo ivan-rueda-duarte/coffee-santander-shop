@@ -153,7 +153,7 @@ function Explorador({ f, tarjetas }: { f: EstadoFiltros; tarjetas: TarjetasPorSl
                     <span aria-hidden="true" className="h-3 w-3 rounded-full border border-black/20" style={{ background: provincia?.colorHex ?? "var(--line)" }} />
                     {provincia?.nombre ?? "Otros municipios"}
                   </h3>
-                  {/* Sin PUM: resume varios cafés (LEG-202). Sin ningún precio en el grupo, solo el contador. */}
+                  {/* Sin precio: en las provincias no se habla de precio (decisión del 2026-11-30, LEG-202). */}
                   <p className="caption mt-1 text-ink-muted">{textoEncabezadoGrupo(cafes)}</p>
                   {provincia?.descripcion && <p className="body mt-2 max-w-2xl text-ink-muted">{provincia.descripcion}</p>}
                 </div>

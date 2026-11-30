@@ -246,10 +246,11 @@ describe("textos del contador", () => {
     expect(textoContador(5, ["Guanentá", "Comunera"])).toBe("5 cafés en Guanentá y Comunera");
     expect(textoContador(5, ["A", "B", "C"])).toBe("5 cafés en 3 provincias");
   });
-  it("encabezado de grupo (LEG-202): «N cafés · desde $X» con el menor «desde», sin PUM; sin precios, solo el contador", () => {
+  it("encabezado de grupo (decisión del 2026-11-30): solo «N cafés», sin precio ni PUM", () => {
     const p = (precioCop: number) => ({ gramos: 250, precioCop, disponible: true });
-    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000), p(47000)] }, { presentaciones: [p(23000)] }])).toBe("2 cafés · desde $23.000");
-    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000)] }, { presentaciones: [] }])).toBe("2 cafés · desde $30.000");
+    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000), p(47000)] }, { presentaciones: [p(23000)] }])).toBe("2 cafés");
+    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000)] }])).toBe("1 café");
+    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000)] }])).not.toMatch(/\$|desde/);
     const sinPrecio = textoEncabezadoGrupo([{ presentaciones: [] }, { presentaciones: [] }]);
     expect(sinPrecio).toBe("2 cafés");
     expect(sinPrecio).not.toMatch(/desde|∞|Infinity/);
