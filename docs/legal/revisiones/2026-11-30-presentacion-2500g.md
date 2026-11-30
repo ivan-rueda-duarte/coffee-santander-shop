@@ -1,4 +1,4 @@
-> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 0.2 — 2026-11-30 (adenda §10: PUM en el encabezado de grupo del catálogo y en el selector del carrito, LEG-202 y LEG-203).
+> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 0.3 — 2026-11-30 (adenda §10: PUM en el encabezado de grupo del catálogo y en el selector del carrito, LEG-202 y LEG-203; §7: decisiones del dueño P40 = a, P41 = b y encabezados sin precio).
 
 # Revisión LEG-192 a LEG-201: presentación de 2,5 kg de Café Casa Martínez
 
@@ -138,6 +138,11 @@ En ambos casos, con letra de al menos la mitad de la altura del precio.
 - **P41 (LEG-192): ¿se publica la presentación antes de cerrar D-31 y D-32?**
   - (a) No; se publica cuando consten el rótulo y la consulta del INVIMA. Es lo que recomienda legal.
   - (b) Sí, con aceptación escrita del riesgo, como en Café Arreboles. El lanzamiento de esa presentación queda **No conforme**.
+
+**Decisiones del dueño (2026-11-30), mensaje textual:** «1. aceptado el riesgo / 2. no hay tope de peso / 3. quitalos, no hables de precio en las provincias / 4. subelo a una rama y luego a main»
+- **P41 = (b).** El dueño acepta por escrito el riesgo de publicar la bolsa de 2,5 kg de Café Casa Martínez ($210.000) sin el rótulo (D-31) ni la consulta del INVIMA (D-32), contra la recomendación de legal. LEG-192 sigue **abierto como Bloqueante con riesgo aceptado** (igual que Café Arreboles, LEG-024/066/089/146); D-31 y D-32 siguen abiertos. El lanzamiento de esa presentación queda No conforme.
+- **P40 = (a).** Envío gratis en las siete comunas sin tope de peso: no cambian los documentos ni el código. El dueño asume el costo y el plazo máximo de 1 día hábil con pedidos grandes; sigue pendiente confirmar D-19 con el mensajero o DiDi para más de 5 kg.
+- **Encabezados de provincia:** se retira «· desde $X» (opción b del §10, conforme). En las provincias no se muestra ningún precio; el precio y el PUM quedan en cada tarjeta y en la ficha.
 
 ## 8. ¿Validación del abogado? (pregunta 5)
 
