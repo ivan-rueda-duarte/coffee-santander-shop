@@ -28,6 +28,7 @@ import {
   quitarFiltro,
   reconciliarMunicipios,
   textoContador,
+  textoEncabezadoGrupo,
   type FiltrosCatalogo,
 } from "./filtros";
 
@@ -244,5 +245,14 @@ describe("textos del contador", () => {
     expect(textoContador(4, ["Guanentá"])).toBe("4 cafés en Guanentá");
     expect(textoContador(5, ["Guanentá", "Comunera"])).toBe("5 cafés en Guanentá y Comunera");
     expect(textoContador(5, ["A", "B", "C"])).toBe("5 cafés en 3 provincias");
+  });
+  it("encabezado de grupo (LEG-202): «N cafés · desde $X» con el menor «desde», sin PUM; sin precios, solo el contador", () => {
+    const p = (precioCop: number) => ({ gramos: 250, precioCop, disponible: true });
+    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000), p(47000)] }, { presentaciones: [p(23000)] }])).toBe("2 cafés · desde $23.000");
+    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000)] }, { presentaciones: [] }])).toBe("2 cafés · desde $30.000");
+    const sinPrecio = textoEncabezadoGrupo([{ presentaciones: [] }, { presentaciones: [] }]);
+    expect(sinPrecio).toBe("2 cafés");
+    expect(sinPrecio).not.toMatch(/desde|∞|Infinity/);
+    expect(textoEncabezadoGrupo([{ presentaciones: [p(30000)] }])).not.toContain("Gramo a");
   });
 });

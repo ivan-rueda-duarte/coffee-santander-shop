@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ETIQUETA_PROCESO, ETIQUETA_TUESTE, estaDisponible, grupoDeTueste, mostrarSelloSca, precioDesde, type Cafe } from "@/domain/catalogo/tipos";
+import { ETIQUETA_PROCESO, ETIQUETA_TUESTE, estaDisponible, grupoDeTueste, mostrarSelloSca, presentacionDesde, type Cafe } from "@/domain/catalogo/tipos";
 import { formatearCOP, formatearMiles } from "@/domain/comun/dinero";
+import { formatearPum } from "@/domain/comun/precio-unidad";
 import { formatearTamano } from "@/domain/comun/contenido-neto";
 import { nombresDeVariedades } from "@/domain/marca/variedad";
 import { BotonAgregar } from "../carrito/boton-agregar";
@@ -12,7 +13,7 @@ const TAMANOS_TARJETA = "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100
 
 /** Tarjeta de café (page_style/components/ProductCard): ilustración 3:4, pastilla de provincia, sello SCA verificado, datos en silencio y un solo botón. */
 export function TarjetaCafe({ cafe }: { cafe: Cafe }) {
-  const desde = precioDesde(cafe);
+  const desde = presentacionDesde(cafe);
   const datos: [string, string][] = [
     // Modelo C (microcopy §3): la marca de la bolsa, solo cuando existe el dato.
     ["Marca", cafe.marca ?? ""],
@@ -53,9 +54,18 @@ export function TarjetaCafe({ cafe }: { cafe: Cafe }) {
           ))}
         </dl>
         <div className="ds-card__foot relative z-10">
-          <p className="ds-card__price">
-            {desde !== null ? formatearCOP(desde) : "Consultar"}
-            <small>desde</small>
+          {/* PUM bajo «desde», de esa misma presentación (diseño 2026-11-30, precio por gramo §3; LEG-194). */}
+          <p className="ds-card__price tabular-nums">
+            {desde !== null ? (
+              <>
+                <span className="sr-only">Desde </span>
+                {formatearCOP(desde.precioCop)}
+                <small aria-hidden="true">desde</small>
+                <small className="whitespace-nowrap" data-testid="pum">{formatearPum(desde.precioCop, desde.gramos)}</small>
+              </>
+            ) : (
+              "Consultar"
+            )}
           </p>
           {estaDisponible(cafe) ? <BotonAgregar cafe={cafe} /> : <Pastilla variante="agotado">Agotado</Pastilla>}
         </div>

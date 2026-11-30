@@ -110,17 +110,26 @@ test.describe("QA-029 · chips y píldoras en 14/600, dato en 12/500", () => {
   });
 
   for (const ancho of [360, 1280])
-    test(`ficha a ${ancho}: píldoras 14/600 con precio 12/500; perfiles de taza sin cambio (12/500)`, async ({ page }) => {
+    test(`ficha a ${ancho}: píldoras de presentación 14/600; filas de tamaño con tamaño y precio 14/600 y PUM 12/500; perfiles de taza sin cambio (12/500)`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 900 });
       await page.goto("/cafes/cafe-casa-martinez/");
       await page.waitForLoadState("networkidle");
       const form = page.locator("main article form").first();
       const molienda = await tipo(form.locator('input[name="molienda"] + span'));
-      const tamano = await tipo(form.locator('input[name="gramos"] + span'));
+      // Filas de tamaño (diseño 2026-11-30, precio por gramo §2, sustituye las píldoras de tamaño): tamaño 14/600 a la
+      // izquierda; precio 14/600 y «Gramo a $…» 12/500 a la derecha (12/14 = 86 % ≥ 50 %, LEG-194).
+      const tamano = await form.locator('input[name="gramos"] + span').evaluateAll((filas) =>
+        filas.map((f) => {
+          const fuente = (e: Element | null) => (e ? `${getComputedStyle(e).fontSize}/${getComputedStyle(e).fontWeight}` : null);
+          const [izq, der] = [...f.children];
+          return { texto: (f.textContent ?? "").trim(), tamano: fuente(izq.querySelector(".whitespace-nowrap")), precio: fuente(der?.querySelector(".text-sm") ?? null), pum: fuente(der?.querySelector("[data-testid=pum]") ?? null) };
+        }),
+      );
       test.info().annotations.push({ type: `pildoras-${ancho}`, description: JSON.stringify({ molienda, tamano }) });
       expect(molienda.map((m) => m.texto)).toEqual(["Grano", "Molido"]);
       esperarRotuloYDato(molienda, false);
-      esperarRotuloYDato(tamano, true);
+      expect(tamano.length).toBeGreaterThan(0);
+      for (const t of tamano) expect(t, t.texto).toEqual({ texto: t.texto, tamano: "14px/600", precio: "14px/600", pum: "12px/500" });
       const perfiles = await page.locator("main li.ds-tag--outline").evaluateAll((els) => els.map((e) => `${(e.textContent ?? "").trim()} ${getComputedStyle(e).fontSize}/${getComputedStyle(e).fontWeight}`));
       test.info().annotations.push({ type: `perfiles-${ancho}`, description: JSON.stringify(perfiles) });
       expect(perfiles.length).toBeGreaterThan(0);
@@ -130,7 +139,7 @@ test.describe("QA-029 · chips y píldoras en 14/600, dato en 12/500", () => {
 
 test.describe("QA-029 · centrado de las píldoras de la ficha", () => {
   for (const ancho of [360, 1280])
-    test(`a ${ancho}: «Grano» y «Molido» centrados en vertical (≤ 1 px); tamaños de dos líneas centrados en horizontal`, async ({ page }) => {
+    test(`a ${ancho}: «Grano» y «Molido» centrados en vertical (≤ 1 px); filas de tamaño con sus dos columnas centradas en vertical`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 900 });
       await page.goto("/cafes/cafe-casa-martinez/");
       await page.waitForLoadState("networkidle");
@@ -166,16 +175,35 @@ test.describe("QA-029 · centrado de las píldoras de la ficha", () => {
           }),
         );
       const una = await medir('input[name="molienda"] + span');
-      const dos = await medir('input[name="gramos"] + span');
+      // Filas de tamaño (diseño 2026-11-30, precio por gramo §2): ya no son píldoras centradas en horizontal; tamaño a la
+      // izquierda y precio + PUM a la derecha, cada columna centrada en vertical (items-center), fila ≥ 44 px.
+      const dos = await form.locator('input[name="gramos"] + span').evaluateAll((filas) =>
+        filas.map((f) => {
+          const caja = f.getBoundingClientRect();
+          const centro = caja.top + caja.height / 2;
+          return {
+            texto: (f.textContent ?? "").trim(),
+            alto: caja.height,
+            desvios: [...f.children].map((c) => {
+              const r = c.getBoundingClientRect();
+              return Math.abs(r.top + r.height / 2 - centro);
+            }),
+            izquierda: f.children[0].getBoundingClientRect().left - caja.left,
+            derecha: caja.right - f.children[f.children.length - 1].getBoundingClientRect().right,
+          };
+        }),
+      );
       test.info().annotations.push({ type: `centrado-${ancho}`, description: JSON.stringify({ una, dos }) });
       for (const p of una) {
         expect(p.alto, p.texto).toBeGreaterThanOrEqual(44);
         expect(Math.abs(p.arriba - p.abajo), `${p.texto}: arriba ${p.arriba} / abajo ${p.abajo}`).toBeLessThanOrEqual(1);
       }
+      expect(dos.length).toBeGreaterThan(0);
       for (const p of dos) {
-        expect(p.centros.length, p.texto).toBeGreaterThanOrEqual(2);
-        for (const c of p.centros) expect(Math.abs(c - p.centroCaja), `${p.texto}: centro horizontal`).toBeLessThanOrEqual(1);
-        expect(Math.abs(p.arriba - p.abajo), `${p.texto}: vertical`).toBeLessThanOrEqual(1);
+        expect(p.alto, p.texto).toBeGreaterThanOrEqual(44);
+        for (const d of p.desvios) expect(d, `${p.texto}: columna centrada en vertical`).toBeLessThanOrEqual(1);
+        // px-4 + borde de 1 px a cada lado: tamaño pegado a la izquierda y precio a la derecha.
+        expect(Math.abs(p.izquierda - p.derecha), `${p.texto}: márgenes laterales iguales`).toBeLessThanOrEqual(1);
       }
     });
 });

@@ -121,8 +121,15 @@ export function grupoDeTueste(t: Tueste): GrupoTueste {
 
 /** Precio "desde": la presentación más barata. null si no hay presentaciones. */
 export function precioDesde(cafe: Pick<Cafe, "presentaciones">): number | null {
-  const precios = cafe.presentaciones.map((p) => p.precioCop);
-  return precios.length ? Math.min(...precios) : null;
+  return presentacionDesde(cafe)?.precioCop ?? null;
+}
+
+/**
+ * Presentación de «desde»: la de menor precio entre todas (disponibles o no, como `precioDesde`); con empate, la
+ * primera en el orden del catálogo. Así «desde» y su PUM salen siempre de la misma fila (diseño 2026-11-30, precio por gramo §1).
+ */
+export function presentacionDesde(cafe: Pick<Cafe, "presentaciones">): Presentacion | null {
+  return cafe.presentaciones.reduce<Presentacion | null>((min, p) => (min === null || p.precioCop < min.precioCop ? p : min), null);
 }
 
 /** Un café se puede comprar si al menos una presentación está disponible. */

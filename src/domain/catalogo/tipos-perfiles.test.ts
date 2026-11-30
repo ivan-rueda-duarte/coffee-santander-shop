@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BARICHARA, crearCafe, SOCORRO } from "../pruebas/fixtures";
 import { perfilDeNota, perfilesDeNotas } from "./perfiles";
-import { estaDisponible, grupoDeTueste, mostrarSelloSca, precioDesde } from "./tipos";
+import { estaDisponible, grupoDeTueste, mostrarSelloSca, precioDesde, presentacionDesde } from "./tipos";
 
 describe("perfiles de taza", () => {
   it("traduce notas sin importar tildes ni mayúsculas", () => {
@@ -30,6 +30,14 @@ describe("datos derivados del café", () => {
   it("precio desde es la presentación más barata", () => {
     expect(precioDesde(SOCORRO)).toBe(25000);
     expect(precioDesde({ presentaciones: [] })).toBeNull();
+  });
+  it("presentacionDesde: la más barata (agotada o no) y, con empate, la primera; precioDesde sale de ella", () => {
+    const p = (gramos: number, precioCop: number, disponible = true) => ({ gramos, precioCop, disponible });
+    expect(presentacionDesde({ presentaciones: [p(250, 30000), p(500, 47000), p(2500, 210000)] })).toEqual(p(250, 30000));
+    expect(presentacionDesde({ presentaciones: [p(250, 30000, false), p(500, 25000, false)] })).toEqual(p(500, 25000, false));
+    expect(presentacionDesde({ presentaciones: [p(250, 30000), p(500, 30000)] })).toEqual(p(250, 30000));
+    expect(presentacionDesde({ presentaciones: [] })).toBeNull();
+    expect(precioDesde({ presentaciones: [p(500, 47000), p(250, 30000)] })).toBe(30000);
   });
   it("disponible si alguna presentación lo está", () => {
     expect(estaDisponible(SOCORRO)).toBe(true);
