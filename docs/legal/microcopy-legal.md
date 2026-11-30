@@ -1,6 +1,8 @@
-> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.12 — 2026-11-19.
+> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.13 — 2026-11-30.
 
 # Microcopy legal
+
+**Aviso de la v1.13 (2026-11-30, LEG-192 a LEG-201).** Nueva §10: contenido neto (una sola forma: `250 g`, `500 g`, `1 kg`, `2,5 kg`; nunca `2.500 g`) y precio por unidad de medida (`Gramo a $…`) en todas las presentaciones. §2 «Cómo pedir», paso 1, y §5.5, línea de producto, ajustados. D1 a D4 no cambian.
 
 **Aviso de la v1.12 (2026-11-19, LEG-188 a LEG-191).** El pedido se vacía en el navegador tras un clic válido en «Enviar por WhatsApp», después de abrir `wa.me`. §9.5, regla 4, reescrita; §9.1 y §9.4 ajustadas; §9.6 nueva (vista «Mensaje listo»). D1 a D4, la plantilla D5 §6.4 y la constancia **no cambian**. No requiere validación del abogado; se le informa antes de publicar.
 
@@ -108,7 +110,7 @@ Decisión del dueño (2026-11-06): sin número de solicitud («N.° DS-…» del
 | Historia, párrafo 2, **variante B** | `Desde {ciudad_despacho} los enviamos a todo Colombia. En cada café te contamos de dónde viene: la provincia, el municipio, la altitud, la variedad y el proceso.` |
 | Historia, regla de la lista del párrafo 2 (v1.8, LEG-139) | Cada dato de la lista (provincia, municipio, altitud, variedad, proceso) se nombra **solo si todos los cafés activos lo traen**, en ese orden, unidos con comas y «y» antes del último. Si ninguno cumple, el párrafo 2 termina en `… a todo Colombia.` La variante A exige `marca` **y** `fabricante` en todos los cafés activos (LEG-070); basta un café sin uno de ellos para usar la variante B en los **dos** párrafos. Con Sanity, el texto editorial que lo reemplace se revisa con los mismos criterios antes de publicar. |
 | Historia, proceso | *(sin pasos; el bloque «Del cafetal a la taza» no se muestra)* |
-| «Cómo pedir», paso 1 | `Cada café viene en bolsa de {tamaños}, en grano entero o molido, tal como lo empaca su fabricante. El precio de cada bolsa está en su tarjeta y en su ficha.` |
+| «Cómo pedir», paso 1 (v1.13, LEG-199) | `Los cafés vienen en bolsas de {tamaños}, en grano o molido, según el café y tal como los empaca su fabricante. Los tamaños, la presentación y el precio de cada café están en su tarjeta y en su ficha.` `{tamaños}` con la regla de §10.1, unidos con comas y «o» antes del último (hoy, con 2,5 kg: `250 g, 500 g o 2,5 kg`). Sustituye «Cada café viene en bolsa de {tamaños}…», que es falso si un tamaño no existe en todos los cafés |
 | «Cómo pedir», paso 2 | `Completas tus datos de envío y se abre WhatsApp con tu solicitud de compra ya escrita. Con ese mensaje nos pides el pedido; queda en firme cuando aceptas el total en el chat.` |
 | «Cómo pedir», paso 3 | `Despachamos desde {ciudad_despacho} a todo Colombia. Ves el envío en tu carrito; si hay que cotizarlo, te lo confirmamos antes de que pagues. Pagas con {formas de pago}.` Con la configuración actual (v1.7), exacto: `… Pagas con transferencia Bre-B.` Regla de `{formas de pago}` (v1.1, LEG-103): cada forma tal como está en `formas_pago` de `data/config.csv`, con **solo la primera letra** en minúscula (nunca `toLowerCase` del texto completo: «Bre-B» es nombre propio); se unen con «o», no con «y» («a o b»; con tres o más, «a, b o c»), porque el cliente paga con una de ellas |
 | Historia, foto de respaldo (`secciones-inicio.tsx`, cuando Sanity no trae foto) | Texto alternativo: `Montañas verdes con cultivos en ladera, un camino de tierra y nubes bajas.` Crédito: **ninguno** (`credito: ""`, sin `figcaption`). Mientras el dueño no confirme autor, lugar y permiso de uso (LEG-104, P24), no se dice «Santander», «cafetal», «finca», «niebla de la mañana» ni «De Santander» como crédito. Cuando lo confirme: `Foto: {autor} · {municipio}, Santander · {año}` (solo con los tres datos) |
@@ -233,7 +235,7 @@ Exige la norma identificar al vendedor con dirección de notificación judicial 
 ```
 ¡Hola, {nombre_tienda}! Envío mi solicitud de compra para que me confirmen el total con el envío.
 
-• {Café} ({provincia}) — {Grano entero | Molido} — {250 | 500} g × {cantidad} = {$ valor}
+• {Café} ({provincia}) — {Grano entero | Molido} — {tamaño según §10.1} × {cantidad} = {$ valor}
 (una línea por producto)
 
 Subtotal de productos: {$ subtotal} (IVA del 5 % incluido)
@@ -557,3 +559,33 @@ Se muestra en `/pedido/` tras un clic válido, con la copia del mensaje en memor
 El número DS **no** se muestra fuera del mensaje (LEG-191): queda en «Ver el mensaje», en lo copiado y en WhatsApp. Si algún día se muestra, solo como `Número de tu solicitud: {DS}`, nunca «Número de pedido».
 
 **Exige la norma:** que el cliente sepa que aún no ha comprado y qué sigue (Ley 1480, art. 23; D1 §5 y §6); que los datos personales no se guarden donde D2 §2 dice que no se guardan (Ley 1581, art. 4; LEG-149). **Se recomienda:** el reintento con el mismo DS y «Recuperar el pedido».
+
+## 10. Contenido neto y precio por unidad de medida (v1.13; LEG-192 a LEG-201)
+
+Revisión: `revisiones/2026-11-30-presentacion-2500g.md`.
+
+### 10.1 Contenido neto (tamaño de la bolsa)
+
+| Regla | Texto o forma |
+|---|---|
+| Fuente | La cantidad nominal impresa en la bolsa. Sin rótulo verificado, el tamaño no se publica |
+| Menos de 1000 g | `{g} g`, p. ej. `250 g`, `500 g` |
+| 1000 g o más | `{kg con coma decimal, sin ceros finales} kg`, p. ej. `1 kg`, `2,5 kg` |
+| Siempre | Símbolos `g` y `kg` en minúscula, sin punto ni plural; espacio no separable entre cifra y símbolo |
+| Nunca | `2.500 g` (punto en una cantidad), `2500 g` en la interfaz, `Kg`, `kgs`, `kilos`, `≈`, `aprox.` |
+| Dónde | Píldora «Tamaño», «Tamaños» de la tarjeta, carrito, resumen, mensaje de WhatsApp, avisos, `aria-label`, «Cómo pedir», `offers[].name` del JSON-LD |
+| Fila opcional de la ficha | `Contenido neto: {tamaño}` |
+
+**Exige la norma:** contenido neto en masa y en unidades SI, sin expresiones ambiguas ni «peso aproximado» (Res. 5109 de 2005, nums. 5.3.1 y 5.3.2 b; Circular Única SIC, Título VI, nums. 2.4.1.3 y 2.5.1, según la Res. 32209 de 2020); información clara y que no contradiga el rótulo (Ley 1480, art. 23). **Se recomienda:** la elección entre g y kg (una sola forma en todo el sitio). La regla de marca «miles con punto» vale para pesos colombianos, no para cantidades.
+
+### 10.2 Precio por unidad de medida (PUM)
+
+| Dónde | Texto exacto | Cuándo |
+|---|---|---|
+| Ficha, junto al precio de cada píldora de «Tamaño» (también agotadas con precio) | `Gramo a ${valor}` | Siempre que se muestre el precio de la presentación |
+| Tarjeta del catálogo, junto a `desde {$}` | `Gramo a ${valor}` de esa misma presentación | Siempre que se muestre «desde» |
+| Carrito, resumen, mensaje de WhatsApp | — (no se muestra) | — |
+
+`{valor}` = precio de la bolsa ÷ gramos, **truncado** a dos decimales (`floor(precio × 100 / gramos)` centavos), con coma decimal y punto de miles si llega a 1.000. Ejemplos: $30.000 / 250 g → `Gramo a $120,00`; $210.000 / 2,5 kg → `Gramo a $84,00`. Unidad única para todo el café: gramo. Letra de al menos el 50 % de la altura del precio y contigua a él. Nunca acompañado de «ahorra», «mayorista» ni porcentajes.
+
+**Exige la norma:** Circular Única SIC, Título II, num. 2.3.3 (Circular Externa 011 de 2020), aplicable a ventas a distancia y comercio electrónico de preempacados de más de 50 g; Ley 1480, art. 26 (`VERIFICAR` el texto vigente del numeral en la sede de la SIC).
