@@ -72,13 +72,39 @@ Nunca inventes NIT, razón social, fincas, puntajes, registros INVIMA, textos le
 - Si algo contradice el código o los documentos, detente y pregunta.
 - Al cerrar cada fase: resumen de 5 líneas, qué quedó pendiente y la siguiente fase. Espera "sigue".
 
+## Tamaño del cambio y agentes que intervienen
+
+Antes de lanzar agentes, clasifica el cambio. Un cambio pequeño no pasa por la ronda completa de cuatro agentes ni por toda la suite e2e.
+
+| Tamaño | Ejemplos | Diseño | Desarrollo | QA | Legal |
+|---|---|---|---|---|---|
+| **S** (dato o texto) | precio o disponibilidad de una presentación existente, existencia, texto no legal, foto; en `data/*.csv` o contenido | no | la sesión principal, sin subagente | ronda acotada | solo con disparador legal |
+| **M** (interfaz o función acotada) | un componente, un filtro, un ajuste de una pantalla | solo si cambia la apariencia | `desarrollador-fullstack` | ronda acotada | solo con disparador legal |
+| **L** (flujo crítico o lanzamiento) | checkout o pedido, consentimientos, textos legales, flujo nuevo, antes de un lanzamiento | sí | sí | ronda completa | sí (revisión y dictamen) |
+
+**Disparadores legales.** Si el cambio toca cualquiera de estos puntos, interviene `legal-cumplimiento`, sea S, M o L:
+- `docs/legal/**`, `src/domain/legal/**` o el texto de casillas, consentimientos y aviso de privacidad.
+- Datos del vendedor (`razon_social`, `nit`, `domicilio`, `direccion_notificacion`, correos, `matricula_mercantil`, `representante_legal` en `data/config.csv`) o el pie.
+- `version_*`, `fecha_*`, `iva_tarifa` o `medios_pago` en `config.csv`; la forma de mostrar precios e impuestos.
+- Una presentación o tamaño nuevo, o un cambio en la forma de mostrar el precio o el precio por unidad de medida (PUM).
+- Envíos, plazos, tarifas, devoluciones, retracto o garantía (`tarifas_envio.csv`, `zonas_envio.csv`, `plazos_envio.csv`, `/envios/`).
+- Datos personales: campos del formulario, `localStorage`, analítica, mensaje de WhatsApp (`src/domain/pedido/`).
+- Promociones o envío gratis (`envio_gratis_*`, `comunas_envio_gratis.csv`).
+- Rotulado y afirmaciones: `marca`, `fabricante`, `fabricante_expresion`, `nsa`, `titular_nsa`, puntaje SCA, origen, altitud, notas de cata, historias, metadatos y JSON-LD; activar un café (`activo`).
+
+Cambiar solo el precio de una presentación que ya existe no dispara legal, salvo que cambie la forma de mostrarlo.
+
+**En paralelo.** Lo que no depende entre sí se lanza en el mismo mensaje: diseño y legal al inicio; QA y la verificación legal al final.
+
+**Rondas completas.** La revisión legal integral y la ronda completa de `qa-pruebas` se mantienen antes de cada lanzamiento y en todo cambio L; no en cada S o M.
+
 ## Agentes del proyecto
 
 Definiciones en `agents/` (fuente editable, copiadas a `.claude/agents/`); guía de uso y flujo en `agents/AGENTES-README.md`.
 
-- Diseño y marca: `disenador-marca`. Toda pantalla nueva o cambio visual pasa primero por él. Especificaciones en `docs/diseno/`.
+- Diseño y marca: `disenador-marca`. Toda pantalla nueva o cambio visual pasa primero por él (un cambio de dato o de texto sin cambio de apariencia, no). Especificaciones en `docs/diseno/`.
 - Código: `desarrollador-fullstack`. Sigue docs/PROMPT-V2.md; pide confirmación antes de cualquier acción remota.
-- Pruebas: `qa-pruebas`. Se ejecuta después de cada cambio y antes de cada merge; no corrige código de producción.
+- Pruebas: `qa-pruebas`. Se ejecuta después de cada cambio (ronda acotada en S y M, completa en L y antes de lanzar); no corrige código de producción.
 - Legal: `legal-cumplimiento`. Redacta los documentos legales en docs/legal/ y revisa todo el contenido del sitio con dictamen (LEG-### en docs/legal/revisiones/); nada legal se publica sin aprobación del abogado responsable.
 - Ciclo de defectos: qa-pruebas reporta → desarrollador-fullstack corrige y marca "Corregido — pendiente verificación" → qa-pruebas verifica y cierra.
 - Ningún agente inventa datos de negocio: usan TODO(dato) en docs/PENDIENTES.md.
