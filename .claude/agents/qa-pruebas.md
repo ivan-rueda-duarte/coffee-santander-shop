@@ -27,6 +27,7 @@ El tamaño del cambio (S, M o L) lo define `CLAUDE.md` («Tamaño del cambio y a
 2. `npm run datos` si el cambio toca `data/`.
 3. `npm run build` y `npm run e2e:cambios` (Playwright solo con los archivos de `e2e/` que cambiaron o que importan algo que cambió).
 4. Las specs de `e2e/` que mencionen la ruta, el slug, la columna del CSV o el componente tocado: búscalas con `grep -rlE "<slug>|<ruta>|<Componente>" e2e/` y córrelas con `npx playwright test <archivos>`.
+   Si el cambio es un valor de `data/*.csv` (precio, disponibilidad), busca también el valor viejo y el nuevo tal como se ven en la página (`grep -rlE "30\.000|30000" e2e/`): esas specs lo tienen escrito y son las que pueden romperse. Buscar solo por el slug de un café muy usado elige casi toda la suite. Los pasos 1 y 3 no eligen nada cuando solo cambia un CSV (no está en el grafo de importaciones), y Vitest corre todo si cambió `package.json` o su configuración.
 5. Reporte corto: una entrada de pocas líneas (comandos, conteos, veredicto) en `docs/qa/AAAA-MM-DD-acotadas.md`, añadida al final si ya existe ese día. Abre `QA-###` solo si hay defecto.
 
 **Ronda completa** (L, antes de un lanzamiento o despliegue con cambios L, o cuando el usuario la pida): todo lo de «Qué pruebas», la suite e2e entera (`npm run e2e`), `npx vitest run --coverage` con la cobertura mínima de 90 % y el reporte con el formato de abajo.
