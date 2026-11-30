@@ -12,6 +12,12 @@ El sitio es estático: `npm run build` genera la carpeta `out/` y GitHub Pages l
 
 Un cambio de precio o de disponibilidad no se ve hasta que termine el despliegue (unos 2 a 3 minutos).
 
+## Comprobaciones (CI)
+
+`ci.yml` corre en paralelo tres trabajos: *rápidas* (lint, tipos y pruebas unitarias con cobertura), *construir* (un solo `npm run build`, que se guarda como artefacto) y *e2e* (Playwright en 4 fragmentos que sirven ese mismo `out/`). Para correr un fragmento en local: `npm run build && E2E_SIN_BUILD=1 npx playwright test --shard=1/4`.
+
+`deploy.yml` no se dispara con un push que solo cambia `docs/qa/`, `e2e/`, `agents/`, `.claude/`, `README.md` o `AGENTS.md`; si hace falta publicar igual, *Actions → Desplegar a GitHub Pages → Run workflow*.
+
 ## Primera vez
 
 Estos pasos se hacen en GitHub; el código del repositorio no los ejecuta.

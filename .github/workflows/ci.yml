@@ -1,7 +1,12 @@
 name: Comprobaciones
 
 # Se ejecuta en cada pull request y en cada push a una rama que no sea main
-# (main ya pasa por las mismas comprobaciones en deploy.yml).
+# (main pasa por lint, typecheck y pruebas unitarias en deploy.yml).
+#
+# Tres trabajos en paralelo para que el resultado llegue antes:
+#   rapidas    → lint, typecheck y pruebas unitarias con cobertura (umbral en vitest.config.mts)
+#   construir  → npm run build una sola vez; sube out/ como artefacto
+#   e2e        → Playwright repartido en 4 fragmentos que sirven el mismo out/ (no reconstruyen)
 on:
   pull_request:
   push:
@@ -15,9 +20,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  comprobar:
+  rapidas:
+    name: Lint, tipos y pruebas unitarias
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,17 +35,86 @@ jobs:
       - run: npm run typecheck
       - name: Pruebas unitarias (cobertura mínima de domain/ en vitest.config.mts)
         run: npx vitest run --coverage
+
+  construir:
+    name: Construir el sitio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Variantes de fotos (npm run fotos): solo se reutilizan si las fotos y el script no cambiaron.
+      # El checkout deja los originales con fecha de hoy y el script regeneraría todo, por eso se
+      # actualiza la fecha de las variantes restauradas.
+      - name: Caché de fotos responsivas
+        id: cache-fotos
+        uses: actions/cache@v4
+        with:
+          path: public/fotos-optimizadas
+          key: fotos-${{ hashFiles('public/**', '!public/fotos-optimizadas/**', 'tools/fotos-responsivas.ts', 'src/ui/fotos-responsivas.ts', 'package-lock.json') }}
+      - if: steps.cache-fotos.outputs.cache-hit == 'true'
+        run: find public/fotos-optimizadas -type f -exec touch {} +
+      - name: Caché de compilación de Next.js
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'data/**', 'docs/legal/**') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      # `build` valida primero los CSV (prebuild: npm run datos).
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sitio-out
+          path: out/
+          include-hidden-files: true
+          retention-days: 1
+
+  e2e:
+    name: Pruebas e2e (${{ matrix.fragmento }}/4)
+    needs: construir
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        fragmento: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Caché del navegador de Playwright
+        id: cache-playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Instalar Chromium
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
-      # Playwright construye el sitio (npm run build) y lo sirve desde out/, como lo hará GitHub Pages.
+      - name: Instalar dependencias del sistema para Chromium
+        if: steps.cache-playwright.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: sitio-out
+          path: out/
+      # E2E_SIN_BUILD: Playwright sirve el out/ ya construido en vez de volver a correr npm run build.
       - name: Pruebas e2e
-        run: npm run e2e
+        run: npx playwright test --shard=${{ matrix.fragmento }}/4
         env:
           CI: "true"
+          E2E_SIN_BUILD: "1"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: informe-playwright
+          name: informe-playwright-${{ matrix.fragmento }}
           path: |
             playwright-report/
             test-results/
