@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { enviarPorWhatsapp, estadoEnvioGratisE2E } from "./ayudas";
+import { enviarPorWhatsapp, estadoEnvioGratisE2E, puntoEnProvincia } from "./ayudas";
 
 // Ronda QA 2026-11-30: tamaño de 2500 g con formato único de contenido neto (LEG-195, microcopy §10.1), textos T1/T2
 // de /envios/ y T3 de «Cómo pedir» (LEG-196/197/199), y precio por gramo «Gramo a $X,XX» en ficha y tarjeta (LEG-194,
@@ -508,4 +508,61 @@ test.describe("QA-040: el orden elegido antes de que llegue el JS se conserva", 
       await expect(page.getByRole("heading", { level: 3, name: /^Provincia/ })).toHaveCount(0);
       await expect(page.locator("#catalogo article h3, main article h3").first()).toContainText("Arreboles"); // 1.700 m
     });
+});
+
+// Ronda 2 (2026-11-30): decisión del dueño «no hables de precio en las provincias». El encabezado de grupo del
+// catálogo lo cubre «tarjetas en / y /cafes/»; aquí, las páginas /provincias/*/ y la tarjeta del mapa. Las tarjetas de
+// café sí llevan precio y PUM (control positivo).
+const PRECIO = /\$\s?\d|gramo a|desde\s+\$/i;
+
+test.describe("Sin precio en provincias ni en el mapa (decisión del dueño del 2026-11-30)", () => {
+  test("/provincias/*/: fuera de las tarjetas de café no hay precio ni PUM, tampoco en title, description ni og", async ({ page }) => {
+    // Las rutas salen del build (generateStaticParams solo crea las provincias con cafés).
+    const rutas = readdirSync("out/provincias").map((s) => `/provincias/${s}/`);
+    expect(rutas.length, "enlaces a páginas de provincia").toBeGreaterThan(0);
+    for (const ruta of rutas) {
+      await page.goto(ruta);
+      const { fuera, conPrecio, tarjetas } = await page.locator("main").evaluate((main) => {
+        const copia = main.cloneNode(true) as HTMLElement;
+        const lis = [...copia.querySelectorAll("li")].filter((li) => li.querySelector(':scope > article a[href*="/cafes/"]'));
+        const conPrecio = lis.filter((li) => /\$\s?\d/.test(li.textContent ?? "")).length;
+        lis.forEach((li) => li.remove());
+        return { fuera: (copia.textContent ?? "").replace(/\s+/g, " "), conPrecio, tarjetas: lis.length };
+      });
+      expect(tarjetas, `${ruta}: tarjetas de café`).toBeGreaterThan(0);
+      expect(conPrecio, `${ruta}: las tarjetas sí llevan precio`).toBe(tarjetas);
+      expect(fuera, `${ruta}: texto fuera de las tarjetas`).not.toMatch(PRECIO);
+      const meta = [
+        await page.title(),
+        (await page.locator('meta[name="description"]').getAttribute("content")) ?? "",
+        (await page.locator('meta[property="og:description"]').getAttribute("content")) ?? "",
+      ].join(" | ");
+      expect(meta, `${ruta}: metadatos`).not.toMatch(PRECIO);
+    }
+  });
+
+  test.describe("mapa con el dedo (360 px)", () => {
+    test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+    test("la tarjeta de cada provincia con cafés y las etiquetas del mapa no llevan precio", async ({ page }) => {
+      await page.goto("/");
+      await page.locator("#mapa").scrollIntoViewIfNeeded();
+      const mapa = page.locator("#mapa");
+      expect((await mapa.textContent()) ?? "", "texto del mapa").not.toMatch(PRECIO);
+      const etiquetas = await mapa.locator("[aria-label]").evaluateAll((es) => es.map((e) => e.getAttribute("aria-label") ?? "").join(" | "));
+      expect(etiquetas, "aria-label del mapa").not.toMatch(PRECIO);
+      const slugs = await page.locator('g[data-provincia][role="button"]').evaluateAll((gs) => gs.map((g) => g.getAttribute("data-provincia") ?? ""));
+      expect(slugs.length, "provincias con cafés en el mapa").toBeGreaterThan(0);
+      for (const slug of slugs) {
+        await page.locator("#mapa").scrollIntoViewIfNeeded();
+        const { x, y } = await puntoEnProvincia(page, slug);
+        await page.touchscreen.tap(x, y);
+        const tarjeta = page.getByRole("dialog", { name: /Provincia de/ });
+        await expect(tarjeta, `tarjeta de ${slug}`).toBeVisible();
+        await expect(tarjeta).toContainText(/\d+ caf(é|és)/);
+        expect((await tarjeta.textContent()) ?? "", `tarjeta de ${slug}`).not.toMatch(PRECIO);
+        await page.keyboard.press("Escape");
+        await expect(tarjeta).toBeHidden();
+      }
+    });
+  });
 });

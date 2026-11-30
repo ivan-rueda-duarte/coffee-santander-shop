@@ -160,3 +160,44 @@ Sin cambios de paridad. La v1 vendía 250 y 500 g y no mostraba PUM. La v2 agreg
 ## Corrida final
 
 `npm run e2e -- --trace off` sobre el estado commiteado (CSV sin el precio de 2,5 kg) más el spec nuevo y los ajustes de pruebas de esta ronda: **661 pasan, 7 fallan, 78 omitidas** (4,4 min). Las 7 fallas son las esperadas: QA-038 (3), QA-039 (2) y QA-040 (2, criterio de cierre). `docs/qa/capturas/` restaurado después de la corrida; `data/catalogo.csv` sin cambios.
+
+## Ronda 2 (2026-11-30)
+
+Rama `main`, HEAD `72c1104` (sobre la ronda 1 `ed4cf25`: `0484d9b` decisiones del dueño, `08fd56b` encabezados de provincia sin precio, `72c1104` Casa Martínez con `precio_2500g = 210000`, P41 = b). Chromium de Playwright, Linux. El `next dev` del puerto 3000 no se tocó; `data/catalogo.csv` es el del repositorio (ya trae el precio de 2,5 kg, así que el bloque de 2,5 kg del spec corre contra `out/` sin variables).
+
+### Revisión de los ajustes del desarrollador al spec
+
+- **`CSV_CON_2500` `{8}` → `{7}`: aceptado.** Tras `slug,` vienen `nombre, marca, fabricante, fabricante_expresion, precio_250g, precio_500g, precio_1000g` (7 campos con su coma) y luego `precio_2500g`. Con `{8}` la expresión consumía `precio_2500g` y buscaba un número en `agotados` (vacío): nunca detectaba el precio. Error mío de la ronda 1. Limitación conocida: la expresión supone que `nombre`, `marca` y `fabricante` no llevan comas entre comillas (hoy no las llevan).
+- **Encabezado de grupo `main h3 + p.caption` con `/^\d+ caf(é|és)$/`: aceptado.** Es más estricto que la versión anterior (antes solo prohibía PUM; ahora prohíbe cualquier texto además del contador) y exige al menos un encabezado, así que no pasa en vacío.
+
+### Sin precio en provincias ni en el mapa
+
+Revisión de código: `/provincias/[slug]/` (`pagina-provincia.tsx`) solo muestra precio dentro de `TarjetaCafe`; sus metadatos (`title`, `description`, `og`) no usan precio; la tarjeta del mapa (`tarjeta-provincia.tsx`) muestra nombre, descripción, «N cafés» y los nombres de los cafés; los `aria-label` del mapa son «Provincia de X, N cafés». Ningún componente de `src/ui/componentes/mapa/` importa precio ni PUM.
+
+Prueba nueva en el spec (bloque «Sin precio en provincias ni en el mapa»), 2 pruebas:
+- `/provincias/*/` (todas las del build: `guanenta`, `soto`): fuera de las tarjetas de café no hay `$\d`, «Gramo a» ni «desde $»; tampoco en `title`, `description` ni `og:description`. Control positivo: cada tarjeta de café sí lleva precio.
+- Mapa a 360 px táctil: texto y `aria-label` del mapa sin precio; se toca cada provincia con cafés, su tarjeta dice «N café(s)» y no lleva precio; Esc la cierra.
+
+Resultado: **6 de 6** con `--repeat-each=3`.
+
+### Comandos ejecutados y resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm test -- --coverage` | pasa: **46 archivos, 687 pruebas**. Cobertura de `src/domain/`: **99,71 % sentencias, 96,6 % ramas, 99,42 % funciones, 99,87 % líneas** |
+| `npm run e2e -- --trace off` (HEAD `72c1104`, antes de añadir las 2 pruebas nuevas) | **665 pasan, 8 fallan, 73 omitidas** (4,2 min). Fallan: QA-038 ×3, QA-039 ×2, QA-040 ×2 (criterios de cierre, a propósito) y «catálogo y mapa › ordenar por precio muestra una lista plana» (intermitente conocido, causa QA-040) |
+| `npx playwright test e2e/qa-2026-11-30-presentacion-2500g-pum.spec.ts --trace off` (con las 2 nuevas) | **25 pasan, 2 fallan, 12 omitidas**. Fallan solo las 2 de QA-040 (a propósito). Las 12 omitidas son las de `E2E_4TAMANOS_URL` y las que solo aplican sin el precio de 2,5 kg |
+| Bloque «Sin precio en provincias ni en el mapa», `--repeat-each=3` | 6 de 6 |
+| `npx eslint e2e/`, `npm run typecheck` | pasan |
+| `npm run datos` | pasa |
+| `grep -rliE "gourmet\|premium\|exótic\|mágic\|el mejor\|Café de Santander" out/ --include=*.html` | 0 archivos |
+| `grep -rEil "service_role\|SANITY_API_TOKEN\|sk[A-Za-z0-9]{20,}" out/` | 0 archivos |
+
+`docs/qa/capturas/` se restauró con `git checkout` después de la corrida completa (la suite reescribió 21 PNG).
+
+### Veredicto ronda 2: APTO CON OBSERVACIONES (apto para merge)
+
+- Sin defectos nuevos. Ningún Bloqueante ni Alto abierto de QA.
+- Siguen abiertos QA-038 (Baja), QA-039 (Media) y QA-040 (Baja), sin cambio.
+- La presentación de 2,5 kg ya está en el CSV: las 10 pruebas de 2,5 kg del spec (ficha, tarjeta, carrito, escalón de 5.080 g, mensaje) pasan contra `out/`.
+- Observación que no es de QA: el dueño publica la presentación de 2,5 kg con riesgo aceptado (decisión del 2026-11-30, P41 = b). LEG-192 (Bloqueante legal) sigue abierto, igual que D-31 y D-32. Esto reemplaza el recordatorio del veredicto de la ronda 1 («no se publica mientras…»).
