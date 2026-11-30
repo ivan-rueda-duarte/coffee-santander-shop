@@ -129,7 +129,12 @@ test.describe("QA-029 · chips y píldoras en 14/600, dato en 12/500", () => {
       expect(molienda.map((m) => m.texto)).toEqual(["Grano", "Molido"]);
       esperarRotuloYDato(molienda, false);
       expect(tamano.length).toBeGreaterThan(0);
-      for (const t of tamano) expect(t, t.texto).toEqual({ texto: t.texto, tamano: "14px/600", precio: "14px/600", pum: "12px/500" });
+      // QA 2026-11-30: una fila agotada dentro de un café con otras disponibles no muestra precio ni PUM (diseño §2).
+      for (const t of tamano) {
+        const conPrecio = t.precio !== null;
+        expect(t, t.texto).toEqual({ texto: t.texto, tamano: "14px/600", precio: conPrecio ? "14px/600" : null, pum: conPrecio ? "12px/500" : null });
+      }
+      expect(tamano.some((t) => t.precio !== null), "al menos una fila con precio").toBe(true);
       const perfiles = await page.locator("main li.ds-tag--outline").evaluateAll((els) => els.map((e) => `${(e.textContent ?? "").trim()} ${getComputedStyle(e).fontSize}/${getComputedStyle(e).fontWeight}`));
       test.info().annotations.push({ type: `perfiles-${ancho}`, description: JSON.stringify(perfiles) });
       expect(perfiles.length).toBeGreaterThan(0);
@@ -202,8 +207,9 @@ test.describe("QA-029 · centrado de las píldoras de la ficha", () => {
       for (const p of dos) {
         expect(p.alto, p.texto).toBeGreaterThanOrEqual(44);
         for (const d of p.desvios) expect(d, `${p.texto}: columna centrada en vertical`).toBeLessThanOrEqual(1);
-        // px-4 + borde de 1 px a cada lado: tamaño pegado a la izquierda y precio a la derecha.
-        expect(Math.abs(p.izquierda - p.derecha), `${p.texto}: márgenes laterales iguales`).toBeLessThanOrEqual(1);
+        // px-4 + borde de 1 px a cada lado: tamaño pegado a la izquierda y precio a la derecha (QA 2026-11-30: solo en
+        // filas con las dos columnas; una fila agotada sin precio tiene solo la izquierda).
+        if (p.desvios.length === 2) expect(Math.abs(p.izquierda - p.derecha), `${p.texto}: márgenes laterales iguales`).toBeLessThanOrEqual(1);
       }
     });
 });
@@ -323,13 +329,15 @@ test.describe("QA-029 · píldoras agotadas (copia con CSV temporal)", () => {
         const m = await ag.evaluateAll((spans) =>
           spans.map((s) => {
             const cs = getComputedStyle(s);
-            const ult = [...s.querySelectorAll("small")].at(-1)!;
+            // QA 2026-11-30: filas de tamaño; «Agotado» en la columna izquierda (.text-xs) y el tamaño en .text-sm.
+            const ult = s.children[0].querySelector(".text-xs")!;
+            const tam = s.children[0].querySelector(".text-sm")!;
             const probe = document.createElement("i");
             probe.style.color = "var(--ink-muted)";
             s.appendChild(probe);
             const muted = getComputedStyle(probe).color;
             probe.remove();
-            return { borde: cs.borderTopStyle, color: cs.color, muted, rotulo: `${cs.fontSize}/${cs.fontWeight}`, agotado: `${ult.textContent} ${getComputedStyle(ult).fontSize}/${getComputedStyle(ult).fontWeight}` };
+            return { borde: cs.borderTopStyle, color: cs.color, muted, rotulo: `${getComputedStyle(tam).fontSize}/${getComputedStyle(tam).fontWeight}`, agotado: `${ult.textContent} ${getComputedStyle(ult).fontSize}/${getComputedStyle(ult).fontWeight}` };
           }),
         );
         test.info().annotations.push({ type: `${slug}-${ancho}`, description: JSON.stringify(m) });
