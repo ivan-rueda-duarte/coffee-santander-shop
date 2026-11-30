@@ -212,6 +212,32 @@ describe("formato del archivo", () => {
   });
 });
 
+describe("presentación de 2500 g (columna precio_2500g)", () => {
+  const CABECERA = "slug,nombre,precio_250g,precio_500g,precio_1000g,precio_2500g,agotados,municipio_slug,altura_msnm,variedades,proceso,tueste,notas_cata,moliendas,orden";
+  it("con valor: agrega la presentación de 2500 g al final, en gramos y con su precio", () => {
+    const r = cargarCatalogo(con({ "catalogo.csv": `${CABECERA}\ncafe-socorro,Café Socorro,30000,47000,,210000,,socorro,1800,Castillo,lavado,medio,Caramelo,grano|molido,1\n` }));
+    expect(r.catalogo.cafes[0].presentaciones).toEqual([
+      { gramos: 250, precioCop: 30000, disponible: true },
+      { gramos: 500, precioCop: 47000, disponible: true },
+      { gramos: 2500, precioCop: 210000, disponible: true },
+    ]);
+  });
+  it("vacía: ese tamaño no se vende (como hoy en data/catalogo.csv)", () => {
+    const r = cargarCatalogo(con({ "catalogo.csv": `${CABECERA}\ncafe-socorro,Café Socorro,30000,47000,,,,socorro,1800,Castillo,lavado,medio,Caramelo,grano|molido,1\n` }));
+    expect(r.catalogo.cafes[0].presentaciones.map((p) => p.gramos)).toEqual([250, 500]);
+  });
+  it("«agotados» admite 2500 cuando tiene precio y lo rechaza si no", () => {
+    const r = cargarCatalogo(con({ "catalogo.csv": `${CABECERA}\ncafe-socorro,Café Socorro,30000,,,210000,2500,socorro,1800,Castillo,lavado,medio,Caramelo,grano,1\n` }));
+    expect(r.catalogo.cafes[0].presentaciones.find((p) => p.gramos === 2500)).toEqual({ gramos: 2500, precioCop: 210000, disponible: false });
+    const e = errores({ "catalogo.csv": `${CABECERA}\ncafe-socorro,Café Socorro,30000,,,,2500,socorro,1800,Castillo,lavado,medio,Caramelo,grano,1\n` });
+    expect(e.some((m) => m.includes('columna "agotados": "2500" no es un tamaño con precio'))).toBe(true);
+  });
+  it("precio_2500g con puntos de miles es un error", () => {
+    const e = errores({ "catalogo.csv": `${CABECERA}\ncafe-socorro,Café Socorro,30000,,,210.000,,socorro,1800,Castillo,lavado,medio,Caramelo,grano,1\n` });
+    expect(e.some((m) => m.startsWith('catalogo.csv, línea 2, columna "precio_2500g": "210.000" no es un número entero.'))).toBe(true);
+  });
+});
+
 describe("errores con archivo, línea y columna", () => {
   it("falta un archivo", () => {
     const leer: LeerArchivo = (n) => {

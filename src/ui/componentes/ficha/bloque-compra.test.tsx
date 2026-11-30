@@ -67,8 +67,8 @@ describe("BloqueCompra: píldoras de tamaño agotadas (diseño 2026-11-18, media
     });
     const html = renderToStaticMarkup(<BloqueCompra cafe={cafe} />);
     // Precio sin tachar y «Agotado» debajo, en cada píldora.
-    expect(html).toMatch(/250 g<small class="text-xs font-medium">\$\s?25\.000<\/small><small class="text-xs font-medium">Agotado<\/small>/);
-    expect(html).toMatch(/500 g<small class="text-xs font-medium">\$\s?50\.000<\/small><small class="text-xs font-medium">Agotado<\/small>/);
+    expect(html).toMatch(/250\u00A0g<small class="text-xs font-medium">\$\s?25\.000<\/small><small class="text-xs font-medium">Agotado<\/small>/);
+    expect(html).toMatch(/500\u00A0g<small class="text-xs font-medium">\$\s?50\.000<\/small><small class="text-xs font-medium">Agotado<\/small>/);
     expect(html).not.toContain("line-through");
     expect(html).toContain('data-testid="leyenda-iva"');
     // Presentaciones como dato, sin radios de molienda.
@@ -77,7 +77,7 @@ describe("BloqueCompra: píldoras de tamaño agotadas (diseño 2026-11-18, media
     expect(html).toContain('data-testid="ayuda-molienda"');
     // Sin compra simulada.
     expect(html).not.toContain("Cantidad de bolsas");
-    expect(html).not.toContain("1 × 250 g");
+    expect(html).not.toMatch(/1 × (<span[^>]*>)?250\u00A0g/);
     expect(html).not.toContain("Hasta 20 bolsas");
     expect(html).not.toContain('data-testid="plazo-ficha"');
     // Botón «Agotado» deshabilitado y aviso con enlace wa.me sin texto precargado.
@@ -102,13 +102,56 @@ describe("BloqueCompra: píldoras de tamaño agotadas (diseño 2026-11-18, media
     expect(html).toContain('data-testid="plazo-ficha"');
     expect(html).toContain('name="molienda"');
     expect(html).not.toContain('data-testid="aviso-agotado"');
-    expect(html).toContain('250 g<small class="text-xs font-medium">Agotado</small>');
+    expect(html).toContain('250\u00A0g<small class="text-xs font-medium">Agotado</small>');
   });
 
   it("un solo aria-live: la región oculta dice cantidad, tamaño, presentación y total; cantidad y precio visibles no la llevan", () => {
     const cafe = crearCafe({ slug: "cafe-v", nombre: "Café V", presentaciones: [{ gramos: 250, precioCop: 25000, disponible: true }] });
     const html = renderToStaticMarkup(<BloqueCompra cafe={cafe} />);
     expect(html.match(/aria-live=/g)).toHaveLength(1);
-    expect(html).toMatch(/<p class="sr-only" aria-live="polite" data-testid="anuncio-compra">1 bolsa de 250 g, grano: \$\s?25\.000<\/p>/);
+    expect(html).toMatch(/<p class="sr-only" aria-live="polite" data-testid="anuncio-compra">1 bolsa de 250\u00A0g, grano: \$\s?25\.000<\/p>/);
+  });
+});
+
+describe("BloqueCompra: tamaños de 2,5 kg y cuadrícula de píldoras (diseño 2026-11-30 §2; LEG-195)", () => {
+  const presentacion = (gramos: number, precioCop: number) => ({ gramos, precioCop, disponible: true });
+  /** Clases del contenedor de las píldoras de tamaño (el <div> que sigue a la leyenda «Tamaño»). */
+  const contenedor = (html: string) => /<legend[^>]*>Tamaño<\/legend><div class="([^"]*)">/.exec(html)?.[1];
+
+  it("con 1 o 2 tamaños: fila flexible y píldoras sin «lleno»", () => {
+    const html = renderToStaticMarkup(<BloqueCompra cafe={crearCafe({ slug: "cafe-t", nombre: "Café T", presentaciones: [presentacion(250, 30000), presentacion(500, 47000)] })} />);
+    expect(contenedor(html)).toBe("flex flex-wrap gap-2");
+    expect(pildorasTamano(html).every((p) => !p.label.includes("block") && !p.span.includes("w-full"))).toBe(true);
+  });
+  it("con 3 tamaños: 2 columnas por debajo de 360 px y 3 desde 360 px; píldoras a todo el ancho de la celda", () => {
+    const html = renderToStaticMarkup(<BloqueCompra cafe={crearCafe({ slug: "cafe-t", nombre: "Café T", presentaciones: [presentacion(250, 30000), presentacion(500, 47000), presentacion(2500, 210000)] })} />);
+    expect(contenedor(html)).toBe("grid grid-cols-2 gap-2 min-[360px]:grid-cols-3");
+    const pildoras = pildorasTamano(html);
+    expect(pildoras.map((p) => p.gramos)).toEqual([250, 500, 2500]);
+    expect(pildoras.every((p) => p.label.split(" ").includes("block") && p.span.split(" ").includes("w-full"))).toBe(true);
+  });
+  it("con 4 tamaños: 2 × 2 en celular y una fila desde sm", () => {
+    const html = renderToStaticMarkup(<BloqueCompra cafe={crearCafe({ slug: "cafe-t", nombre: "Café T", presentaciones: [presentacion(250, 30000), presentacion(500, 47000), presentacion(1000, 90000), presentacion(2500, 210000)] })} />);
+    expect(contenedor(html)).toBe("grid grid-cols-2 gap-2 sm:grid-cols-4");
+  });
+  it("todas las píldoras: !px-3, min-h 44 px y sin partir la línea", () => {
+    const html = renderToStaticMarkup(<BloqueCompra cafe={crearCafe({ slug: "cafe-t", nombre: "Café T", presentaciones: [presentacion(250, 30000), presentacion(500, 47000), presentacion(2500, 210000)] })} />);
+    for (const p of pildorasTamano(html)) {
+      expect(p.span).toContain("!px-3");
+      expect(p.span).not.toContain("!px-4");
+      expect(p.span).toContain("min-h-11");
+      expect(p.span).toContain("whitespace-nowrap");
+    }
+  });
+  it("escribe «2,5 kg» y «1 kg» con espacio no separable; el value del radio sigue en gramos", () => {
+    const html = renderToStaticMarkup(<BloqueCompra cafe={crearCafe({ slug: "cafe-t", nombre: "Café T", presentaciones: [presentacion(1000, 90000), presentacion(2500, 210000)] })} />);
+    expect(html).toContain('value="2500"');
+    expect(html).toContain('value="1000"');
+    expect(html).toContain("2,5\u00A0kg<small");
+    expect(html).toContain("1\u00A0kg<small");
+    expect(html).not.toMatch(/2\.?500\s?g|1\.?000\s?g/);
+    // Caption bajo el total y anuncio para lectores de pantalla con el primer tamaño disponible (1 kg).
+    expect(html).toContain('1 × <span class="whitespace-nowrap">1\u00A0kg</span> · grano');
+    expect(html).toMatch(/data-testid="anuncio-compra">1 bolsa de 1\u00A0kg, grano: \$\s?90\.000<\/p>/);
   });
 });

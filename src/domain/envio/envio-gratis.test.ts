@@ -107,6 +107,11 @@ describe("calcularEnvio con envío gratis (P27 = b: cualquier peso)", () => {
     // Plazo propio de la promoción, no el de la zona 1 ni el de «más de 5 kg».
     expect(textoPlazoResumen(REGLAS.plazos, r)).toBe(TEXTOS_ENVIO_GRATIS.plazoResumen);
   });
+  it("tres bolsas de 2,5 kg en una comuna de la lista: $0 y, como alternativa, por cotizar (revisión legal 2026-11-30)", () => {
+    const r = gratis(calcularEnvio([{ gramos: 2500, cantidad: 3 }], enComuna("Centro"), REGLAS));
+    expect(r).toMatchObject({ pesoFacturableG: 7580, comuna: "Centro" });
+    expect(r.alternativa).toMatchObject({ tipo: "por_cotizar", motivo: "mas_de_5kg" });
+  });
   it("las siete comunas dan envío gratis", () => {
     for (const comuna of PROMO.comunas) expect(calcularEnvio(kilos(1), enComuna(comuna), REGLAS).tipo).toBe("gratis");
   });

@@ -297,7 +297,7 @@ test.describe("resumen del pedido (paquete legal v1)", () => {
     const texto = await mensaje(page);
     const lineas = texto.split("\n");
     expect(lineas[0]).toMatch(/^¡Hola, De Santander! Envío mi solicitud de compra N\.° DS-\d{6}-\d{4}-[A-Z2-9]{4} para que me confirmen el total con el envío\.$/);
-    expect(texto).toContain("• Café Casa Martínez (Guanentá) — Grano — 250 g × 2 = ");
+    expect(texto).toContain("• Café Casa Martínez (Guanentá) — Grano — 250\u00A0g × 2 = ");
     expect(texto).toContain("Subtotal de productos: $60.000 (IVA del 5 % incluido)");
     expect(texto).toMatch(/^Envío: zona 1, \$[\d.]+ \(IVA incluido\)$/m);
     expect(texto).toMatch(/^Total: \$[\d.]+$/m);

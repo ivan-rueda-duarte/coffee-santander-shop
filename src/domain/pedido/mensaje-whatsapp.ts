@@ -1,4 +1,5 @@
 import { formatearCOP } from "../comun/dinero";
+import { formatearTamano } from "../comun/contenido-neto";
 import { fechaEnLetras } from "../comun/fecha";
 import { totalConEnvio } from "../envio/envio";
 import { lineaVerificacionMensaje, TEXTOS_ENVIO_GRATIS } from "../envio/envio-gratis";
@@ -50,7 +51,7 @@ export interface MensajeConstruido {
 
 function lineaDeProducto(l: LineaMensaje): string {
   const origen = l.provincia ? ` (${l.provincia})` : "";
-  return `• ${l.nombreCafe}${origen} — ${ETIQUETA_MOLIENDA[l.molienda]} — ${l.gramos} g × ${l.cantidad} = ${formatearCOP(l.totalCop)}`;
+  return `• ${l.nombreCafe}${origen} — ${ETIQUETA_MOLIENDA[l.molienda]} — ${formatearTamano(l.gramos)} × ${l.cantidad} = ${formatearCOP(l.totalCop)}`;
 }
 
 /** Líneas de subtotal, envío y total (D5 §6.4 y, con envío gratis, dictamen 2026-11-14 sección 2 bis). */

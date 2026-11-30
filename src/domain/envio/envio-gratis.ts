@@ -1,6 +1,7 @@
 import { formatearCOP } from "../comun/dinero";
 import { fechaEnLetras } from "../comun/fecha";
 import { normalizar } from "../comun/slug";
+import { unirConO } from "../comun/texto";
 import type { EnvioGratis, FinEnvioGratis, PromocionEnvioGratis, ResultadoEnvio } from "./tipos";
 
 // Envío gratis en siete comunas de Bucaramanga (decisiones del dueño del 2026-11-09; LEG-106 a LEG-119).
@@ -175,10 +176,7 @@ export function comunaCubierta(destino: { departamento: string; municipio: strin
 }
 
 /** «a, b o c»: así nombran las comunas las ayudas (§8.2). */
-export function unirConO(items: readonly string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} o ${items[items.length - 1]}`;
-}
+export { unirConO };
 
 /** Ayuda del campo «Comuna» sin comuna de la lista (vacío u «Otra comuna o no la sé»), §8.2. Sigue el enlace « Condiciones». */
 export function ayudaCampoComuna(p: PromocionEnvioGratis): string {

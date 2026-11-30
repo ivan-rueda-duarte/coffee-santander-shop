@@ -1,5 +1,6 @@
 import { ETIQUETA_MOLIENDA } from "../catalogo/tipos";
 import type { LineaCarrito } from "./carrito";
+import { formatearTamano } from "../comun/contenido-neto";
 
 // Textos y reglas del flujo del pedido en tres pasos (diseño 2026-11-18, A1; dictamen LEG-171 a LEG-175).
 // Los textos van letra por letra desde docs/legal/revisiones/2026-11-18-flujo-pedido-un-clic.md.
@@ -51,7 +52,7 @@ export function firmaSolicitud(e: EstadoSolicitud): string {
 
 /** Bloque compacto «Tu pedido» del paso Envío (A1): hasta `maximo` líneas y cuántas quedan fuera («y {n} más»). */
 export function resumenCompacto(lineas: readonly LineaCarrito[], nombreDe: (slug: string) => string, maximo = 3): { lineas: string[]; resto: number } {
-  const textos = lineas.map((l) => `${nombreDe(l.cafeSlug)} · ${l.gramos} g · ${ETIQUETA_MOLIENDA[l.molienda].toLowerCase()} × ${l.cantidad}`);
+  const textos = lineas.map((l) => `${nombreDe(l.cafeSlug)} · ${formatearTamano(l.gramos)} · ${ETIQUETA_MOLIENDA[l.molienda].toLowerCase()} × ${l.cantidad}`);
   return { lineas: textos.slice(0, maximo), resto: Math.max(0, textos.length - maximo) };
 }
 

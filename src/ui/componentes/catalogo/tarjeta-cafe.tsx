@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ETIQUETA_PROCESO, ETIQUETA_TUESTE, estaDisponible, grupoDeTueste, mostrarSelloSca, precioDesde, type Cafe } from "@/domain/catalogo/tipos";
 import { formatearCOP, formatearMiles } from "@/domain/comun/dinero";
+import { formatearTamano } from "@/domain/comun/contenido-neto";
 import { nombresDeVariedades } from "@/domain/marca/variedad";
 import { BotonAgregar } from "../carrito/boton-agregar";
 import { BarraAcento, Pastilla, SelloSCA } from "../marca/etiquetas";
@@ -18,7 +19,7 @@ export function TarjetaCafe({ cafe }: { cafe: Cafe }) {
     ["Altitud", cafe.alturaMsnm ? `${formatearMiles(cafe.alturaMsnm)} m` : ""],
     ["Variedad", nombresDeVariedades(cafe.variedades)],
     ["Proceso", ETIQUETA_PROCESO[cafe.proceso]],
-    ["Tamaños", cafe.presentaciones.map((p) => `${p.gramos} g`).join(" · ")],
+    ["Tamaños", cafe.presentaciones.map((p) => formatearTamano(p.gramos)).join(" · ")],
   ];
   return (
     <article className="ds-card relative h-full">

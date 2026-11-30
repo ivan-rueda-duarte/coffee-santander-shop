@@ -251,15 +251,15 @@ test.describe("bfc3f46 · anuncio de la ficha", () => {
     const total = page.getByText("$30.000", { exact: true }).first();
     expect(await total.evaluate((e) => e.closest("[aria-live]") === null)).toBe(true);
 
-    await expect(anuncio).toHaveText(/^1 bolsa de 250 g, grano: \$\s?30\.000$/);
+    await expect(anuncio).toHaveText(/^1 bolsa de 250\u00A0g, grano: \$\s?30\.000$/);
     await page.getByRole("button", { name: "Una bolsa más" }).click();
-    await expect(anuncio).toHaveText(/^2 bolsas de 250 g, grano: \$\s?60\.000$/);
+    await expect(anuncio).toHaveText(/^2 bolsas de 250\u00A0g, grano: \$\s?60\.000$/);
     await page.getByRole("radio", { name: /^500 g/ }).check({ force: true });
-    await expect(anuncio).toHaveText(/^2 bolsas de 500 g, grano: \$\s?94\.000$/);
+    await expect(anuncio).toHaveText(/^2 bolsas de 500\u00A0g, grano: \$\s?94\.000$/);
     await page.getByRole("radio", { name: "Molido" }).check({ force: true });
-    await expect(anuncio).toHaveText(/^2 bolsas de 500 g, molido: \$\s?94\.000$/);
+    await expect(anuncio).toHaveText(/^2 bolsas de 500\u00A0g, molido: \$\s?94\.000$/);
     await page.getByRole("button", { name: "Una bolsa menos" }).click();
-    await expect(anuncio).toHaveText(/^1 bolsa de 500 g, molido: \$\s?47\.000$/);
+    await expect(anuncio).toHaveText(/^1 bolsa de 500\u00A0g, molido: \$\s?47\.000$/);
     // Lo visible sigue igual que antes del cambio.
     await expect(page.getByText("1 × 500 g · molido")).toBeVisible();
     // Sigue siendo una sola región tras los cambios (no se duplica al rehidratar).
@@ -278,7 +278,7 @@ test.describe("bfc3f46 · anuncio de la ficha", () => {
     await page.getByRole("button", { name: "Una bolsa más" }).click();
     await page.waitForTimeout(300);
     const cambios = await page.evaluate(() => [...new Set((window as unknown as { cambios: string[] }).cambios)]);
-    expect(cambios.every((c) => /^2 bolsas de 250 g, grano: /.test(c)), JSON.stringify(cambios)).toBe(true);
+    expect(cambios.every((c) => /^2 bolsas de 250\u00A0g, grano: /.test(c)), JSON.stringify(cambios)).toBe(true);
   });
 });
 
@@ -329,7 +329,7 @@ test.describe("QA-017 · «Agregar» de las tarjetas", () => {
       await page.waitForLoadState("networkidle");
       const nombres = await page.getByRole("button", { name: /^Agregar Café/ }).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
       expect(nombres.length, ruta).toBeGreaterThan(0);
-      for (const n of nombres) expect(n, ruta).toMatch(/^Agregar Café [^,]+, \d+ g, al pedido$/);
+      for (const n of nombres) expect(n, ruta).toMatch(/^Agregar Café [^,]+, \d+(,\d+)?\u00A0k?g, al pedido$/);
     }
     await page.goto("/cafes/");
     await page.waitForLoadState("networkidle");

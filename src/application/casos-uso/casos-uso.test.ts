@@ -130,8 +130,8 @@ describe("prepararPedido", () => {
     if (!r.ok) return;
     expect(r.pedido.totales.subtotalCop).toBe(125000);
     expect(r.pedido.totales.bolsas).toBe(3);
-    expect(r.pedido.texto).toContain("• Café Málaga (García Rovira) — Grano — 500 g × 2 = $100.000");
-    expect(r.pedido.texto).toContain("• Café Oiba (Comunera) — Molido — 250 g × 1 = $25.000");
+    expect(r.pedido.texto).toContain("• Café Málaga (García Rovira) — Grano — 500\u00A0g × 2 = $100.000");
+    expect(r.pedido.texto).toContain("• Café Oiba (Comunera) — Molido — 250\u00A0g × 1 = $25.000");
     expect(r.pedido.texto).toContain("Subtotal de productos: $125.000 (IVA del 5 % incluido)\nEnvío: zona 1, $11.600 (IVA incluido)\nTotal: $136.600");
     expect(r.pedido.texto.startsWith("¡Hola, De Santander! Envío mi solicitud de compra N.° DS-261117-1432-K7QM para que me confirmen el total con el envío.")).toBe(true);
     expect(r.pedido.texto.endsWith("Acepto los Términos v1 y autorizo el tratamiento de mis datos según la Política v1 del 6 de noviembre de 2026.")).toBe(true);
@@ -211,8 +211,8 @@ describe("prepararPedido", () => {
     if (r.ok) return;
     expect(r.lineas).toEqual([
       "retirado ya no está en el catálogo.",
-      "Café Oiba ya no se vende en 1000 g.",
-      "Café Ago en 250 g está agotado.",
+      "Café Oiba ya no se vende en 1\u00A0kg.",
+      "Café Ago en 250\u00A0g está agotado.",
       "Café Solo Grano no se ofrece en molido.",
       "Café Oiba: el máximo es 20 bolsas por tamaño. Para más, escríbenos por WhatsApp.",
     ]);

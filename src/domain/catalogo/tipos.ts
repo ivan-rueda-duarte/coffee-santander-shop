@@ -46,7 +46,7 @@ export interface Productor {
 }
 
 /** Tamaños de bolsa que el catálogo admite (una columna precio_<gramos>g por tamaño). */
-export const TAMANOS_GRAMOS = [250, 500, 1000] as const;
+export const TAMANOS_GRAMOS = [250, 500, 1000, 2500] as const;
 
 export interface Presentacion {
   gramos: number;

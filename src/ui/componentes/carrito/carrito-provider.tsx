@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import type { CarritoAlmacen } from "@/application/puertos";
 import { ETIQUETA_MOLIENDA, estaDisponible, type Cafe, type Molienda } from "@/domain/catalogo/tipos";
+import { formatearTamano } from "@/domain/comun/contenido-neto";
 import { claveLinea, crearCarrito, depurarLineas, reducirCarrito, type LineaCarrito } from "@/domain/pedido/carrito";
 import { calcularTotales, type Totales } from "@/domain/pedido/totales";
 import { useAvisos } from "../layout/avisos";
@@ -115,7 +116,7 @@ export function CarritoProvider({ crearAlmacen, children }: { crearAlmacen: (max
         if (!estaDisponible(cafe) || !presentacion) return;
         const m = molienda ?? cafe.moliendas[0];
         dispatch({ tipo: "agregar", linea: { cafeSlug: cafe.slug, gramos: presentacion.gramos, molienda: m }, cantidad });
-        avisar(`Agregaste ${cafe.nombre}: ${presentacion.gramos} g, ${ETIQUETA_MOLIENDA[m].toLowerCase()}.`, {
+        avisar(`Agregaste ${cafe.nombre}: ${formatearTamano(presentacion.gramos)}, ${ETIQUETA_MOLIENDA[m].toLowerCase()}.`, {
           etiqueta: "Ver pedido",
           alPulsar: abrir,
         });
@@ -160,7 +161,7 @@ export function BotonAgregar({ cafe }: { cafe: Cafe }) {
   const { agregar } = useCarrito();
   const primera = cafe.presentaciones.find((p) => p.disponible);
   return (
-    <Boton tamano="sm" onClick={() => agregar(cafe)} aria-label={`Agregar ${cafe.nombre}, ${primera?.gramos} g, al pedido`}>
+    <Boton tamano="sm" onClick={() => agregar(cafe)} aria-label={`Agregar ${cafe.nombre}${primera ? `, ${formatearTamano(primera.gramos)}` : ""}, al pedido`}>
       Agregar
     </Boton>
   );

@@ -200,8 +200,8 @@ test("mensaje D5 §6.4 línea por línea con todos los campos y promociones por 
   expect(l).toEqual([
     `¡Hola, De Santander! Envío mi solicitud de compra N.° ${ds} para que me confirmen el total con el envío.`,
     "",
-    "• Café Casa Martínez (Guanentá) — Molido — 500 g × 1 = $47.000",
-    "• Café Arreboles (Soto Norte) — Grano — 250 g × 2 = $46.000",
+    "• Café Casa Martínez (Guanentá) — Molido — 500\u00A0g × 1 = $47.000",
+    "• Café Arreboles (Soto Norte) — Grano — 250\u00A0g × 2 = $46.000",
     "",
     "Subtotal de productos: $93.000 (IVA del 5 % incluido)",
     envioLinea,
@@ -262,7 +262,7 @@ test("flujo desde la ficha: Molido + 500 g; localStorage = solo líneas; sin dat
   await expect(page.getByRole("heading", { name: "Revisa tu pedido" })).toBeVisible();
   await expect(page.locator("main")).toContainText("Molido");
   const texto = await prepararYLeer(page);
-  expect(texto).toContain("— Molido — 500 g × 1 = $47.000");
+  expect(texto).toContain("— Molido — 500\u00A0g × 1 = $47.000");
   const almacen = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie }));
   expect(Object.keys(almacen.local)).toEqual(["desantander.carrito.v2"]);
   // v1.12 (LEG-188): el envío vacía el pedido; al recuperarlo vuelve solo la línea del carrito.

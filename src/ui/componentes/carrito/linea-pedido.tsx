@@ -2,6 +2,7 @@
 
 import { ETIQUETA_MOLIENDA, MOLIENDAS, type Molienda } from "@/domain/catalogo/tipos";
 import { formatearCOP } from "@/domain/comun/dinero";
+import { formatearTamano } from "@/domain/comun/contenido-neto";
 import { claveLinea } from "@/domain/pedido/carrito";
 import type { LineaConPrecio } from "@/domain/pedido/totales";
 import { etiquetaBolsas } from "@/domain/pedido/totales";
@@ -36,7 +37,7 @@ export function LineaPedido({ linea, editable = true }: { linea: LineaConPrecio;
           <button
             type="button"
             onClick={() => eliminar(clave)}
-            aria-label={`Quitar ${nombre}, ${linea.gramos} g, ${molienda(linea.molienda).toLowerCase()}, del pedido`}
+            aria-label={`Quitar ${nombre}, ${formatearTamano(linea.gramos)}, ${molienda(linea.molienda).toLowerCase()}, del pedido`}
             className="-mr-2 -mt-2 grid h-11 w-11 place-items-center rounded-pill text-ink-muted hover:bg-surface-sunken hover:text-ink"
           >
             <IconoCerrar />
@@ -54,7 +55,7 @@ export function LineaPedido({ linea, editable = true }: { linea: LineaConPrecio;
           >
             {cafe.presentaciones.filter((p) => p.disponible || p.gramos === linea.gramos).map((p) => (
               <option key={p.gramos} value={p.gramos}>
-                {p.gramos} g · {formatearCOP(p.precioCop)}
+                {formatearTamano(p.gramos)} · {formatearCOP(p.precioCop)}
               </option>
             ))}
           </select>
@@ -73,7 +74,7 @@ export function LineaPedido({ linea, editable = true }: { linea: LineaConPrecio;
         </div>
       ) : (
         <p className="caption mt-2 text-ink-muted">
-          {linea.gramos} g · {molienda(linea.molienda)}
+          {formatearTamano(linea.gramos)} · {molienda(linea.molienda)}
         </p>
       )}
 
@@ -107,7 +108,7 @@ export function LineaPedido({ linea, editable = true }: { linea: LineaConPrecio;
         <p className="text-right font-bold tabular-nums text-ink-title">
           {formatearCOP(linea.totalCop)}
           <small className="caption block text-ink-muted">
-            {etiquetaBolsas(linea.cantidad)} de {linea.gramos} g
+            {etiquetaBolsas(linea.cantidad)} de {formatearTamano(linea.gramos)}
           </small>
         </p>
       </div>
