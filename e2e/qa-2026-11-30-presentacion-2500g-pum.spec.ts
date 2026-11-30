@@ -18,7 +18,7 @@ const NBSP = " ";
 const CM = "cafe-casa-martinez";
 const AR = "cafe-arreboles";
 const CSV = readFileSync("data/catalogo.csv", "utf8");
-const CSV_CON_2500 = /^cafe-casa-martinez,(?:[^,]*,){8}\d+,/m.test(CSV);
+const CSV_CON_2500 = /^cafe-casa-martinez,(?:[^,]*,){7}\d+,/m.test(CSV); // 8.º campo tras el slug = precio_2500g
 const URL_2500 = process.env.E2E_2500_URL ?? (CSV_CON_2500 ? "" : null);
 const URL_4 = process.env.E2E_4TAMANOS_URL ?? null;
 const PROMO = estadoEnvioGratisE2E().tipo === "vigente";
@@ -176,7 +176,7 @@ test.describe("CSV del repositorio: filas de tamaño con PUM", () => {
   });
 
   for (const ruta of ["/", "/cafes/"]) {
-    test(`tarjetas en ${ruta}: «Desde $X» + «Gramo a $…» de esa presentación, PUM ≥ 50 %; encabezado de grupo sin PUM`, async ({ page }) => {
+    test(`tarjetas en ${ruta}: «Desde $X» + «Gramo a $…» de esa presentación, PUM ≥ 50 %; encabezado de grupo sin precio`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(ruta);
       await page.waitForLoadState("networkidle");
@@ -196,9 +196,10 @@ test.describe("CSV del repositorio: filas de tamaño con PUM", () => {
         await expect(tarjeta).not.toContainText(/ahorra|mayorista|más barato|%/i);
         await expect(tarjeta.locator("dd").filter({ hasText: /g$/ })).not.toContainText(PROHIBIDO_TAMANO);
       }
-      const encabezados = page.locator("main p.caption").filter({ hasText: /caf(é|és) · desde/ });
+      // Decisión del dueño del 2026-11-30: el encabezado de provincia es solo «N cafés», sin precio.
+      const encabezados = page.locator("main h3 + p.caption");
       expect(await encabezados.count()).toBeGreaterThan(0);
-      for (const t of await encabezados.allTextContents()) expect(t).not.toMatch(/Gramo|∞|NaN/);
+      for (const t of await encabezados.allTextContents()) expect(t.trim()).toMatch(/^\d+ caf(é|és)$/);
       expect(await axeGraves(page, "main"), "tarjetas").toEqual([]);
     });
   }

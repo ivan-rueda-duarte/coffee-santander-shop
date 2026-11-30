@@ -393,7 +393,9 @@ describe("datos reales de data/", () => {
     expect(catalogo.municipios).toHaveLength(87);
     expect(catalogo.municipios.filter((m) => m.porVerificar).map((m) => m.slug)).toEqual([]);
     expect(catalogo.municipios.every((m) => m.divipola)).toBe(true);
-    expect(catalogo.cafes.every((c) => c.presentaciones.length === 2 && c.provinciaSlug)).toBe(true);
+    expect(catalogo.cafes.every((c) => c.presentaciones.length >= 2 && c.provinciaSlug)).toBe(true);
+    // P41 = b (2026-11-30): Casa Martínez vende 250 g, 500 g y 2,5 kg ($210.000).
+    expect(catalogo.cafes.find((c) => c.slug === "cafe-casa-martinez")?.presentaciones.map((p) => [p.gramos, p.precioCop])).toEqual([[250, 30000], [500, 47000], [2500, 210000]]);
     expect(catalogo.tienda.whatsapp).toBe("573001129874");
   });
   it("las zonas de envío usan los nombres de divipola.json y hay tarifa para cada zona", () => {
