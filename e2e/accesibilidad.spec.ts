@@ -74,10 +74,23 @@ test.describe("6. accesibilidad", () => {
   test("movimiento reducido: el mapa cambia de encuadre sin animar", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
+    await page.waitForLoadState("networkidle");
     await page.locator("#mapa").scrollIntoViewIfNeeded();
     const svg = page.locator('svg[aria-label="Mapa de Santander por provincias"]');
     const antes = await svg.getAttribute("viewBox");
+    // QA 2026-11-30: antes se exigía el cambio en ≤ 150 ms, un criterio de tiempo que fallaba con la máquina cargada
+    // (hasta ≈ 150 ms en 10 trabajadores, también en 690d157). Ahora se registran todos los valores del viewBox: sin
+    // animación hay un solo valor nuevo (el final); con animación hay decenas de valores intermedios (≈ 50 medidos).
+    await svg.evaluate((el) => {
+      const w = window as unknown as { __viewBoxes: string[] };
+      w.__viewBoxes = [];
+      new MutationObserver(() => w.__viewBoxes.push(el.getAttribute("viewBox") ?? "")).observe(el, { attributes: true, attributeFilter: ["viewBox"] });
+    });
     await clicEnProvincia(page, "guanenta");
-    await expect.poll(() => svg.getAttribute("viewBox"), { timeout: 150 }).not.toBe(antes);
+    await expect.poll(() => svg.getAttribute("viewBox"), { timeout: 3000 }).not.toBe(antes);
+    await page.waitForTimeout(600);
+    const valores = await page.evaluate(() => (window as unknown as { __viewBoxes: string[] }).__viewBoxes);
+    const nuevos = [...new Set(valores)].filter((v) => v !== antes);
+    expect(nuevos, JSON.stringify(valores)).toEqual([await svg.getAttribute("viewBox")]);
   });
 });

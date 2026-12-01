@@ -5,7 +5,8 @@ import { fechaEnLetras } from "@/domain/comun/fecha";
 import { slugify } from "@/domain/comun/slug";
 import { coberturaPorZona } from "@/domain/envio/envio";
 import { ANCLA_ENVIO_GRATIS, avisoTerminacion, notaVigenciaTerminada, TEXTOS_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
-import { EMPAQUE_G, ESCALONES_KG, type TarifaEnvio } from "@/domain/envio/tipos";
+import { ESCALONES_KG, type TarifaEnvio } from "@/domain/envio/tipos";
+import { TEXTO_PEDIDO_MINIMO, textoEscalonesPeso } from "@/domain/envio/textos-tarifas";
 import { leyendaIvaTarifas } from "@/domain/pedido/iva";
 import { formatearWhatsapp } from "@/domain/pedido/mensaje-whatsapp";
 import { DOCUMENTOS_LEGALES } from "@/infrastructure/legal/legal-md";
@@ -49,6 +50,8 @@ export default async function PaginaEnvios() {
   const fin = promo ? null : (catalogo.envios.finEnvioGratis ?? null);
   const clavePromo = promo ? slugify(promo.municipio) : null;
   const cobertura = coberturaPorZona(catalogo.envios);
+  // T1 (LEG-196): la frase de la bolsa de 2,5 kg solo si algún café activo la vende.
+  const tamanosVendidos = catalogo.cafes.flatMap((c) => c.presentaciones.map((p) => p.gramos));
 
   /** Qué abarca cada fila de la tabla, generado de zonas_envio.csv. */
   const cubre = (t: TarifaEnvio): string => {
@@ -63,7 +66,7 @@ export default async function PaginaEnvios() {
     <section aria-labelledby="tarifas-por-zona" className="!mt-10 rounded-lg bg-surface-sunken p-5" data-testid="bloque-tarifas">
       <h3 id="tarifas-por-zona" className="body scroll-mt-24 font-bold! text-ink-title">Tarifas por zona y municipios de cada zona</h3>
       <p className="body mt-2 text-ink-muted">
-        El peso incluye las bolsas más {EMPAQUE_G} g de empaque, y el escalón también lo cuenta: hasta 1 kg de café paga el escalón de 1 kg, hasta 2 kg el de 2 kg y hasta 5 kg el de 5 kg. Una bolsa suelta, dos de 250 g o dos de 500 g pagan el escalón de 1 kg.
+        {textoEscalonesPeso(tamanosVendidos, Boolean(promo))}
       </p>
       {/* M8: por debajo de lg, una tarjeta por zona con los mismos datos, orden y textos que la tabla (LEG-183). */}
       <ul aria-label="Tarifas de envío por zona" className="mt-4 space-y-3 lg:hidden" data-testid="tarjetas-envios">
@@ -142,7 +145,7 @@ export default async function PaginaEnvios() {
       <p className="small mt-3 text-ink-muted" data-testid="leyenda-iva">{leyendaIvaTarifas(catalogo.tienda.ivaTarifa, promo ? TEXTOS_ENVIO_GRATIS.salvedadTarifas : "")}</p>
       {/* Información adicional, no contradice D3 (LEG-164, Baja: decide el dueño si se conserva). */}
       <p className="small mt-3 text-ink-muted" data-testid="pedido-minimo">
-        Sugerimos pedir al menos 2 bolsas de 250 g o 1 de 500 g: una bolsa suelta paga el envío del escalón de 1 kg. Es solo una recomendación; puedes pedir lo que quieras.
+        {TEXTO_PEDIDO_MINIMO}
       </p>
     </section>
   );

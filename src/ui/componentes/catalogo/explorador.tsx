@@ -2,9 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Fragment, useState, type ReactNode } from "react";
-import { agruparPorProvincia, textoContador, type Orden } from "@/domain/catalogo/filtros";
-import { precioDesde } from "@/domain/catalogo/tipos";
-import { formatearCOP } from "@/domain/comun/dinero";
+import { agruparPorProvincia, textoContador, textoEncabezadoGrupo, type Orden } from "@/domain/catalogo/filtros";
 import { useCatalogo } from "@/ui/hooks/use-catalogo";
 import { useFiltrosCatalogo, useFiltrosSinUrl, type EstadoFiltros } from "@/ui/hooks/use-filtros-catalogo";
 import { Boton } from "../marca/boton";
@@ -155,9 +153,8 @@ function Explorador({ f, tarjetas }: { f: EstadoFiltros; tarjetas: TarjetasPorSl
                     <span aria-hidden="true" className="h-3 w-3 rounded-full border border-black/20" style={{ background: provincia?.colorHex ?? "var(--line)" }} />
                     {provincia?.nombre ?? "Otros municipios"}
                   </h3>
-                  <p className="caption mt-1 text-ink-muted">
-                    {textoContador(cafes.length, [])} · desde {formatearCOP(Math.min(...cafes.map((c) => precioDesde(c) ?? Infinity)))}
-                  </p>
+                  {/* Sin precio: en las provincias no se habla de precio (decisión del 2026-11-30, LEG-202). */}
+                  <p className="caption mt-1 text-ink-muted">{textoEncabezadoGrupo(cafes)}</p>
                   {provincia?.descripcion && <p className="body mt-2 max-w-2xl text-ink-muted">{provincia.descripcion}</p>}
                 </div>
               )}

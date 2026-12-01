@@ -448,6 +448,9 @@ test.describe("sin errores de React ni de hidratación", () => {
 // con el que se veía. Al ocultarse, salta ≈ 40 px y se desvanece 0,25 s sobre el pin de Arreboles o sobre otros rótulos.
 // Se ve al cambiar el tamaño de la ventana en el ancho en que el rótulo deja de caber y al elegir una provincia.
 test.describe("QA-038: un rótulo que se oculta se desvanece donde estaba", () => {
+  // Falla esperada mientras QA-038 (Baja) siga abierto (decisión del dueño del 2026-11-30, opción a del PR #4).
+  // Al corregirlo, la prueba pasará y Playwright lo marcará como fallo: quita esta línea y cierra QA-038.
+  test.fail(true, "QA-038 abierto");
   for (const [desde, hasta, nombre] of [
     [331, 332, "Metropolitana"],
     [302, 301, "Comunera"],
@@ -491,6 +494,9 @@ test.describe("QA-038: un rótulo que se oculta se desvanece donde estaba", () =
 // en una tarjeta, pasa al body (mismo caso que QA-037, en el catálogo). También en main (a32e00d). Es además la causa de
 // la falla intermitente de «fotos bajo basePath › /» (el <img> se desprende mientras la prueba lo desplaza).
 test.describe("QA-039: el foco en una tarjeta del catálogo sobrevive a la hidratación", () => {
+  // Falla esperada mientras QA-039 (Media) siga abierto (decisión del dueño del 2026-11-30, opción a del PR #4).
+  // Al corregirlo, la prueba pasará y Playwright lo marcará como fallo: quita esta línea y cierra QA-039.
+  test.fail(true, "QA-039 abierto");
   for (const ruta of ["/", "/cafes/"])
     test(`${ruta} a 360 px con el JS retrasado 2 s: el foco sigue en el enlace de la tarjeta y la tarjeta no se reemplaza`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });

@@ -589,7 +589,8 @@ test.describe("M9 · errores en tinta con ícono", () => {
 
       // Tamaño agotado de un café disponible: la píldora sigue diciendo «Agotado».
       await page.goto(`${base}/cafes/cafe-casa-martinez/`);
-      await expect(page.locator("main article form").getByRole("radio", { name: /500 g/ })).toBeDisabled();
+      // QA 2026-11-30: el tamaño agotado depende del CSV de la copia (250 o 500); basta con que haya uno deshabilitado.
+      await expect(page.locator('main article form input[name="gramos"]:disabled')).not.toHaveCount(0);
       expect(await axeSerio(page), `ficha con tamaño agotado ${ancho}`).toEqual([]);
 
       // Tarjeta del catálogo: pastilla «Agotado» en tinta con borde line-strong e ícono.

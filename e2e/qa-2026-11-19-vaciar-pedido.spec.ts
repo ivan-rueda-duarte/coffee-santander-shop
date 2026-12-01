@@ -225,8 +225,8 @@ for (const [ancho, alto] of [[360, 740], [1280, 900]] as const) {
       const delMensaje = texto.split("\n").filter((l) => l.startsWith("• "));
       expect(compactas).toHaveLength(delMensaje.length);
       for (const c of compactas) {
-        const [, nombre, g, pres, n] = /^(.+) · (\d+) g · (\w+) × (\d+)$/.exec(c)!;
-        expect(delMensaje.some((m) => m.startsWith(`• ${nombre} (`) && m.includes(`— ${pres[0].toUpperCase()}${pres.slice(1)} — ${g} g × ${n} =`)), c).toBe(true);
+        const [, nombre, g, pres, n] = /^(.+) · (\d+(?:,\d+)?\u00A0k?g) · (\w+) × (\d+)$/.exec(c)!;
+        expect(delMensaje.some((m) => m.startsWith(`• ${nombre} (`) && m.includes(`— ${pres[0].toUpperCase()}${pres.slice(1)} — ${g} × ${n} =`)), c).toBe(true);
       }
       await expect(page.getByTestId("bloque-en-el-mensaje")).toContainText("3 bolsas");
 

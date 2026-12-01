@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { obtenerFichaCafe } from "@/application/casos-uso/obtener-ficha-cafe";
+import { formatearTamano } from "@/domain/comun/contenido-neto";
 import { PaginaFichaCafe } from "@/ui/componentes/ficha/ficha-cafe";
 import { rutaRespaldo } from "@/ui/fotos-responsivas";
 import { MANIFIESTO_FOTOS } from "@/ui/manifiesto-fotos";
@@ -54,7 +55,7 @@ export default async function PaginaCafe({ params }: PageProps<"/cafes/[slug]">)
     image: imagenPrincipal(ficha),
     offers: cafe.presentaciones.map((p) => ({
       "@type": "Offer",
-      name: `${p.gramos} g`,
+      name: formatearTamano(p.gramos),
       price: p.precioCop,
       priceCurrency: "COP",
       availability: p.disponible ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",

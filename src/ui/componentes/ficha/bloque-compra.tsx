@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ETIQUETA_MOLIENDA, estaDisponible, MOLIENDAS, type Cafe, type Molienda } from "@/domain/catalogo/tipos";
+import { ETIQUETA_MOLIENDA, estaDisponible, MOLIENDAS, type Cafe, type Molienda, type Presentacion } from "@/domain/catalogo/tipos";
+import { formatearTamano } from "@/domain/comun/contenido-neto";
 import { formatearCOP } from "@/domain/comun/dinero";
+import { formatearPum } from "@/domain/comun/precio-unidad";
 import { slugify } from "@/domain/comun/slug";
 import { leyendaIva } from "@/domain/pedido/iva";
 import { useCarrito } from "../carrito/carrito-provider";
@@ -18,8 +20,42 @@ function Pildora({ nombre, valor, marcado, alElegir, deshabilitado, children }: 
     // también text-sm! y font-semibold! (14/20 en 600, QA-029).
     <label className={deshabilitado ? "cursor-not-allowed" : "cursor-pointer"}>
       <input type="radio" name={nombre} value={valor} checked={marcado} disabled={deshabilitado} onChange={alElegir} className="peer sr-only" />
-      <span className="ds-tag ds-tag--outline min-h-11 flex-col justify-center !gap-0 !rounded-lg !px-4 !py-2 text-sm! font-semibold! peer-checked:!border-monte-900 peer-checked:!bg-monte-900 peer-checked:!text-pergamino-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:!border-dashed peer-disabled:!border-line-strong peer-disabled:!bg-transparent peer-disabled:!text-ink-muted">
+      <span className={`ds-tag ds-tag--outline min-h-11 flex-col justify-center whitespace-nowrap !gap-0 !rounded-lg !px-3 !py-2 text-sm! font-semibold! peer-checked:!border-monte-900 peer-checked:!bg-monte-900 peer-checked:!text-pergamino-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:!border-dashed peer-disabled:!border-line-strong peer-disabled:!bg-transparent peer-disabled:!text-ink-muted`}>
         {children}
+      </span>
+    </label>
+  );
+}
+
+/**
+ * Fila de tamaño (diseño 2026-11-30, precio por gramo §2): tamaño (y «Agotado») a la izquierda; precio y su PUM a la
+ * derecha, en cifras tabulares (LEG-194). Sin .ds-tag. El precio y el PUM solo se muestran si la fila muestra precio:
+ * disponible, o todo el café agotado (LEG-184). Nombre accesible: «250 g, $30.000, Gramo a $120,00».
+ */
+function FilaTamano({ presentacion: p, marcado, alElegir, muestraPrecio }: { presentacion: Presentacion; marcado: boolean; alElegir: () => void; muestraPrecio: boolean }) {
+  return (
+    <label className={`group block ${p.disponible ? "cursor-pointer" : "cursor-not-allowed"}`}>
+      <input type="radio" name="gramos" value={String(p.gramos)} checked={marcado} disabled={!p.disponible} onChange={alElegir} className="peer sr-only" />
+      <span className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface-raised px-4 py-2 text-ink tabular-nums peer-checked:border-monte-900 peer-checked:bg-monte-900 peer-checked:text-pergamino-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:border-dashed peer-disabled:border-line-strong peer-disabled:bg-transparent peer-disabled:text-ink-muted">
+        <span className="flex flex-col">
+          <span className="whitespace-nowrap text-sm font-semibold">{formatearTamano(p.gramos)}</span>
+          {!p.disponible && (
+            <>
+              <span className="sr-only">, </span>
+              <span className="text-xs font-medium">Agotado</span>
+            </>
+          )}
+        </span>
+        {muestraPrecio && (
+          <span className="flex flex-col items-end text-right">
+            <span className="sr-only">, </span>
+            <span className="whitespace-nowrap text-sm font-semibold">{formatearCOP(p.precioCop)}</span>
+            <span className="sr-only">, </span>
+            <span className="whitespace-nowrap text-xs font-medium text-ink-muted group-has-[:checked]:text-pergamino-50" data-testid="pum">
+              {formatearPum(p.precioCop, p.gramos)}
+            </span>
+          </span>
+        )}
       </span>
     </label>
   );
@@ -81,14 +117,11 @@ export function BloqueCompra({ cafe }: { cafe: Cafe }) {
 
       <fieldset className="mt-5">
         <legend className="overline mb-2 text-ink-muted">Tamaño</legend>
-        <div className="flex flex-wrap gap-2">
+        {/* Una fila por tamaño; dos columnas desde sm (diseño 2026-11-30, precio por gramo §2). */}
+        <div className="grid gap-2 sm:grid-cols-2">
           {cafe.presentaciones.map((p) => (
-            <Pildora key={p.gramos} nombre="gramos" valor={String(p.gramos)} marcado={gramos === p.gramos && p.disponible} alElegir={() => setGramos(p.gramos)} deshabilitado={!p.disponible}>
-              {p.gramos} g
-              {/* Todo agotado (decisión del dueño, LEG-184 alternativa): la píldora conserva su precio, sin tachar, con «Agotado» debajo. */}
-              {!disponible && <small className="text-xs font-medium">{formatearCOP(p.precioCop)}</small>}
-              <small className={p.disponible ? "text-xs font-medium opacity-80" : "text-xs font-medium"}>{p.disponible ? formatearCOP(p.precioCop) : "Agotado"}</small>
-            </Pildora>
+            // Todo agotado (decisión del dueño, LEG-184 alternativa): cada fila conserva su precio y su PUM, sin tachar, con «Agotado».
+            <FilaTamano key={p.gramos} presentacion={p} marcado={gramos === p.gramos && p.disponible} alElegir={() => setGramos(p.gramos)} muestraPrecio={p.disponible || !disponible} />
           ))}
         </div>
         {/* D5 §6.2: con todo agotado, la leyenda de IVA va bajo los precios de las píldoras. */}
@@ -111,14 +144,14 @@ export function BloqueCompra({ cafe }: { cafe: Cafe }) {
             <p className="text-right">
               <span className="block text-3xl font-bold tabular-nums text-ink-title">{formatearCOP(total)}</span>
               <small className="caption text-ink-muted">
-                {cantidad} × {gramos} g · {ETIQUETA_MOLIENDA[molienda].toLowerCase()}
+                {cantidad} × <span className="whitespace-nowrap">{gramos ? formatearTamano(gramos) : ""}</span> · {ETIQUETA_MOLIENDA[molienda].toLowerCase()}
               </small>
             </p>
           </div>
           {/* Un solo anuncio por cambio de cantidad, tamaño o presentación (antes cantidad y precio tenían cada uno su
               aria-live y se leían dos veces). La región solo existe para lectores de pantalla; lo visible no cambia. */}
           <p className="sr-only" aria-live="polite" data-testid="anuncio-compra">
-            {cantidad} {cantidad === 1 ? "bolsa" : "bolsas"} de {gramos} g, {ETIQUETA_MOLIENDA[molienda].toLowerCase()}: {formatearCOP(total)}
+            {cantidad} {cantidad === 1 ? "bolsa" : "bolsas"} de {gramos ? formatearTamano(gramos) : ""}, {ETIQUETA_MOLIENDA[molienda].toLowerCase()}: {formatearCOP(total)}
           </p>
           {/* D5 §6.2: leyenda de IVA bajo el precio (la tarifa sale de data/config.csv). */}
           <p className="caption mt-1 text-right text-ink-muted" data-testid="leyenda-iva">{leyendaIva(catalogo.tienda.ivaTarifa)}</p>

@@ -1,6 +1,7 @@
 import type { Catalogo } from "@/domain/catalogo/catalogo";
 import { buscarCafe, crearBuscadorDePrecios } from "@/domain/catalogo/catalogo";
 import { ETIQUETA_MOLIENDA } from "@/domain/catalogo/tipos";
+import { formatearTamano } from "@/domain/comun/contenido-neto";
 import { calcularEnvio, totalConEnvio } from "@/domain/envio/envio";
 import type { ResultadoEnvio } from "@/domain/envio/tipos";
 import type { LineaCarrito } from "@/domain/pedido/carrito";
@@ -56,8 +57,8 @@ export function prepararPedido(catalogo: Catalogo, entrada: EntradaPedido, codig
     const nombre = cafe?.nombre ?? l.cafeSlug;
     const presentacion = cafe?.presentaciones.find((p) => p.gramos === l.gramos);
     if (!cafe) problemasLineas.push(`${nombre} ya no está en el catálogo.`);
-    else if (!presentacion) problemasLineas.push(`${nombre} ya no se vende en ${l.gramos} g.`);
-    else if (!presentacion.disponible) problemasLineas.push(`${nombre} en ${l.gramos} g está agotado.`);
+    else if (!presentacion) problemasLineas.push(`${nombre} ya no se vende en ${formatearTamano(l.gramos)}.`);
+    else if (!presentacion.disponible) problemasLineas.push(`${nombre} en ${formatearTamano(l.gramos)} está agotado.`);
     else if (!cafe.moliendas.includes(l.molienda)) problemasLineas.push(`${nombre} no se ofrece en ${ETIQUETA_MOLIENDA[l.molienda].toLowerCase()}.`);
     else if (l.cantidad > tienda.maxCantidad) problemasLineas.push(`${nombre}: el máximo es ${tienda.maxCantidad} bolsas por tamaño. Para más, escríbenos por WhatsApp.`);
   }
