@@ -116,7 +116,7 @@ test.describe("M4 · orden, titulares, texto del mapa y fuente", () => {
       // La navegación sigue el orden de las secciones.
       const nav = page.getByRole("navigation", { name: "Principal" });
       await expect(nav).toHaveCount(1);
-      await expect(nav.getByRole("link")).toHaveText(["Mapa", "Cafés", "Cómo pedir", "Historia", "Envíos"]);
+      await expect(nav.getByRole("link")).toHaveText(["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos"]);
 
       // El botón de la portada sigue yendo al catálogo (salta el mapa).
       await expect(page.locator("main section").first().getByRole("link", { name: "Ver cafés" })).toHaveAttribute("href", /#catalogo$/);
