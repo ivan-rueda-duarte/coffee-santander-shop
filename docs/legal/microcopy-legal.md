@@ -1,6 +1,16 @@
-> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.15 — 2026-12-01.
+> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.16 — 2026-12-01.
 
 # Microcopy legal
+
+**Aviso de la v1.16 (2026-12-01, revisión LEG-226 a LEG-233).** Alinea la §11 con la Política de tratamiento de datos 1.1 que validó el abogado (`borradores/politica-tratamiento-datos-v1.1.md`, cambio C17). Cuando difieren, **manda la política validada**:
+- §11.7: casilla, aviso de privacidad y error, letra por letra de la política (LEG-226). Se retiran las variantes de P45 (b), porque el dueño eligió la (a).
+- §11.8: constancia del mensaje y del correo, letra por letra de la política (LEG-226).
+- §11.4: muestras sin costo (S2). La página todavía **no** puede decir «sin costo». Texto listo para cuando existan las condiciones (LEG-232).
+- §11.6: variante en «usted» del desplegable de la comuna (LEG-230). El celular vacío usa el mismo texto que el inválido (LEG-231).
+- §11.10: seguimiento con tope de dos mensajes, ACEPTO antes de procesar la compra, aviso al tercero y muestra sin costo (C10 a C12).
+- §8.2: se aprueba el texto en «tú» del desplegable de la comuna del pedido, que no estaba en la microcopy (QA-016, LEG-230).
+
+Las §1 a §7, §9 y §10 no cambian.
 
 **Aviso de la v1.15 (2026-12-01, verificación LEG-220 a LEG-225).** Solo cambia la §11:
 - §11.2 y §11.3: títulos para lectores de pantalla.
@@ -402,6 +412,7 @@ Páginas legales: el contenido público de cada documento (`terminos-y-condicion
 | Ayuda al elegir una comuna de la lista (reemplaza a la anterior) | `Tu envío es gratis si tu dirección está en {comuna}. Lo verificamos por el chat antes de que aceptes el total.` + enlace ` Condiciones` |
 | Variante si el dueño elige P28 b (reemplaza la segunda frase de la ayuda) | `Si no sabes tu comuna, no pasa nada: al revisar tu dirección por el chat te aplicamos el envío gratis si está en una de ellas.` |
 | Error | *(ninguno: el campo es opcional y de lista cerrada)* |
+| Desplegable debajo de la ayuda (v1.16, QA-016, LEG-230; fuera de la descripción accesible del campo) | Rótulo: `Cómo consulto de qué comuna soy`. Texto: `Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.` |
 
 `Otra comuna o no la sé` envía el campo vacío: no se pide ni se registra una comuna fuera de la lista (minimización, Ley 1581, art. 4). La comuna **no** se guarda en `localStorage`, no va en la URL ni en analítica (política §2).
 
@@ -605,7 +616,7 @@ Revisión: `revisiones/2026-11-30-presentacion-2500g.md`.
 
 ## 11. Página «Para negocios» (`/negocios/`) (v1.14; LEG-204 a LEG-219)
 
-Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: `docs/diseno/2026-12-01-negocios-b2b.md`. **Estado:** textos de interfaz revisados por legal. No se publican hasta que la Política de tratamiento de datos v1.1 esté validada por el abogado y salga en el mismo build (LEG-204). Las variantes que dependen de una decisión del dueño (P43 a P46) están marcadas.
+Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: `docs/diseno/2026-12-01-negocios-b2b.md`. **Estado:** textos de interfaz revisados por legal. No se publican hasta que la Política de tratamiento de datos v1.1 esté validada por el abogado y salga en el mismo build (LEG-204). *(v1.16)* La Política 1.1 quedó validada por el abogado el 2026-12-01. Se publica en el mismo commit y el mismo build que la página, con la lista de pasos de la revisión v0.3, §P. Las variantes que dependen de una decisión del dueño (P43 a P46) están marcadas.
 
 **Trato.** La página es comercial y va de **usted** (marca v4.1 y diseño §1). La casilla va en primera persona. El bloque del inicio va de **tú**, como el resto de la portada.
 
@@ -668,6 +679,20 @@ Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: 
 
 **Mientras D-33 esté abierto:** sin «gratis», «sin costo», «de cortesía», tamaño, número de muestras ni envío. **Cuando D-33 diga que son gratis**, se publica en la página un bloque «Condiciones de las muestras» (quién puede pedirla, cuántas por negocio, tamaño, quién paga el envío, vigencia) y legal redacta el texto. Es una promoción (Ley 1480, art. 5 num. 10 y art. 33). Nunca se porciona café para hacer muestras (LEG-209).
 
+**(v1.16, S2, LEG-232) Muestras sin costo.** El dueño confirmó que las muestras se envían sin costo. D-33 queda cerrado solo en el costo. Faltan las demás condiciones: quién puede pedirla, cuántas por negocio, tamaño, si el envío también es sin costo y a qué destinos, y la vigencia o el número de muestras disponibles. **Hasta tenerlas, los tres textos de arriba no cambian** y la página no dice «sin costo», «gratis» ni «de cortesía». El art. 33 de la Ley 1480 exige que las condiciones de tiempo, modo y lugar de una promoción vayan **en la publicidad misma**, no después por el chat.
+
+Texto para publicar **solo cuando existan todos los datos** (`{}` = dato del dueño; ningún marcador llega a la interfaz):
+
+| Dónde | Texto exacto |
+|---|---|
+| Bloque en la página (reemplaza el de arriba) | `¿Quiere probar antes? Pida una muestra en el formulario. Las muestras son bolsas cerradas, tal como las empaca el fabricante, y no tienen costo para usted, con las condiciones que siguen.` |
+| Debajo, en la misma letra: título | `Condiciones de las muestras` |
+| Viñetas | `Quién: negocios que piden una cotización en esta página.` · `Cuántas: {una muestra por negocio}.` · `Qué: una bolsa cerrada de fábrica de {tamaño} de uno de los cafés de esta página, a elección de {usted \| la tienda}.` · `Envío: {sin costo \| lo paga usted, con la tarifa de su zona} a {todo Colombia \| destinos}.` · `Vigencia: desde el {fecha de inicio} {hasta el {fecha final} \| o hasta entregar {N} muestras, lo que ocurra primero}.` · `Pedir una muestra no lo obliga a comprar.` |
+| Ayuda de la casilla `Quiero una muestra` | `Sin costo para usted, con las condiciones de «Condiciones de las muestras». Le confirmamos por el chat el café y la fecha de envío.` |
+| Línea del mensaje y del correo (§11.8) | Sin cambio: `Muestra: quiero una muestra; espero las condiciones.` |
+
+Reglas para ese día: «sin costo» solo junto a las condiciones, en la misma letra, nunca como titular, cifra grande, metadato ni pastilla (como §8.6). Si la entrega de muestras termina antes de lo anunciado, el aviso de terminación va en el mismo lugar y con la misma visibilidad (art. 33). El dueño consulta con el contador cómo se tratan para impuestos y contabilidad las muestras entregadas sin costo; legal no concluye nada tributario.
+
 ### 11.5 Envío, plazos y pago
 
 | Dónde | Texto exacto |
@@ -727,24 +752,28 @@ La cifra 2 lee `data/plazos_envio.csv`; hoy diría «Hasta 3 días hábiles en B
 | Comuna, primera opción | `Elija la comuna` |
 | Comuna, ayuda | `Envío gratis si la dirección de entrega está en {comunas, con «o» antes de la última}. Si no elige una de ellas, se aplica la tarifa normal. Verificamos la dirección por el chat antes de que acepte el total.` + enlace ` Condiciones` |
 | Comuna, ayuda con comuna elegida | `El envío es gratis si la dirección de entrega está en {comuna}. Lo verificamos por el chat antes de que acepte el total.` + enlace ` Condiciones` |
-| Celular vacío | `Escriba su celular.` |
-| Celular inválido | `Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.` |
+| Comuna, desplegable debajo de la ayuda (v1.16, LEG-230) | Rótulo: `¿Cómo sé en qué comuna queda la dirección?`. Texto: `Escríbanos la dirección de entrega por WhatsApp y le decimos en qué comuna queda.` |
+| Celular vacío o inválido (v1.16, LEG-231: un solo texto, la misma regla del pedido) | `Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.` |
+
+*(v1.16)* La fila «Celular vacío: `Escriba su celular.`» de la v1.15 queda sin efecto. En el pedido, el celular vacío ya muestra el texto del inválido. Un solo texto mantiene una sola regla para los dos formularios y dice qué hay que escribir.
 
 Diseño propuso «Pedir cotización por WhatsApp» y «Pedir cotización por correo». También son conformes. Legal prefiere los cortos porque el titular ya dice «cotización». Decide diseño. Con cualquiera de los dos, nunca se usa «Comprar», «Hacer pedido» ni «Finalizar».
 
 ### 11.7 Casilla, aviso de privacidad y errores
 
+*(v1.16, LEG-226)* **Fuente:** la casilla, el aviso, el error y la constancia de §11.8 son, letra por letra, los de las secciones «Casilla del formulario de “Para negocios”» y «Aviso de privacidad del formulario de “Para negocios”» de la Política 1.1 validada por el abogado (cambio C17). Hasta la publicación están en `borradores/politica-tratamiento-datos-v1.1.md`; desde ese día, en `politica-tratamiento-datos.md`. Si esta tabla y la política difieren, **manda la política**. La prueba `consentimientos-docs.test.ts` compara el código con la política, no con este archivo. P45 = a: no hay variante sin botón de correo.
+
 **Casilla de autorización (obligatoria, sin marcar, enlace a `/legal/privacidad/`).** Lee la versión y la fecha (en letras) de `config.csv`:
 
-> ☐ Autorizo a De Santander SAS a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización y, si la pedí, coordinar la muestra, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la Política de tratamiento de datos versión {version_politica_datos} del {fecha_politica_datos}.
+> ☐ Autorizo a De Santander SAS a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si decido comprar, atender mi pedido, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la Política de tratamiento de datos versión {version_politica_datos} del {fecha_politica_datos}.
 
-Con P45 (b), sin botón de correo: se quitan «, por WhatsApp o por correo» y « o por mi correo».
+«Hacerle seguimiento» es texto validado y no se cambia. El «le» se refiere a la solicitud, no a la persona. Ver la observación al abogado (LEG-227).
 
 **Aviso de privacidad** (pie del formulario, encima de los botones y debajo de la casilla; «/legal/privacidad/» es un enlace):
 
-> De Santander SAS (NIT {nit}, {correo_contacto}, WhatsApp {whatsapp con formato}) trata los datos de esta solicitud para responderla, enviarle la cotización, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización. Lea la política en /legal/privacidad/.
+> De Santander SAS (NIT {nit}, {correo_contacto}, WhatsApp {whatsapp con formato}) trata los datos de esta solicitud para responderla, enviarle la cotización, hacerle un seguimiento breve, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Si no hay compra, los borramos a los doce (12) meses. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización; le enviaremos a ella esta política. Lea la política en /legal/privacidad/.
 
-Con P45 (b): «o desde su propio correo» se elimina; «y en nuestro correo (Google)» se mantiene, porque la tienda puede responder por correo.
+El mismo aviso va en el `<noscript>` (LEG-214).
 
 **Errores** (debajo de cada campo y en el resumen):
 
@@ -783,8 +812,10 @@ Volumen estimado: {texto}
 Frecuencia: {Una sola vez | Cada semana | Cada 15 días | Cada mes | Aún no lo sé}
 Muestra: quiero una muestra; espero las condiciones.   ← si marcó la casilla
 
-Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v{version_politica_datos} del {fecha_politica_datos}.
+Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v{version_politica_datos} del {fecha_politica_datos}.
 ```
+
+*(v1.16, LEG-226)* La constancia es la de la Política 1.1 validada (C17), letra por letra. Nombra las mismas finalidades que la casilla y el aviso. Va igual en el correo.
 
 Si eligió café y «Quiero que me recomienden», la línea es `Cafés de interés: {café 1}; {café 2}. También quiero que me recomienden.`. `{fecha_politica_datos}` va en letras («1 de diciembre de 2026»). La comuna **no** lleva «envío gratis» ni un valor: la cotización lo confirma.
 
@@ -830,9 +861,18 @@ Hasta {max_por_linea} bolsas por café y presentación puede comprarlas en la ti
 
 Muestra, si la pidió y mientras D-33 esté abierto: `Sobre la muestra: {café}, {tamaño}, bolsa cerrada de fábrica. {Costo y envío según D-33}. ¿Le parece bien?`
 
+*(v1.16, S2)* Muestra, desde que el dueño confirmó que no tiene costo: `Sobre la muestra: {café}, {tamaño}, bolsa cerrada de fábrica, sin costo para usted. Envío: {sin costo | $ valor, que paga usted}. La despachamos el {fecha}. Pedir la muestra no lo obliga a comprar. ¿Le parece bien?` Es un mensaje a una persona determinada y lleva sus condiciones completas. No reemplaza el bloque de condiciones de la página (§11.4).
+
+*(v1.16, Política 1.1, C10 y C12)* Otros mensajes operativos:
+- Si la solicitud llegó **sin** la línea de autorización (por ejemplo, la editó o escribió sin el formulario), antes de cotizar: `Antes de preparar la cotización, le pedimos autorizar el tratamiento de sus datos según la Política de tratamiento de datos v{version_politica_datos}: {URL}/legal/privacidad/. Si está de acuerdo, responda ACEPTO.`
+- Si el contacto que figura en la solicitud es otra persona, en la primera respuesta y dirigido a ella: `Hola, {nombre}. {Negocio} nos pidió una cotización y nos dio sus datos de contacto. Los tratamos según nuestra Política de tratamiento de datos: {URL}/legal/privacidad/. Si no está de acuerdo, díganoslo y los borramos.`
+- Antes de procesar una compra cerrada por el chat, la cotización ya lleva los enlaces y la respuesta ACEPTO (plantilla de arriba). Esa respuesta cubre los Términos y la Política (A6).
+
 Cafés que se cotizan (v1.15, P44 a, LEG-208): los mismos de la página, es decir, solo cafés activos con NSA. Si el negocio marcó «Quiero que me recomienden», la cotización tampoco le ofrece por el chat un café sin NSA (hoy Café Arreboles).
 
 Seguimiento: solo sobre esa solicitud, por el canal que usó el cliente, en el horario de la Ley 2300 de 2023 (`VERIFICAR`), sin promociones. Si pide que no le escriban más, se respeta (LEG-216).
+
+*(v1.16, Política 1.1 §3, C11, A5 aprobada)* Después de enviar la cotización, **máximo dos (2) mensajes de seguimiento**, en los días y horarios de las promociones de la política: de lunes a viernes de 7:00 a. m. a 7:00 p. m. y los sábados de 8:00 a. m. a 3:00 p. m., nunca en domingos ni festivos, y no más de un mensaje al día. Texto sugerido: `Hola, {nombre}. ¿Pudo revisar la cotización para {negocio}? Si tiene preguntas, con gusto se las respondemos.` Sin ofertas, novedades ni otros productos. Las solicitudes sin compra se borran a los doce (12) meses, contados desde el último mensaje del solicitante o desde el envío de la cotización, lo que ocurra después. La guía y el soporte de una muestra se conservan diez (10) años (Política 1.1 §6).
 
 ### 11.11 Después del clic: «Solicitud lista»
 
@@ -856,6 +896,7 @@ La copia vive solo en memoria. Al recargar, se pierde (D2 §2).
 *(v1.15)* La lista prohíbe **afirmar** esas expresiones. Están permitidas estas excepciones, porque son textos de legal:
 - Las negaciones de esta §11: «No reempacamos ni molemos a pedido», «no molemos a pedido» y «No recibimos efectivo ni pagos contraentrega».
 - El NIT **de la tienda** en el aviso de privacidad (§11.7), que identifica al responsable del tratamiento. «NIT» queda prohibido como promesa de factura a nombre del cliente (LEG-213, D-35).
+- *(v1.16)* `muestra gratis` y `sin costo` siguen prohibidos aunque el dueño ya decidió que las muestras no tienen costo (S2). Dejan de estarlo solo cuando la página publique el bloque «Condiciones de las muestras» de §11.4, y solo dentro de él y en la ayuda de la casilla (LEG-232).
 
 ### 11.13 Fundamento
 
