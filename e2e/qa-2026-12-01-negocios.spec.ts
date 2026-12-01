@@ -273,7 +273,7 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
       "Escriba el nombre del negocio.",
       "Elija el tipo de negocio.",
       "Escriba su nombre.",
-      "Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.",
+      "Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.",
       "Revise el correo o déjelo en blanco.",
       "Elija el municipio de entrega.",
       "Elija al menos un café o «Quiero que me recomienden».",
@@ -290,7 +290,7 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
     // Celular inválido: misma regla del paso Envío (^3\d{9}$)
     await page.getByLabel("Celular").fill("2001234567");
     await page.getByRole("button", { name: "Enviar por correo" }).click();
-    await expect(page.locator("#celular-error")).toHaveText("Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.");
+    await expect(page.locator("#celular-error")).toHaveText("Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.");
     await expect(page.getByLabel("Celular")).toHaveAttribute("aria-invalid", "true");
   });
 

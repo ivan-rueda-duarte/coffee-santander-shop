@@ -301,6 +301,46 @@ test.describe("/negocios/ (previsualización)", () => {
     expect(texto).not.toMatch(/gratis|\$/i);
   });
 
+  test("LEG-223: listas y ayuda de la comuna en «usted» solo en /negocios/", async ({ page }) => {
+    await page.goto("/negocios/");
+    await expect(page.getByLabel("Departamento")).toContainText("Elija el departamento");
+    await expect(page.getByLabel("Municipio de entrega")).toBeDisabled();
+    await expect(page.getByTestId("formulario-cotizacion")).toContainText("Elija el departamento");
+    await page.getByLabel("Departamento").selectOption("Santander");
+    await expect(page.getByLabel("Municipio de entrega").locator("option").first()).toHaveText("Elija el municipio");
+    if (estadoEnvioGratisE2E().tipo !== "vigente") return;
+    await page.getByLabel("Municipio de entrega").selectOption("Bucaramanga");
+    const comuna = page.getByTestId("campo-comuna");
+    await expect(comuna.locator("option").first()).toHaveText("Elija la comuna");
+    await expect(comuna).toContainText("Envío gratis si la dirección de entrega está en ");
+    await expect(comuna).toContainText("Si no elige una de ellas, se aplica la tarifa normal. Verificamos la dirección por el chat antes de que acepte el total.");
+    await page.getByLabel(/^Comuna/).selectOption("Mutis");
+    await expect(comuna).toContainText("El envío es gratis si la dirección de entrega está en Mutis. Lo verificamos por el chat antes de que acepte el total.");
+    // Las ayudas del paso Envío del pedido no cambian: siguen en «tú» (el pedido tiene su propia prueba).
+    expect(await comuna.innerText()).not.toMatch(/\btu\b|\beliges\b/i);
+  });
+
+  test("LEG-224: si falla el portapapeles se dice y el mensaje queda abierto y seleccionado", async ({ page }) => {
+    await page.context().route(/^https:\/\/(api\.)?wa\.me\//, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "x" }));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("sin permiso")) }, configurable: true });
+    });
+    await page.goto("/negocios/");
+    await llenar(page);
+    await page.locator("#autorizacion").check();
+    const [popup] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: "Enviar por WhatsApp" }).click()]);
+    await popup.close();
+    const listo = page.getByTestId("solicitud-lista");
+    await listo.getByRole("button", { name: "Copiar mensaje" }).click();
+    await expect(page.getByTestId("copia-fallida")).toHaveText(
+      `No pudimos copiar el mensaje. Lo dejamos abierto y seleccionado en «Ver el mensaje»: cópielo y péguelo en un chat con el +57 300 112 9874 o en un correo a ${leerConfig("correo_contacto")}.`,
+    );
+    await expect(page.getByTestId("copia-fallida")).toHaveAttribute("role", "status");
+    await expect(page.locator("#mensaje-cotizacion")).toBeVisible();
+    expect(await page.evaluate(() => window.getSelection()?.toString().startsWith("¡Hola, "))).toBe(true);
+    await expect(page.getByTestId("mensaje-copiado")).toHaveCount(0);
+  });
+
   test("bloque de envío gratis solo con la promoción vigente; la terminada muestra su aviso", async ({ page }) => {
     const estado = estadoEnvioGratisE2E();
     await page.goto("/negocios/");
@@ -309,8 +349,11 @@ test.describe("/negocios/ (previsualización)", () => {
       await expect(bloque).toContainText("Envío gratis en siete comunas de Bucaramanga, con cualquier peso, si verificamos por el chat que la dirección está en una de ellas.");
       await expect(page.getByTestId("salvedad-volumen")).toContainText("Salvo en las siete comunas de Bucaramanga con envío gratis.");
       await expect(bloque.getByRole("link", { name: "Ver condiciones" })).toHaveAttribute("href", "/envios/#envio-gratis");
+      // LEG-220: la cifra no se titula «Envío gratis»; la condición no va en letra menor que el anuncio.
+      await expect(bloque.locator(".ds-stat__num")).toHaveText("Siete comunas");
     } else if (estado.tipo === "terminada" && estado.avisoVisible) {
       await expect(bloque).toContainText("terminó el");
+      await expect(bloque.locator(".ds-stat__num")).toHaveText("Promoción terminada");
       await expect(bloque).not.toContainText("Envío gratis en siete comunas de Bucaramanga, con cualquier peso");
     } else {
       await expect(bloque).toHaveCount(0);

@@ -8,7 +8,7 @@ import { construirCorreoCotizacion, construirMensajeCotizacion, enlaceWhatsappCo
 import {
   ETIQUETA_FRECUENCIA, ETIQUETA_PRESENTACION, ETIQUETA_SEGMENTO, FRECUENCIAS, PRESENTACIONES_COTIZACION, SEGMENTOS,
 } from "@/domain/negocios/opciones";
-import { MAX_CORREO, MAX_NEGOCIO, MAX_NOMBRE, MAX_VOLUMEN, TEXTOS_ERRORES, TEXTOS_FORMULARIO, TEXTOS_LISTO, TEXTOS_MUESTRAS, textoCopiado } from "@/domain/negocios/textos";
+import { MAX_CORREO, MAX_NEGOCIO, MAX_NOMBRE, MAX_VOLUMEN, TEXTOS_ERRORES, TEXTOS_FORMULARIO, TEXTOS_LISTO, TEXTOS_MUESTRAS, textoCopiado, textoCopiadoFallido } from "@/domain/negocios/textos";
 import { formatearWhatsapp } from "@/domain/pedido/mensaje-whatsapp";
 import { useCatalogo } from "@/ui/hooks/use-catalogo";
 import { Campo, CampoComuna, DEPARTAMENTOS, entrada, SelectSuperpuesto } from "../formularios/campos";
@@ -110,6 +110,7 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
   const [errores, setErrores] = useState<ErroresCotizacion>({});
   const [solicitud, setSolicitud] = useState<Solicitud | null>(null);
   const [copiadoDe, setCopiadoDe] = useState<string | null>(null);
+  const [copiaFallidaDe, setCopiaFallidaDe] = useState<string | null>(null);
   const [correoLargoDe, setCorreoLargoDe] = useState<string | null>(null);
   const resumen = useRef<HTMLDivElement>(null);
   const detalles = useRef<HTMLDetailsElement>(null);
@@ -118,6 +119,7 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
   const firma = JSON.stringify(valores);
   const listo = solicitud && solicitud.firma === firma ? solicitud : null;
   const copiado = copiadoDe === firma;
+  const copiaFallida = copiaFallidaDe === firma;
   const correoLargo = correoLargoDe === firma;
 
   const camposConError = CAMPOS_COTIZACION.filter((c) => errores[c]);
@@ -170,8 +172,11 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
     try {
       await navigator.clipboard.writeText(listo.texto);
       setCopiadoDe(firma);
+      setCopiaFallidaDe(null);
     } catch {
-      // Sin permiso del portapapeles: se abre el mensaje y se selecciona para copiarlo a mano.
+      // Sin permiso del portapapeles: se abre el mensaje y se selecciona para copiarlo a mano, y se dice (LEG-224).
+      setCopiadoDe(null);
+      setCopiaFallidaDe(firma);
       if (detalles.current) detalles.current.open = true;
       const pre = document.getElementById("mensaje-cotizacion");
       if (pre) {
@@ -194,6 +199,7 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
     setErrores({});
     setSolicitud(null);
     setCopiadoDe(null);
+    setCopiaFallidaDe(null);
     setCorreoLargoDe(null);
     requestAnimationFrame(() => document.getElementById(ID_TITULO_COTIZACION)?.focus());
   };
@@ -301,9 +307,9 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
                   aria-invalid={errores.municipio && !valores.departamento ? true : undefined}
                   autoComplete="address-level1"
                   onChange={(e) => editar({ departamento: e.target.value, municipio: "", comuna: "" }, ["municipio"])}
-                  textoVisible={valores.departamento || "Elige el departamento"}
+                  textoVisible={valores.departamento || TEXTOS_FORMULARIO.elijaDepartamento}
                 >
-                  <option value="">Elige el departamento</option>
+                  <option value="">{TEXTOS_FORMULARIO.elijaDepartamento}</option>
                   {DEPARTAMENTOS.map((d) => (
                     <option key={d.codigo} value={d.nombre}>{d.nombre}</option>
                   ))}
@@ -320,9 +326,9 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
                   autoComplete="address-level2"
                   disabled={municipios.length === 0}
                   onChange={(e) => editar({ municipio: e.target.value, comuna: "" }, ["municipio"])}
-                  textoVisible={valores.municipio || (municipios.length ? "Elige el municipio" : "Elige el departamento")}
+                  textoVisible={valores.municipio || (municipios.length ? TEXTOS_FORMULARIO.elijaMunicipio : TEXTOS_FORMULARIO.elijaDepartamento)}
                 >
-                  <option value="">{municipios.length ? "Elige el municipio" : "Elige el departamento"}</option>
+                  <option value="">{municipios.length ? TEXTOS_FORMULARIO.elijaMunicipio : TEXTOS_FORMULARIO.elijaDepartamento}</option>
                   {municipios.map((m) => (
                     <option key={m.codigo} value={m.nombre}>{m.nombre}</option>
                   ))}
@@ -331,7 +337,7 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
             </div>
 
             {/* Comuna (microcopy §11.6 y §8.2): solo con Bucaramanga y la promoción vigente; se vacía al cambiar de municipio. */}
-            <CampoComuna valor={valores.comuna} envioGratis={envioGratis} departamento={valores.departamento} municipio={valores.municipio} alCambiar={(comuna) => cambiar({ comuna })} />
+            <CampoComuna valor={valores.comuna} envioGratis={envioGratis} departamento={valores.departamento} municipio={valores.municipio} alCambiar={(comuna) => cambiar({ comuna })} trato="usted" />
 
             <fieldset aria-describedby={errores.cafes ? "cafes-error" : "cafes-ayuda"} className="min-w-0" data-testid="grupo-cafes">
               <legend className="text-sm font-bold">{TEXTOS_FORMULARIO.cafes}</legend>
@@ -463,6 +469,11 @@ export function FormularioCotizacion({ noscript }: { noscript: ReactNode }) {
               {copiado && (
                 <p role="status" className="small mt-3 font-semibold!" data-testid="mensaje-copiado">
                   {textoCopiado(whatsapp, correoTienda ?? "")}
+                </p>
+              )}
+              {copiaFallida && (
+                <p role="status" className="small mt-3 font-semibold!" data-testid="copia-fallida">
+                  {textoCopiadoFallido(whatsapp, correoTienda ?? "")}
                 </p>
               )}
               <details ref={detalles} className="mt-4">
