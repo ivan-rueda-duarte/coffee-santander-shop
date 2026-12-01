@@ -1,3 +1,4 @@
+import { slugify } from "../comun/slug";
 import type { PlazoEnvio } from "../envio/tipos";
 import { plazoDeZona } from "../envio/plazos";
 
@@ -7,6 +8,12 @@ import { plazoDeZona } from "../envio/plazos";
 // Los antetítulos van en minúscula de oración: la hoja de estilos de la marca los pone en mayúsculas (`.overline`).
 
 export const RUTA_NEGOCIOS = "/negocios/";
+
+/**
+ * Ancla del numeral 6 de D3 en /envios/ («6. Plazos de entrega»), la misma que usa la ficha. El microcopy dice `#plazos`, pero
+ * esa ancla no existe en la página: el id de cada numeral sale de su título (documento-legal.tsx).
+ */
+export const ANCLA_PLAZOS_ENVIOS = slugify("6. Plazos de entrega");
 
 export const TEXTOS_HERO = {
   antetitulo: "Para negocios",

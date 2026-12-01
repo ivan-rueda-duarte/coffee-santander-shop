@@ -73,3 +73,9 @@ describe("textos con variables", () => {
     expect(t.textoSinCafes("+57 300 112 9874").join("")).toBe("En este momento no hay cafés disponibles. Escríbanos por WhatsApp al +57 300 112 9874 y le contamos.");
   });
 });
+
+describe("ancla de los plazos", () => {
+  it("es la del numeral 6 de D3 que ya usa la ficha", () => {
+    expect(t.ANCLA_PLAZOS_ENVIOS).toBe("6-plazos-de-entrega");
+  });
+});
