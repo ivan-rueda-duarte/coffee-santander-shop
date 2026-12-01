@@ -4,6 +4,7 @@ import type { VistaCatalogo } from "@/application/casos-uso/obtener-catalogo";
 import Link from "next/link";
 import { ANCLA_ENVIO_GRATIS, avisoTerminacion, TEXTOS_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
 import { textoElegirCafes } from "@/domain/catalogo/como-pedir";
+import { RUTA_QUIENES_SOMOS, TEXTOS_NAVEGACION_CONTENIDO } from "@/domain/contenido/comun";
 import { RUTA_NEGOCIOS, TEXTOS_NAVEGACION_NEGOCIOS } from "@/domain/negocios/textos";
 import { BotonEnlace } from "../marca/boton";
 import { Antetitulo, BarraAcento } from "../marca/etiquetas";
@@ -161,6 +162,11 @@ export function Historia({ catalogo, contenido }: { catalogo: VistaCatalogo; con
                 <p key={p}>{p}</p>
               ))}
             </div>
+            <p className="body mt-6">
+              <Link href={RUTA_QUIENES_SOMOS} className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4" data-testid="enlace-quienes-somos-inicio">
+                {TEXTOS_NAVEGACION_CONTENIDO.enlaceHistoriaInicio}
+              </Link>
+            </p>
             {contenido?.cita && (
               <blockquote className="quote mt-8 max-w-xl text-chicamocha-300">
                 «{contenido.cita.texto}»

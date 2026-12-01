@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { FocusEvent } from "react";
+import { RUTA_MUNDO_CAFE, TEXTOS_NAVEGACION_CONTENIDO } from "@/domain/contenido/comun";
 import { useCatalogo } from "@/ui/hooks/use-catalogo";
 import { useCarrito } from "../carrito/carrito-provider";
 import { IconoBolsa } from "../marca/iconos";
@@ -16,12 +17,17 @@ export function Marca({ pie }: { pie?: boolean }) {
   );
 }
 
-/** M3: mismos destinos en celular (tira) y escritorio, en el orden de las secciones del inicio. */
+/**
+ * M3: mismos destinos en celular (tira) y escritorio, en el orden de las secciones del inicio; «Mundo café» (página propia) después
+ * de «Historia». Con seis destinos (siete con «Negocios») la barra de escritorio no cabe a 768 px: desde 2026-12-01 aparece desde lg
+ * (1.024 px) y por debajo se usa la tira (diseño 2026-12-01-quienes-somos-mundo-cafe §1.4, opción B: subir el punto de corte).
+ */
 const ENLACES = [
   { href: "/#mapa", texto: "Mapa" },
   { href: "/#catalogo", texto: "Cafés" },
   { href: "/#pedir", texto: "Cómo pedir" },
   { href: "/#historia", texto: "Historia" },
+  { href: RUTA_MUNDO_CAFE, texto: TEXTOS_NAVEGACION_CONTENIDO.mundoCafe },
   { href: "/envios/", texto: "Envíos" },
 ];
 
@@ -55,7 +61,7 @@ export function Encabezado() {
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm" data-theme="light">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:gap-4 md:px-8">
           <Marca />
-          <nav aria-label="Principal" className="hidden items-center gap-7 text-sm font-semibold text-ink md:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-7 whitespace-nowrap text-sm font-semibold text-ink lg:flex">
             {enlaces.map((e) => (
               <Link key={e.href} href={e.href} aria-current={actual(e.href, ruta)} className="underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2">
                 {e.texto}
@@ -84,7 +90,7 @@ export function Encabezado() {
           El contorno de foco va hacia dentro (con «!», porque :focus-visible de globals.css no está en una capa) para que
           overflow-x-auto no lo recorte. */}
       {!ruta.startsWith("/pedido") && (
-        <nav aria-label="Principal" className="border-b border-line bg-surface md:hidden" data-theme="light" data-testid="tira-navegacion">
+        <nav aria-label="Principal" className="border-b border-line bg-surface lg:hidden" data-theme="light" data-testid="tira-navegacion">
           <ul
             onFocus={traerALaVista}
             className="flex scroll-px-6 overflow-x-auto overscroll-x-contain px-2 pr-6 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [&::-webkit-scrollbar]:hidden">
