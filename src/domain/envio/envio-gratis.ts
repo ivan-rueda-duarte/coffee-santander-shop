@@ -27,6 +27,11 @@ export const TEXTOS_ENVIO_GRATIS = {
   /** Variante en «usted» solo para /negocios/ (microcopy v1.15 §11.6, LEG-223); el paso Envío del pedido sigue en «tú». */
   primeraOpcionUsted: "Elija la comuna",
   otraComuna: "Otra comuna o no la sé",
+  /** Desplegable «cómo consultar la comuna» (microcopy v1.16 §8.2 en «tú», §11.6 en «usted»; LEG-230). */
+  comoConsultarRotulo: "Cómo consulto de qué comuna soy",
+  comoConsultarTexto: "Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.",
+  comoConsultarRotuloUsted: "¿Cómo sé en qué comuna queda la dirección?",
+  comoConsultarTextoUsted: "Escríbanos la dirección de entrega por WhatsApp y le decimos en qué comuna queda.",
   enlaceCondiciones: "Condiciones",
   /** §8.3: junto al valor «$0». */
   etiqueta: "Envío gratis",

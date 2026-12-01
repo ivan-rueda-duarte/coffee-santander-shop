@@ -86,7 +86,7 @@ export function CampoComuna({
   departamento: string;
   municipio: string;
   alCambiar: (comuna: string) => void;
-  /** «usted» solo en /negocios/ (LEG-223): cambia la primera opción y la ayuda; el pedido sigue en «tú». */
+  /** «usted» solo en /negocios/ (LEG-223): cambia la primera opción, la ayuda y el desplegable «cómo consultar la comuna» (LEG-230); el pedido sigue en «tú». */
   trato?: Trato;
 }) {
   if (!aplicaAlMunicipio(envioGratis, departamento, municipio)) return null;
@@ -127,8 +127,8 @@ export function CampoComuna({
         </SelectSuperpuesto>
       </Campo>
       <details className="caption mt-0 text-ink-muted" data-testid="como-consultar-comuna">
-        <summary className="cursor-pointer py-3.5 underline underline-offset-4">Cómo consulto de qué comuna soy</summary>
-        <span className="mt-1 block">Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.</span>
+        <summary className="cursor-pointer py-3.5 underline underline-offset-4">{trato === "usted" ? TEXTOS_ENVIO_GRATIS.comoConsultarRotuloUsted : TEXTOS_ENVIO_GRATIS.comoConsultarRotulo}</summary>
+        <span className="mt-1 block">{trato === "usted" ? TEXTOS_ENVIO_GRATIS.comoConsultarTextoUsted : TEXTOS_ENVIO_GRATIS.comoConsultarTexto}</span>
       </details>
     </div>
   );

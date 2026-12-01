@@ -145,6 +145,12 @@ describe("textos del envío gratis (microcopy §8)", () => {
     expect(ayudaCampoComuna(PROMO, "tu")).toBe(ayudaCampoComuna(PROMO));
     expect(ayudaComunaElegida("Centro", "tu")).toBe(ayudaComunaElegida("Centro"));
   });
+  it("desplegable «cómo consultar la comuna»: «tú» en el pedido y «usted» en /negocios/ (LEG-230)", () => {
+    expect(TEXTOS_ENVIO_GRATIS.comoConsultarRotulo).toBe("Cómo consulto de qué comuna soy");
+    expect(TEXTOS_ENVIO_GRATIS.comoConsultarTexto).toBe("Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.");
+    expect(TEXTOS_ENVIO_GRATIS.comoConsultarRotuloUsted).toBe("¿Cómo sé en qué comuna queda la dirección?");
+    expect(TEXTOS_ENVIO_GRATIS.comoConsultarTextoUsted).toBe("Escríbanos la dirección de entrega por WhatsApp y le decimos en qué comuna queda.");
+  });
   it("nota del resumen hasta 5 kg, con la tarifa y el total alternativos", () => {
     const r = gratis(calcularEnvio(kilos(2), enComuna("Centro"), REGLAS));
     expect(notaVerificacionResumen(r, 100000)).toBe(

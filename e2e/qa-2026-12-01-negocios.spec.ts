@@ -334,6 +334,18 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
     expect(decodeURIComponent(cuerpoCrudo)).not.toMatch(/DS-|gratis|\$/);
   });
 
+  test("LEG-230: el desplegable de la comuna habla de «usted», sin salir de la descripción accesible del campo", async ({ page }) => {
+    await page.goto(RUTA);
+    await page.getByLabel("Departamento").selectOption("Santander");
+    await page.getByLabel("Municipio de entrega").selectOption("Bucaramanga");
+    const desplegable = page.getByTestId("como-consultar-comuna");
+    await expect(desplegable.locator("summary")).toHaveText("¿Cómo sé en qué comuna queda la dirección?");
+    await desplegable.locator("summary").click();
+    await expect(desplegable).toContainText("Escríbanos la dirección de entrega por WhatsApp y le decimos en qué comuna queda.");
+    await expect(desplegable).not.toContainText("Cómo consulto");
+    await expect(page.locator("#comuna-ayuda")).not.toContainText("comuna queda");
+  });
+
   test("§11.8: WhatsApp solo con «Quiero que me recomienden», «Otro», sin correo y con «Otra comuna o no la sé»", async ({ page }) => {
     await simularWhatsapp(page);
     await page.goto(RUTA);
@@ -629,6 +641,17 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
     await expect(sin).toContainText("Lea la política en /legal/privacidad/.");
     // Las anclas del hero siguen sirviendo
     await expect(page.getByRole("link", { name: "Pedir cotización" })).toHaveAttribute("href", "#cotizar");
+    // LEG-233: el <noscript> lleva el aviso de privacidad de la versión vigente (texto de `avisoPrivacidadCotizacion`).
+    await expect(sin).toContainText(`${leerConfig("razon_social")} (NIT ${leerConfig("nit")}, ${leerConfig("correo_contacto")}, WhatsApp ${WA_FORMATO()}) trata los datos de esta solicitud para responderla, enviarle la cotización, hacerle un seguimiento breve, coordinar la muestra si la pide y, si decide comprar, atender su pedido.`);
+    await expect(sin).toContainText("Si no hay compra, los borramos a los doce (12) meses.");
+    await expect(sin.getByRole("link", { name: "/legal/privacidad/" })).toHaveAttribute("href", "/legal/privacidad/");
+    // LEG-233: «Ver precios en la ficha» sigue visible sin JavaScript (un enlace por café, hacia su ficha).
+    const precios = page.getByRole("link", { name: "Ver precios en la ficha" });
+    expect(await precios.count()).toBeGreaterThan(0);
+    for (const enlace of await precios.all()) {
+      await expect(enlace).toBeVisible();
+      await expect(enlace).toHaveAttribute("href", /\/cafes\/[a-z0-9-]+\/$/);
+    }
     // Un <button> visible sin JavaScript no hace nada: debería ser un enlace (p. ej. a #cotizar) o no mostrarse.
     const muertos = await page.locator("main button:visible").allInnerTexts();
     expect(muertos.map(normal), "botones visibles sin JavaScript que no responden").toEqual([]);
