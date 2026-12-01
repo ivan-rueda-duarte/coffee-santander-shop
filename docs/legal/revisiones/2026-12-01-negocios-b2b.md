@@ -1,4 +1,6 @@
-> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 0.1 — 2026-12-01.
+> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 0.2 — 2026-12-01.
+
+**Historial.** v0.1 (2026-12-01): revisión previa, LEG-204 a LEG-219. v0.2 (2026-12-01): verificación de lo implementado en la rama `feat/negocios-b2b` (commits 91af113..332cabc), LEG-220 a LEG-225; ver la sección **«Versión 0.2»** al final.
 
 # Revisión LEG-204 a LEG-219: página «Para negocios» (`/negocios/`)
 
@@ -259,3 +261,171 @@ Textos exactos en microcopy §11.7. Exige la norma: autorización previa, expres
 - Circular Única SIC, Título II, num. 2.3.3 (texto vigente).
 
 **Fuentes web consultadas:** [Ley 1480 de 2011 (normograma DIAN)](https://normograma.dian.gov.co/dian/compilacion/docs/ley_1480_2011.htm); [Decreto 1377 de 2013 (normograma DIAN)](https://normograma.dian.gov.co/dian/compilacion/docs/decreto_1377_2013.htm); [Concepto SIC 12-128862](https://sedeelectronica.sic.gov.co/sites/default/files/normatividad/Concepto_12-128862.pdf); [Concepto SIC 12-135317](https://sedeelectronica.sic.gov.co/sites/default/files/normatividad/Concepto_12-135317.pdf).
+
+---
+
+# Versión 0.2 — Verificación de lo implementado (2026-12-01)
+
+**Alcance.** Rama `feat/negocios-b2b`, commits 91af113..332cabc. Decisiones del dueño: P42 a P46 = a; D-36 = doce (12) meses desde el último mensaje (`PRODUCT.md`, decisión del 2026-12-01 y su actualización; `docs/PENDIENTES.md`).
+
+**Método.** Lectura del código, solo lectura: `src/domain/negocios/` (`textos.ts`, `mensaje-cotizacion.ts`, `cotizacion.ts`, `opciones.ts`, `cafes.ts`, `publicacion.ts` y sus pruebas), `src/domain/legal/consentimientos.ts`, `src/ui/componentes/negocios/` (`secciones-negocios.tsx`, `formulario-cotizacion.tsx`, `contexto-cotizacion.tsx`, `acciones-cotizacion.tsx`), `src/app/negocios/page.negocios.tsx`, `src/app/sitemap.ts`, `src/infrastructure/compuerta-negocios.ts`, `tools/validar-datos.ts`, `src/ui/componentes/layout/` (encabezado, pie, inicio), `src/ui/componentes/formularios/campos.tsx` (campo Comuna), `src/domain/envio/envio-gratis.ts`, `.github/workflows/deploy.yml` y `data/config.csv`. **Legal no tiene terminal:** no construyó `out/` con `NEGOCIOS_PREVISUALIZAR=si`. Lo que depende del HTML exportado (ausencia de «$» y «Gramo a», `noindex`, ausencia en el sitemap, `<noscript>` sin `<form>`, URL y almacenamiento tras el envío) queda para QA en la lista del final.
+
+## V1. Textos contra microcopy §11, letra por letra
+
+| § | Elemento | Resultado |
+|---|---|---|
+| 11.1 | Antetítulo, titular «Café santandereano *para su negocio*», bajada, «Pedir cotización», «Ver los cafés», texto alternativo | Coincide |
+| 11.2 | Tres beneficios | Coincide |
+| 11.3 | Cuatro tarjetas de segmento; antetítulo, titular y bajada de cafés; «Tamaños: …», «Presentación: …»; «Ver precios en la ficha»; «Cotizar este café»; «Agotado»; sin cafés; nota del tope de 20 bolsas | Coincide. Lista filtrada por `nsa` (P44 a). Sin precio ni PUM en el código de la tarjeta (P46 a) |
+| 11.4 | Bloque, casilla y ayuda de muestras | Coincide. Sin «gratis» |
+| 11.5 | Antetítulo, titular, nota sin carrito, cifra 1, cifra 2 (lee `plazos_envio.csv`), salvedad de volumen con la frase del envío gratis solo con la promoción vigente, cifra 3, pago, IVA, factura, pedidos periódicos, documentos | Coincide, salvo el **título de la cifra 3** (LEG-220) y el **ancla** (aprobada, ver V3) |
+| 11.6 | Antetítulo, titular, bajada, leyenda de obligatorios, etiquetas, ayudas, opciones (con «Otro»), botones cortos | Coincide. Se agrega la etiqueta «Departamento»: conforme, porque §11.6 pide «el mismo selector del paso Envío», que tiene dos listas |
+| 11.7 | Casilla (sin marcar, obligatoria, enlace, versión y fecha en letras de `config.csv`), aviso de privacidad (debajo de la casilla y encima de los botones), doce errores | Coincide. Errores de celular y textos de las listas en «tú» (LEG-223) |
+| 11.8 | Mensaje de WhatsApp: saludo, líneas, omisión de correo, comuna y muestra, variante «También quiero que me recomienden», constancia; correo: asunto, saludo, cuerpo, aviso de más de 1.800 caracteres | Coincide. Sin número DS. La comuna solo sale si es de la lista y la promoción rige |
+| 11.9 | `title`, `description`, `og:title`, `og:image:alt`, sin JSON-LD propio; «Negocios», «Para negocios», bloque del inicio en «tú» | Coincide |
+| 11.11 | «Solicitud lista», textos por canal, «¿No se abrió?», «Volver a abrir», «Copiar mensaje», texto tras copiar, «Editar mis datos», «Empezar de nuevo» | Coincide. «Empezar de nuevo» vuelve a `COTIZACION_VACIA` (casilla sin marcar). Agregados: «Ver el mensaje» y el fallo del portapapeles (V3, LEG-224) |
+| 11.12 | Expresiones prohibidas | La prueba `textos.test.ts` las busca en todos los textos. Las únicas coincidencias son negaciones de legal («No reempacamos ni molemos a pedido», «no molemos a pedido», «No recibimos efectivo ni pagos contraentrega») y el NIT de la tienda en el aviso (V3). Conforme |
+
+**Comportamiento verificado en el código:** `<form>` sin `action` ni `method`, con `onSubmit` anulado y botones `type="button"` (LEG-214); estado solo en memoria de React, sin `localStorage`, `sessionStorage`, `history.state`, URL ni analítica; preselección por las tarjetas sin parámetros de URL; `wa.me` con `window.open` y `mailto:` con un enlace temporal en el mismo gesto; sin la casilla o con un obligatorio vacío no se arma ningún mensaje; `<noscript>` solo con los dos enlaces y el aviso; `npm run datos` falla si `/negocios/` se publica sin `razon_social`, `nit` o `correo_contacto`; el build falla si el peor mensaje posible pasa de 2.000 caracteres.
+
+## V2. La compuerta de LEG-204
+
+**Qué hace hoy.** `decidirNegocios` abre `/negocios/` solo si `version_politica_datos` ≥ 1.1. Si no, la ruta no existe (`page.negocios.tsx` fuera de `pageExtensions`), y el encabezado, el pie, el inicio y el sitemap no la nombran. Falla cerrada con una versión ilegible o sin `config.csv`. La previsualización (`NEGOCIOS_PREVISUALIZAR=si`) sale con `noindex`, fuera del sitemap, y lanza error con `GITHUB_PAGES=true`. `npm run datos` ya falla si `config.csv` y `politica-tratamiento-datos.md` declaran versiones distintas.
+
+**¿Basta?** Como control de **no publicar antes de tiempo**: sí, con una salvedad (LEG-221). Como control de **publicar solo con la política correcta**: no del todo (LEG-222). Pido dos cosas más:
+
+1. **LEG-221. El candado de la previsualización depende de `GITHUB_PAGES=true`, y el despliegue no siempre lo pone.** `.github/workflows/deploy.yml` define `GITHUB_PAGES: ${{ vars.DOMINIO_PROPIO == 'true' && 'false' || 'true' }}`. Con dominio propio, el despliegue corre con `GITHUB_PAGES=false` y `previsualizarNegocios()` no lanzaría error si la variable llegara al entorno. Hoy `deploy.yml` no la define, así que no hay una fuga actual. Pero el candado no protege el caso para el que se hizo.
+2. **LEG-222. La compuerta mira el número de versión, no el contenido.** Una Política 1.1 (o 1.2) publicada por otro motivo, sin el bloque de cotizaciones, abriría la página. La versión es un buen indicador, pero lo que exige la norma es la finalidad declarada (Ley 1581, arts. 4 lit. b y 12; Decreto 1377, art. 13).
+
+## V3. Desviaciones que reportó el desarrollador
+
+| # | Desviación | Dictamen de legal |
+|---|---|---|
+| D1 | Ancla `/envios/#6-plazos-de-entrega` en vez de `#plazos` | **Aprobada.** `#plazos` no existe y el enlace quedaría roto. El id sale del título «6. Plazos de entrega» de D3, el mismo que usa la ficha. Microcopy v1.15 §11.5 corrige el ancla. Condición (LEG-225): una prueba que falle si el ancla no existe en `/envios/`, porque una nueva numeración de D3 la rompería sin aviso. |
+| D2 | Campo Comuna con la ayuda de §8.2 en «tú» en una página de «usted» | **Conforme con la microcopy v1.14**, que decía «Igual que §8.2». No es un problema legal: la ayuda es veraz y lleva la condición. Es una inconsistencia de trato. Lo mismo pasa con «Elige el departamento», «Elige el municipio» y los errores del celular. La v1.15 §11.6 trae las variantes en «usted» (LEG-223, Baja). Se pueden corregir en este merge o en el siguiente. |
+| D3 | Títulos solo para lectores de pantalla «Beneficios» y «Tipos de negocio» | **Aprobados.** Son neutros, no afirman nada y no son publicidad. Se incorporan a la v1.15 §11.2 y §11.3. |
+| D4 | Desplegable «Ver el mensaje» (rótulo de §9.4) | **Aprobado.** Muestra exactamente lo que se envió, lo que ayuda a la transparencia. Se incorpora a la v1.15 §11.11. |
+| D5 | Sin aviso en «usted» si falla el portapapeles | **Corregir (LEG-224, Baja).** Hoy el desplegable se abre y el texto queda seleccionado sin decir nada. El usuario puede creer que ya copió. Texto en V5. |
+| D6 | Cifra con el título «Envío gratis» (de `TEXTOS_ENVIO_GRATIS`) | **No conforme (LEG-220, Alta).** Ver V4. |
+| D7 | Columna «Negocios» en el pie | **Aprobada.** Es el rótulo del encabezado (§11.9) y el enlace dice «Para negocios». Se incorpora a la v1.15 §11.9. |
+| D8 | Titular del hero y botones tomados de legal y no de diseño | **Confirmado: ambos son conformes para legal** (v0.1 §3 y microcopy §11.1 y §11.6). La microcopy dejaba la elección a diseño. Legal no se opone a lo implementado. `disenador-marca` debe anotar en su especificación que acepta «Café santandereano *para su negocio*», «Enviar por WhatsApp» y «Enviar por correo», o cambiarlos por sus alternativas, también conformes. No bloquea. |
+| D9 | El aviso de privacidad menciona NIT | **Aprobado.** Es el NIT **de la tienda**, que identifica al responsable del tratamiento (Ley 1581, art. 12; Decreto 1377, art. 15, contenido del aviso, `VERIFICAR` la numeración compilada). Es el texto de §11.7 y el mismo formato del aviso del pedido. La prohibición de §11.12 se refiere a prometer factura a nombre del NIT del cliente (LEG-213). La v1.15 §11.12 lo aclara. |
+
+## V4. LEG-220: «Envío gratis» como título de la cifra
+
+`LogisticaNegocios` pone `TEXTOS_ENVIO_GRATIS.etiqueta` («Envío gratis») en `ds-stat__num`, en letra de cifra grande. Debajo, en letra pequeña, va la condición. Esto pasa en los dos estados:
+
+- **Promoción vigente** (hoy: `envio_gratis_desde,2026-11-17`, sin `envio_gratis_terminada`). Es un anuncio con la condición en letra más pequeña. La microcopy §8.6 lo prohíbe expresamente: «`Envío gratis` solo» y «cualquier anuncio en el que la condición vaya en letra más pequeña». La v0.1 pedía que la condición fuera en la misma letra que el anuncio y que el envío gratis no se presentara como ventaja para negocios (LEG-212).
+- **Promoción terminada.** El título grande seguiría diciendo «Envío gratis» encima del aviso «terminó el…». Es publicidad engañosa por contradicción (Ley 1480, arts. 29, 30 y 33 inc. 3).
+
+**Corrección:** el título de la cifra 3 deja de ser «Envío gratis».
+- Con la promoción vigente: `Siete comunas`
+- Con la promoción terminada: `Promoción terminada`
+- El texto de debajo no cambia. Alternativa igual de conforme: quitar el título y dejar solo el texto, en la letra de `ds-stat__label`.
+
+## V5. Textos exactos a corregir
+
+| ID | Dónde | Hoy | Debe decir |
+|---|---|---|---|
+| LEG-220 | `secciones-negocios.tsx`, cifra 3, `ds-stat__num`, promoción vigente | `Envío gratis` | `Siete comunas` |
+| LEG-220 | Ídem, promoción terminada | `Envío gratis` | `Promoción terminada` |
+| LEG-223 | Formulario de cotización, primera opción de Departamento (y `textoVisible`) | `Elige el departamento` | `Elija el departamento` |
+| LEG-223 | Ídem, Municipio | `Elige el municipio` / `Elige el departamento` | `Elija el municipio` / `Elija el departamento` |
+| LEG-223 | Error de celular vacío (solo en `/negocios/`) | `Escribe tu celular.` | `Escriba su celular.` |
+| LEG-223 | Error de celular inválido (solo en `/negocios/`) | `Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.` | `Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.` |
+| LEG-223 | Campo Comuna en `/negocios/`, primera opción | `Elige tu comuna` | `Elija la comuna` |
+| LEG-223 | Campo Comuna en `/negocios/`, ayuda | `Envío gratis si tu dirección está en {comunas}. Si no eliges una de ellas, pagas la tarifa normal. Verificamos tu dirección por el chat antes de que aceptes el total.` | `Envío gratis si la dirección de entrega está en {comunas}. Si no elige una de ellas, se aplica la tarifa normal. Verificamos la dirección por el chat antes de que acepte el total.` |
+| LEG-223 | Campo Comuna en `/negocios/`, ayuda con comuna elegida | `Tu envío es gratis si tu dirección está en {comuna}. Lo verificamos por el chat antes de que aceptes el total.` | `El envío es gratis si la dirección de entrega está en {comuna}. Lo verificamos por el chat antes de que acepte el total.` |
+| LEG-224 | «Solicitud lista», si falla el portapapeles (`role="status"`) | *(nada)* | `No pudimos copiar el mensaje. Lo dejamos abierto y seleccionado en «Ver el mensaje»: cópielo y péguelo en un chat con el {whatsapp con formato} o en un correo a {correo_contacto}.` |
+
+En el paso Envío del pedido, los textos en «tú» de §8.2 y del celular **no cambian**.
+
+## V6. Estado de los hallazgos de la v0.1
+
+| # | Estado tras la verificación |
+|---|---|
+| LEG-204 | **Abierto, Bloqueante para publicar.** La compuerta funciona (V2, con LEG-221 y LEG-222). Falta que el abogado valide la Política 1.1. El borrador completo está listo en `docs/legal/borradores/politica-tratamiento-datos-v1.1.md`, con D-36 = doce (12) meses. El build no lo lee. |
+| LEG-205 | **Abierto, Alta.** Plantilla de §11.10 lista (operativa). Falta que el abogado valide la frase de D1 §1 (V7). No bloquea la publicación. Sin la frase, el camino B queda apoyado solo en el resumen con enlace y en el ACEPTO. |
+| LEG-206 | **Cerrado** (P42 a). La página no menciona un régimen propio y remite a los Términos y a `/envios/`. |
+| LEG-207 | **Cerrado en el código** (P46 a). QA confirma en `out/` que no aparecen «$» ni «Gramo a». |
+| LEG-208 | **Cerrado en el código** (P44 a): `cafesParaNegocios` filtra por `nsa`. **Regla operativa nueva para el dueño:** con «Quiero que me recomienden», la cotización por el chat tampoco ofrece Café Arreboles a un negocio mientras no tenga NSA (v1.15 §11.10). |
+| LEG-209 | **Cumple el texto.** D-33 sigue abierto. |
+| LEG-210 | **Cumple** (prueba de expresiones prohibidas). |
+| LEG-211 | **Cumple.** Salvedad en el mismo bloque. |
+| LEG-212 | **No cumple** mientras siga LEG-220. |
+| LEG-213 | **Cumple.** |
+| LEG-214 | **Cumple en el código.** QA lo confirma en el navegador. |
+| LEG-215 | **Cumple.** |
+| LEG-216 | **Abierto, operativo.** Regla de seguimiento de §11.10. |
+| LEG-217 | **Abierto, operativo.** Plantilla con vigencia. |
+| LEG-218 | **Resuelto en el borrador 1.1** (D-36 = 12 meses). Se cierra al publicar la 1.1. |
+| LEG-219 | **Cumple.** Sin JSON-LD propio. |
+
+## V7. Lo que va al abogado
+
+1. **Política v1.1**: `docs/legal/borradores/politica-tratamiento-datos-v1.1.md`, cambios C1 a C9 y preguntas A1 a A3. Validación **necesaria** antes de publicar `/negocios/`.
+2. **Frase nueva de D1 §1 (P43 a)**, al final del primer párrafo: `También se aplican a las compras que acordemos por WhatsApp a partir de una solicitud de cotización de este sitio, cuando te enviemos el resumen con el enlace a estos términos y respondas ACEPTO.` Validación **necesaria** para incluirla.
+   - **Efecto técnico:** D1 pasaría a la versión 1.1. Hoy `version_terminos` también rige el rótulo de D3 (`/envios/`) y de D4 (`/legal/vendedor/`) (`legal-md.ts`). Subir la versión de D1 obliga a publicar D3 y D4 con el rótulo 1.1 en el mismo build, aunque su texto no cambie. Cambian solos la casilla 1 y la constancia del mensaje del pedido. Si el abogado prefiere no tocar D1 todavía, la página se puede publicar solo con la Política 1.1: LEG-205 queda abierto como riesgo medio.
+3. **Se le informa:** análisis de quién es consumidor (v0.1 §1.2), plantilla de respuesta por el chat (§11.10) y regla de no ofrecer Arreboles por el chat (LEG-208).
+
+## V8. Hallazgos nuevos
+
+| # | Severidad | Ubicación | Texto o práctica | Riesgo y norma | Corrección propuesta |
+|---|---|---|---|---|---|
+| LEG-220 | **Alta** (condición para publicar) | `secciones-negocios.tsx`, `LogisticaNegocios`, cifra 3 | «Envío gratis» como título grande de la cifra, con la condición en letra menor. Con la promoción terminada, el mismo título sobre el aviso de terminación | Anuncio de promoción sin sus condiciones en la misma letra. Contradicción con el aviso de terminación (Ley 1480, arts. 29, 30 y 33; microcopy §8.6, prohibidos; LEG-212) | `Siete comunas` (vigente) / `Promoción terminada` (terminada), o sin título (V4, V5) |
+| LEG-221 | Media (condición para publicar) | `src/infrastructure/compuerta-negocios.ts` y `.github/workflows/deploy.yml` | El error de la previsualización solo salta con `GITHUB_PAGES=true`. Con dominio propio, el despliegue corre con `GITHUB_PAGES=false` | Publicar `/negocios/` sin la finalidad en la política (Ley 1581, arts. 4 lit. b y 12; LEG-204) | Ver la entrega, punto 2 |
+| LEG-222 | Media (condición para publicar) | `tools/validar-datos.ts` (compuerta) | La página se abre por el número de versión, sin comprobar que la política publicada contiene la finalidad de cotización y el plazo de conservación | Ídem | Ver la entrega, punto 3 |
+| LEG-223 | Baja | Formulario de cotización: listas de Departamento, Municipio y Comuna, ayuda de Comuna, errores de celular | Trato en «tú» en una página de «usted» | Sin riesgo legal propio: los textos son veraces y llevan la condición. Coherencia del tono (marca v4.1) | Textos de V5 (microcopy v1.15 §11.6) |
+| LEG-224 | Baja | «Solicitud lista», `copiar()` | Si falla el portapapeles, no se dice nada | Claridad: el usuario puede creer que copió (Ley 1480, art. 23, como buena práctica) | Texto de V5 (microcopy v1.15 §11.11) |
+| LEG-225 | Baja | `ANCLA_PLAZOS_ENVIOS` | El ancla depende del título numerado de D3 | Un enlace roto en la información de plazos (art. 23) si D3 cambia de numeración | Prueba que falle si `/envios/` no tiene el id |
+
+## V9. Dictamen
+
+- **Merge de `feat/negocios-b2b`: Conforme con observaciones.** Con `version_politica_datos,1.0` el sitio exportado no contiene nada de `/negocios/`, y `deploy.yml` no define `NEGOCIOS_PREVISUALIZAR`. Los textos coinciden con §11, salvo LEG-220 y los menores LEG-223 a LEG-225. Se recomienda corregir LEG-220 antes del merge, porque es de una línea, pero no lo exijo: la página no se publica.
+- **Publicación de `/negocios/`: No conforme** mientras no se cumplan estas condiciones:
+  1. LEG-204: Política 1.1 validada por el abogado, pasada a `politica-tratamiento-datos.md` y publicada en el mismo build que `config.csv` con `version_politica_datos,1.1` y la fecha real.
+  2. LEG-220 corregido.
+  3. LEG-221 y LEG-222 implementados.
+  4. Lista de QA verificada en `out/`.
+  Con eso, el dictamen pasa a **Conforme con observaciones** (LEG-205 sin la frase de D1, D-33, LEG-216 y LEG-217 operativos).
+- Siguen abiertos, sin relación con este cambio: LEG-024/066/089/146 (Arreboles sin NSA en la tienda) y LEG-192 (bolsa de 2,5 kg).
+
+## Entrega para desarrollador-fullstack (v0.2)
+
+1. **LEG-220.** En `LogisticaNegocios`, el `ds-stat__num` de la cifra 3 dice `Siete comunas` con la promoción vigente y `Promoción terminada` con la promoción terminada. No se usa `TEXTOS_ENVIO_GRATIS.etiqueta` en `/negocios/`. Agregar `tituloEnvioGratis` y `tituloEnvioGratisTerminado` a `TEXTOS_ENVIO_NEGOCIOS`. Prueba: con la promoción vigente y con la terminada, la cifra 3 no contiene «Envío gratis» como título.
+2. **LEG-221.** Hacer que la previsualización no pueda llegar a un despliegue, con o sin dominio propio. Cualquiera de estas opciones basta:
+   - (a) en `deploy.yml`, una variable `DESPLIEGUE: "si"` en el entorno del build, y que `previsualizarNegocios()` lance el error con `DESPLIEGUE=si` además de con `GITHUB_PAGES=true`;
+   - (b) un paso en `deploy.yml`, después del build, que falle si existe `out/negocios/` y `version_politica_datos` es menor que 1.1.
+   - Se recomiendan las dos. Prueba unitaria del caso `{ NEGOCIOS_PREVISUALIZAR: "si", DESPLIEGUE: "si", GITHUB_PAGES: "false" }`.
+3. **LEG-222.** En `npm run datos`, si la decisión es publicar por la política (`motivo = "politica"`), fallar cuando el texto público de `politica-tratamiento-datos.md` no contenga estas tres frases:
+   - `Solicitudes de cotización de negocios (página «Para negocios»)`
+   - `Las solicitudes de cotización que no terminan en compra se conservan`
+   - `En la página «Para negocios» marcas una casilla de autorización`
+   - Mensaje: `/negocios/ se publica, pero la Política de tratamiento de datos {versión} no trae la finalidad de las solicitudes de cotización (LEG-204, LEG-222).` Ampliar `consentimientos-docs.test.ts` para que la casilla y el aviso del formulario de negocios se comparen letra por letra con las secciones «Casilla del formulario de “Para negocios”» y «Aviso de privacidad del formulario de “Para negocios”» de la política, cuando legal las pase al archivo.
+4. **LEG-223.** Textos de V5 solo en `/negocios/`: el paso Envío del pedido no cambia. Sugerencia: un parámetro de trato en `CampoComuna` y en el selector de departamento y municipio, y errores de celular propios en `cotizacion.ts`.
+5. **LEG-224.** En el `catch` de `copiar()`, además de abrir y seleccionar, mostrar con `role="status"` el texto de V5.
+6. **LEG-225.** Prueba (unitaria o de `npm run datos`) de que `/envios/` publica un encabezado cuyo id es `ANCLA_PLAZOS_ENVIOS`.
+7. **No tocar** `config.csv` ni `politica-tratamiento-datos.md` hasta la validación del abogado. Legal pasa el texto de la 1.1 y avisa.
+
+## Para disenador-marca
+
+- Confirmar en `docs/diseno/2026-12-01-negocios-b2b.md` el titular y los botones implementados (D8), o cambiarlos por sus alternativas conformes.
+- Cifra 3 de logística (LEG-220): `Siete comunas` / `Promoción terminada`, o sin título. La condición no puede ir en letra menor que el anuncio.
+
+## Puntos para que QA verifique (v0.2)
+
+- Build normal (`config.csv` en 1.0): `out/` no contiene «negocios» (e2e `negocios-cerrado.spec.ts`); el sitemap no lista `/negocios/`.
+- Con `NEGOCIOS_PREVISUALIZAR=si`:
+  - `out/negocios/index.html` tiene `noindex`, no contiene «$» ni «Gramo a», ni «Café Arreboles», y su `<noscript>` no tiene `<form>`.
+  - Ningún texto de la página contiene las expresiones de §11.12, salvo las negaciones y el NIT del aviso.
+- Tras «Enviar por WhatsApp» y «Enviar por correo» válidos: la URL no cambia; `localStorage` y `sessionStorage` no tienen campos del formulario; no hay peticiones de red; al recargar, el formulario está vacío y la casilla sin marcar.
+- Mensaje y correo según §11.8: líneas opcionales omitidas, comuna solo con Bucaramanga y una comuna de la lista, constancia con la versión y la fecha de `config.csv`, sin «DS-».
+- LEG-220: la cifra 3 no tiene «Envío gratis» como título, ni con la promoción vigente ni con la terminada (`ENVIO_GRATIS_PRUEBA` / `envio_gratis_terminada` de prueba).
+- LEG-221: un build con `NEGOCIOS_PREVISUALIZAR=si` y `DESPLIEGUE=si` (o el paso equivalente de `deploy.yml`) falla también con `GITHUB_PAGES=false`.
+- LEG-222: con `version_politica_datos,1.1` y un documento 1.1 sin el bloque de cotizaciones, `npm run datos` falla.
+- LEG-223 y LEG-224: textos de V5.
+- LEG-225: «Ver plazos por zona» lleva a un encabezado que existe en `/envios/`.
+
+## Normas marcadas VERIFICAR (v0.2)
+
+Sin consultas nuevas en esta verificación: las mismas de la v0.1. Además, Decreto 1377 de 2013, art. 15 (contenido del aviso de privacidad) y su numeración en el Decreto 1074 de 2015.

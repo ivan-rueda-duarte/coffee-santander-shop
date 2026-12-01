@@ -1,6 +1,17 @@
-> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.14 — 2026-12-01.
+> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.15 — 2026-12-01.
 
 # Microcopy legal
+
+**Aviso de la v1.15 (2026-12-01, verificación LEG-220 a LEG-225).** Solo cambia la §11:
+- §11.2 y §11.3: títulos para lectores de pantalla.
+- §11.5: ancla de plazos `#6-plazos-de-entrega` y título de la cifra 3 (LEG-220).
+- §11.6: variantes en «usted» de las listas, de la ayuda de Comuna y de los errores de celular (LEG-223).
+- §11.9: rótulo de la columna del pie.
+- §11.10: no se ofrece Arreboles por el chat a negocios (LEG-208).
+- §11.11: «Ver el mensaje» y aviso si falla el portapapeles (LEG-224).
+- §11.12: alcance de la lista de expresiones prohibidas.
+
+Las §1 a §10 no cambian.
 
 **Aviso de la v1.14 (2026-12-01, LEG-204 a LEG-219).** Nueva §11: página «Para negocios» (`/negocios/`). Contiene el encabezado, los beneficios, los segmentos, los cafés, las muestras, el envío y el pago, el formulario de cotización, la casilla y el aviso de privacidad, el mensaje de WhatsApp y el correo, los metadatos, la plantilla de respuesta por el chat, «Solicitud lista» y las expresiones prohibidas. Las §1 a §10 no cambian. **No se publica sin la Política de tratamiento de datos v1.1** (texto propuesto en la revisión, §2.1, pendiente de validación del abogado). D1, D3 y D4 no cambian.
 
@@ -617,6 +628,8 @@ Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: 
 | 2 | `Bolsas cerradas de fábrica` | `Le entregamos cada café en su bolsa cerrada, tal como la empaca su fabricante, en grano o molido según el café. No reempacamos ni molemos a pedido.` |
 | 3 | `Cotización por el chat` | `Le confirmamos por WhatsApp la disponibilidad, el envío y el total antes de que pague. Pedir una cotización no lo compromete a comprar.` |
 
+*(v1.15)* Título de la sección solo para lectores de pantalla: `Beneficios`.
+
 ### 11.3 Segmentos y cafés
 
 **Tarjetas de segmento** (título, texto, botón que preselecciona el segmento):
@@ -627,6 +640,8 @@ Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: 
 | `Empresas y oficinas` | `Para la cafetera de la oficina, las reuniones o un detalle para su equipo o sus clientes.` | `Cotizar para empresas` |
 | `Cafeterías` | `Para preparar en su barra. El café molido viene molido de fábrica; si muele en su local, elija grano.` | `Cotizar para cafeterías` |
 | `Restaurantes` | `Para el café de la carta y la sobremesa.` | `Cotizar para restaurantes` |
+
+*(v1.15)* Título de la sección de segmentos solo para lectores de pantalla: `Tipos de negocio`.
 
 **Sección de cafés:**
 
@@ -661,8 +676,9 @@ Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: 
 | Titular | `Así le *llega*` |
 | Nota de diseño (se recomienda) | `Esta página no usa el carrito: su solicitud sale por WhatsApp o por correo. Si prefiere comprar de una vez, agregue los cafés al carrito desde el catálogo.` |
 | Cifra 1 | `{ciudad_despacho}` · `Despachamos desde {ciudad_despacho} a todo Colombia. El envío se calcula por zona y peso, como en cualquier pedido.` |
-| Cifra 2 | `Plazos` · `Hasta {plazo_maximo de la zona 1} en {ciudad_despacho} y su área metropolitana, y hasta {plazo_maximo de la zona 4} en el resto del país, contados desde el día hábil siguiente al pago.` + enlace ` Ver plazos por zona` (a `/envios/#plazos`) |
+| Cifra 2 | `Plazos` · `Hasta {plazo_maximo de la zona 1} en {ciudad_despacho} y su área metropolitana, y hasta {plazo_maximo de la zona 4} en el resto del país, contados desde el día hábil siguiente al pago.` + enlace ` Ver plazos por zona` (a `/envios/#6-plazos-de-entrega`, el id del numeral 6 de D3; v1.15, LEG-225: `#plazos` no existe) |
 | Salvedad de volumen (mismo bloque, misma letra, **obligatoria**, LEG-211) | `Si su pedido pesa más de 5 kg o va a un destino de zona 5, el envío y el plazo se cotizan: se los confirmamos por WhatsApp antes de que pague, y el plazo no pasa de 30 días calendario.` Con la promoción vigente, se agrega: ` Salvo en las siete comunas de Bucaramanga con envío gratis.` |
+| Cifra 3, título (v1.15, LEG-220) | Vigente: `Siete comunas`. Terminada: `Promoción terminada`. O sin título. **Nunca** `Envío gratis` como título o cifra grande (§8.6, prohibidos) |
 | Cifra 3, solo con la promoción vigente (LEG-212) | `Envío gratis en siete comunas de Bucaramanga, con cualquier peso, si verificamos por el chat que la dirección está en una de ellas.` + enlace ` Ver condiciones` (a `/envios/#envio-gratis`) |
 | Cifra 3, promoción terminada (30 días desde `envio_gratis_terminada`) | El aviso de §8.6.1 («El envío gratis en siete comunas de Bucaramanga terminó el…»), letra por letra |
 | Pago | `Paga por transferencia bancaria o Bre-B después de aceptar el total en el chat, y despachamos cuando recibimos el pago. No recibimos efectivo ni pagos contraentrega.` |
@@ -702,6 +718,18 @@ La cifra 2 lee `data/plazos_envio.csv`; hoy diría «Hasta 3 días hábiles en B
 | Principal | `Enviar por WhatsApp` |
 | Secundario (P45 a) | `Enviar por correo` |
 
+**Trato de «usted» en los textos compartidos con el pedido (v1.15, LEG-223; solo en `/negocios/`; el paso Envío del pedido no cambia):**
+
+| Dónde | Texto exacto |
+|---|---|
+| Departamento, primera opción | `Elija el departamento` |
+| Municipio, primera opción | `Elija el municipio` (sin departamento: `Elija el departamento`) |
+| Comuna, primera opción | `Elija la comuna` |
+| Comuna, ayuda | `Envío gratis si la dirección de entrega está en {comunas, con «o» antes de la última}. Si no elige una de ellas, se aplica la tarifa normal. Verificamos la dirección por el chat antes de que acepte el total.` + enlace ` Condiciones` |
+| Comuna, ayuda con comuna elegida | `El envío es gratis si la dirección de entrega está en {comuna}. Lo verificamos por el chat antes de que acepte el total.` + enlace ` Condiciones` |
+| Celular vacío | `Escriba su celular.` |
+| Celular inválido | `Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.` |
+
 Diseño propuso «Pedir cotización por WhatsApp» y «Pedir cotización por correo». También son conformes. Legal prefiere los cortos porque el titular ya dice «cotización». Decide diseño. Con cualquiera de los dos, nunca se usa «Comprar», «Hacer pedido» ni «Finalizar».
 
 ### 11.7 Casilla, aviso de privacidad y errores
@@ -726,7 +754,7 @@ Con P45 (b): «o desde su propio correo» se elimina; «y en nuestro correo (Goo
 | Nombre del negocio vacío | `Escriba el nombre del negocio.` |
 | Tipo de negocio sin elegir | `Elija el tipo de negocio.` |
 | Su nombre vacío | `Escriba su nombre.` |
-| Celular vacío o inválido | El mismo texto y la misma regla del paso Envío del pedido |
+| Celular vacío o inválido | La misma regla del paso Envío del pedido, con los textos en «usted» de §11.6 (v1.15, LEG-223) |
 | Correo con formato inválido (solo si lo escribió) | `Revise el correo o déjelo en blanco.` |
 | Municipio sin elegir | `Elija el municipio de entrega.` |
 | Ningún café ni «Quiero que me recomienden» | `Elija al menos un café o «Quiero que me recomienden».` |
@@ -779,7 +807,7 @@ Si el cuerpo supera 1.800 caracteres, el botón de correo no recorta en silencio
 | `og:image:alt` | El mismo texto alternativo de §11.1 |
 | JSON-LD | Ninguno propio. Se admite `BreadcrumbList` (`Inicio` › `Para negocios`). Sin `Product`, `Offer`, `Service`, `priceRange`, `aggregateRating`, `review` ni `OfferShippingDetails` |
 | Encabezado | `Negocios` |
-| Pie | `Para negocios` |
+| Pie | `Para negocios` (v1.15: en una columna rotulada `Negocios`) |
 | Inicio, titular del bloque | `¿Compras café para un negocio?` |
 | Inicio, texto | `Pide una cotización para tu hotel, oficina, cafetería o restaurante.` |
 | Inicio, enlace (`origen`) | `Ver Para negocios` |
@@ -802,6 +830,8 @@ Hasta {max_por_linea} bolsas por café y presentación puede comprarlas en la ti
 
 Muestra, si la pidió y mientras D-33 esté abierto: `Sobre la muestra: {café}, {tamaño}, bolsa cerrada de fábrica. {Costo y envío según D-33}. ¿Le parece bien?`
 
+Cafés que se cotizan (v1.15, P44 a, LEG-208): los mismos de la página, es decir, solo cafés activos con NSA. Si el negocio marcó «Quiero que me recomienden», la cotización tampoco le ofrece por el chat un café sin NSA (hoy Café Arreboles).
+
 Seguimiento: solo sobre esa solicitud, por el canal que usó el cliente, en el horario de la Ley 2300 de 2023 (`VERIFICAR`), sin promociones. Si pide que no le escriban más, se respeta (LEG-216).
 
 ### 11.11 Después del clic: «Solicitud lista»
@@ -814,12 +844,18 @@ Seguimiento: solo sobre esa solicitud, por el canal que usó el cliente, en el h
 | Respaldo | `¿No se abrió?` + botones `Volver a abrir` y `Copiar mensaje` |
 | Tras copiar | `Mensaje copiado. Péguelo en un chat con el {whatsapp con formato} o en un correo a {correo_contacto}.` |
 | Otros botones | `Editar mis datos` · `Empezar de nuevo` (vacía el formulario y desmarca la casilla) |
+| Desplegable (v1.15) | `Ver el mensaje`, con el texto completo de lo que se abrió (rótulo de §9.4) |
+| Si falla el portapapeles (v1.15, LEG-224; `role="status"`; se abre el desplegable con el texto seleccionado) | `No pudimos copiar el mensaje. Lo dejamos abierto y seleccionado en «Ver el mensaje»: cópielo y péguelo en un chat con el {whatsapp con formato} o en un correo a {correo_contacto}.` |
 
 La copia vive solo en memoria. Al recargar, se pierde (D2 §2).
 
 ### 11.12 Expresiones prohibidas en la página, el inicio, el pie y los metadatos
 
 `suministro constante` · `suministro garantizado` · `abastecimiento` · `stock asegurado` · `nunca se queda sin café` · `precio mayorista` · `precios especiales` · `descuento` · `plan` · `suscripción` · `a la medida` · `pedido mínimo` · `mínimo` · `desde X bolsas` · `exclusivo` · `factura a nombre de su empresa` · `NIT` · `IVA descontable` · `deducible` · `crédito` · `pago a 30 días` · `contraentrega` · `entrega en 24 horas` · `mismo día` · `despacho inmediato` · `molemos` · `tostamos` · `tueste a pedido` · `nuestro café` · `nuestra marca` · `marca blanca` · `con su logo` · `directo del caficultor` · `de la finca a su negocio` · `comercio justo` · `trazabilidad total` · `café de especialidad` · `muestra gratis` · `sin costo` · `respuesta en minutos` · `24/7` · `Café de Santander` (como titular o nombre) · `premium` · `gourmet` · `el mejor` · `exótico` · `selecto` · `ideal para espresso` · `rinde` · testimonios, logos de clientes y cifras de clientes (D-34).
+
+*(v1.15)* La lista prohíbe **afirmar** esas expresiones. Están permitidas estas excepciones, porque son textos de legal:
+- Las negaciones de esta §11: «No reempacamos ni molemos a pedido», «no molemos a pedido» y «No recibimos efectivo ni pagos contraentrega».
+- El NIT **de la tienda** en el aviso de privacidad (§11.7), que identifica al responsable del tratamiento. «NIT» queda prohibido como promesa de factura a nombre del cliente (LEG-213, D-35).
 
 ### 11.13 Fundamento
 
