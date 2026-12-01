@@ -35,8 +35,8 @@ export const MISION_VISION = [
 export const TEXTOS_VALORES = { antetitulo: "Valores", titular: "Lo que nos", remate: "guía" } as const;
 
 export const VALORES = [
-  { titulo: "Origen claro", texto: "Cada café dice su provincia y su municipio. Si no tenemos un dato, lo decimos." },
-  { titulo: "Honestidad", texto: "Contamos solo lo que podemos demostrar. Somos una tienda, no una finca ni un tostadero, y cada bolsa lleva el nombre de quien la hace." },
+  { titulo: "Origen claro", texto: "Cada café dice su provincia y su municipio. Si no tenemos un dato, no lo publicamos." },
+  { titulo: "Honestidad", texto: "Contamos solo lo que podemos demostrar. Somos una tienda, no una finca ni un tostadero: vendemos cada café tal como lo empaca su fabricante." },
   { titulo: "Cercanía", texto: "Te hablamos claro y de tú. Si tienes una duda, escríbenos." },
   { titulo: "Orgullo sin folclor", texto: "Santander tiene mucho que mostrar y lo mostramos con datos, no con adjetivos." },
   { titulo: "Compra sin fricción", texto: "Elegir, pedir y recibir debe ser fácil, también desde el celular y con una mano." },
@@ -63,5 +63,5 @@ export const loQueHacemos = (ciudadDespacho: string): string[] => [
   "Reunimos cafés de marcas de Santander.",
   "Mostramos el origen de cada uno.",
   `Despachamos desde ${ciudadDespacho} a todo Colombia.`,
-  "Cerramos la compra por WhatsApp, con el total y el envío confirmados.",
+  "Por WhatsApp te confirmamos el total con el envío; la compra queda en firme cuando respondes «ACEPTO».",
 ];

@@ -34,12 +34,12 @@ export const TEXTOS_DATOS = {
   glosarioAntetitulo: "Glosario",
   glosarioTitular: "Cómo leer la ficha de un café",
   glosario: [
-    { termino: "Provincia", texto: "el grupo de municipios al que pertenece el café; con ella ordenamos la tienda." },
+    { termino: "Provincia", texto: "el grupo de municipios al que pertenece el café, según la Ordenanza 009 de 2019; con ella ordenamos la tienda. Algunos municipios figuran en dos provincias y la tienda los ubica en una." },
     { termino: "Municipio", texto: "el lugar de Santander de donde viene." },
     { termino: "Altitud", texto: "los metros sobre el nivel del mar (msnm) del origen; es un dato, no promete un sabor." },
     { termino: "Variedad", texto: "la planta de café de la que viene el grano." },
-    { termino: "Proceso", texto: "lo que se hace con la cereza para sacar el grano; «lavado» significa que el grano se lava antes de secarse." },
-    { termino: "Tueste", texto: "qué tan oscuro está el grano (claro, medio u oscuro); lo define el fabricante." },
+    { termino: "Proceso", texto: "lo que se hace con la cereza para sacar el grano; en el «lavado», al grano se le quitan la pulpa y el mucílago y se lava con agua antes de secarlo." },
+    { termino: "Tueste", texto: "qué tan oscuro está el grano, de claro a oscuro, con grados intermedios como «medio oscuro»; lo define el fabricante." },
   ],
   /** Nota de fuentes: estas, luego las fuentes con enlace de las cifras publicadas (src/domain/contenido/cifras.ts) y el catálogo. */
   notaFuentesInicio: "Fuentes: Ordenanza 009 de 2019 (Asamblea de Santander); DANE, DIVIPOLA y Marco Geoestadístico Nacional 2018",
@@ -72,7 +72,7 @@ export const TEXTOS_TIPS = {
     {
       titulo: "Molienda",
       texto:
-        "La molienda decide cuánto tarda el agua en pasar: más fina, más contacto; más gruesa, menos. Si la taza sale seca o muy amarga, muele más grueso; si sale aguada, más fino. Si compras grano, muélelo justo antes de prepararlo. Si compras molido, ya viene molido por su fabricante: mira en la bolsa para qué método sirve o escríbenos.",
+        "La molienda decide cuánto tarda el agua en pasar: más fina, más contacto; más gruesa, menos. Si la taza sale seca o muy amarga, muele más grueso; si sale aguada, más fino. Si compras grano, muélelo justo antes de prepararlo. Si compras molido, ya viene molido por su fabricante: mira si la bolsa dice para qué método sirve o escríbenos.",
     },
     {
       titulo: "Agua",
@@ -106,7 +106,7 @@ export const TEXTOS_PREPARACIONES = {
   antetitulo: "Preparaciones",
   titular: "Cuatro formas",
   remate: "de prepararlo",
-  nota: "Las medidas son un punto de partida. Cambia una sola cosa a la vez y ajusta a tu gusto.",
+  nota: "Las medidas son un punto de partida. Cambia una sola cosa a la vez y ajusta a tu gusto. Ten cuidado con el agua caliente y el vapor.",
 } as const;
 
 export const PREPARACIONES: readonly Preparacion[] = [

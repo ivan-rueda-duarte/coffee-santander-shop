@@ -43,7 +43,7 @@ export const CIFRAS_CAFE_SANTANDER: readonly CifraCafe[] = [
   { valor: "55.640", unidad: "hectáreas", etiqueta: "sembradas en café en 78 de los 87 municipios de Santander", fuente: COMITE_SANTANDER, fecha: "consultada el 1 de diciembre de 2026" },
   { valor: "34.013", unidad: "familias", etiqueta: "cafeteras, en 39.398 fincas", fuente: COMITE_SANTANDER, fecha: "consultada el 1 de diciembre de 2026" },
   { valor: "934.000", unidad: "sacos", etiqueta: "de 60 kg de café tipo exportación producidos en 2024", fuente: COMITE_SANTANDER, fecha: "2024" },
-  { valor: "6.º", unidad: "departamento", etiqueta: "en área y en producción de café del país (6,23 % de la producción)", fuente: COMITE_SANTANDER, fecha: "2024" },
+  { valor: "6.º", unidad: "departamento", etiqueta: "en área y en producción de café del país (6,23 % de la producción)", fuente: COMITE_SANTANDER, fecha: "consultada el 1 de diciembre de 2026" },
 ];
 
 const NUMERALES = ["cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"];
@@ -59,7 +59,7 @@ export function cifrasTerritorio(provincias: readonly { nombreCorto: string }[],
     {
       valor: String(provincias.length),
       unidad: "provincias",
-      etiqueta: `Santander se organiza en ${enLetras(provincias.length)} provincias: ${unir(provincias.map((p) => p.nombreCorto))}.`,
+      etiqueta: `La Ordenanza 009 de 2019 organiza Santander en ${enLetras(provincias.length)} provincias: ${unir(provincias.map((p) => p.nombreCorto))}.`,
       fuente: FUENTE_PROVINCIAS,
       fecha: "2019",
     },

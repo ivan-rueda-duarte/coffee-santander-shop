@@ -68,14 +68,14 @@ describe("cifras", () => {
   it("cuenta las provincias y los municipios que recibe", () => {
     const [prov, mun] = cifras.cifrasTerritorio(PROVINCIAS, 87);
     expect(prov.valor).toBe("7");
-    expect(prov.etiqueta).toBe("Santander se organiza en siete provincias: Comunera, García Rovira, Guanentá, Metropolitana, Soto Norte, Vélez y Yariguíes.");
+    expect(prov.etiqueta).toBe("La Ordenanza 009 de 2019 organiza Santander en siete provincias: Comunera, García Rovira, Guanentá, Metropolitana, Soto Norte, Vélez y Yariguíes.");
     expect(cifras.lineaFuente(prov)).toBe("Fuente: Ordenanza 009 de 2019, Asamblea de Santander.");
     expect(mun.valor).toBe("87");
     expect(cifras.lineaFuente(mun)).toBe("Fuente: DANE, Marco Geoestadístico Nacional 2018.");
   });
 
   it("con más de diez provincias escribe el número en cifras", () => {
-    expect(cifras.cifrasTerritorio(Array.from({ length: 12 }, () => ({ nombreCorto: "X" })), 1)[0].etiqueta).toMatch(/^Santander se organiza en 12 provincias/);
+    expect(cifras.cifrasTerritorio(Array.from({ length: 12 }, () => ({ nombreCorto: "X" })), 1)[0].etiqueta).toMatch(/^La Ordenanza 009 de 2019 organiza Santander en 12 provincias/);
   });
 
   it("solo publica cifras con valor, fuente y fecha", () => {
