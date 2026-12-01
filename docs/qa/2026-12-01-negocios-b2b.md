@@ -133,3 +133,43 @@ Variantes construidas en una copia de HEAD (sin tocar los CSV del repositorio), 
 
 Defectos nuevos: ninguno. Capturas regeneradas por la suite restauradas con `git checkout`.
 Veredicto de la rama: **APTO** para publicar la Política 1.1 en lo que toca a QA, sin defectos Bloqueantes ni Altos nuevos; siguen abiertos QA-038, QA-039 y QA-040 (de rondas anteriores). Falta de legal: la fecha real de publicación en `config.csv` y los cambios sin commit de `docs/legal/` que estaban en curso.
+
+
+## Build de publicación de la Política 1.1 (§P3, 2026-12-01, HEAD `db559b9`)
+
+`config.csv` con `version_politica_datos,1.1` y `fecha_politica_datos,2026-12-01`; `NEXT_PUBLIC_SITE_URL` definido; `npm run build` normal.
+
+| Punto | Resultado |
+|---|---|
+| `npm run datos` | Sin errores; «Para negocios: se publica (version_politica_datos 1.1)». Los 4 avisos son los de siempre (NSA, SCA, perfil «Afrutado») |
+| `npm run lint`, `typecheck`, `test` | Pasan |
+| `tools/comprobar-salida-negocios.ts` sobre el `out/` | Pasa («se despliega») |
+| `/negocios/` | Existe en `out/`, sin `noindex` (ni meta robots), en `sitemap.xml`; enlaces «Negocios» en encabezado y tira, «Para negocios» en el pie, y «Ver Para negocios» en el inicio |
+| `/legal/privacidad/` | Rótulo «Versión 1.1 · vigente desde el 1 de diciembre de 2026». «Novedades de la versión 1.1…» es el primer párrafo, antes de §1. Sin `{`, `}` ni `**` |
+| Texto público vs. borrador validado | Comparación palabra por palabra del HTML contra «Texto para el consumidor» del borrador: solo difieren las llaves sustituidas y el formato |
+| Casilla 2 y constancia del pedido | Casilla «versión 1.1 del 1 de diciembre de 2026»; constancia «Política v1.1 del 1 de diciembre de 2026»; Términos en 1.0 (`config.csv` y casilla 1). `rg` de «datos versión 1.0 / Política v1.0 / (versión 1.0)» solo encuentra fixtures de pruebas unitarias que no leen `config.csv` |
+| Muestras | `/negocios/` no contiene «sin costo» ni «de cortesía». «Gratis» aparece solo en el envío gratis por comunas |
+
+### Cambios del desarrollador en pruebas existentes
+
+Revisé el diff completo (`f3142c2~1..HEAD`) de `ayudas.ts`, `movil.spec.ts`, `qa-2026-11-18-ux-media`, `qa-2026-11-18-cierre-media`, `qa-2026-11-14-paquete-abogado`, `paquete-legal-v1`, `qa-2026-11-19-verificacion-qa-029` y `envio-gratis-comunas`.
+- `NEGOCIOS_ABIERTA` y `DESTINOS_NAVEGACION` salen de la misma condición del sitio (`version_politica_datos` >= 1.1 o previsualización). Sustituyen listas fijas de cinco destinos por la lista con «Negocios»; la aserción sigue siendo de igualdad exacta del orden.
+- QA-029 conserva su intención: enlaces en 600 y de 44 px, y que haya más contenido que asoma bajo el fundido. Ahora comprueba que el último destino es «Negocios» y que «Envíos» sigue empezando dentro de la tira y terminando bajo el fundido. La prueba «sale entero del fundido» de `ux-media` usa `.at(-1)`, así que ahora mide «Negocios» (más estricto, pasa).
+- La versión y la fecha de la Política salen ahora de `config.csv` (`leerConfig`) en las pruebas de textos; antes eran literales. Esto debilita en parte la independencia del texto (la versión ya no está copiada a mano), pero el resto de cada texto sigue literal y los Términos siguen fijos en 1.0. No se quitó ninguna aserción; se añadió una (LEG-230 en el pedido, `envio-gratis-comunas`) y una de «Negocios» en el orden de secciones del inicio.
+- Observación menor: `qa-2026-11-18-cierre-media` espera una sección sin `id` entre «Cómo pedir» e «Historia» (`""`). Es frágil si alguien le pone `id` al bloque, pero no es un defecto.
+
+### QA-018, axe, contraste y objetivo táctil
+
+Nueva prueba `e2e/qa-2026-12-01-publicacion-politica11.spec.ts` (8 pruebas, pasan).
+- **QA-018:** JS inicial de `/` ≤ 150 KiB a 360 y 1440 px: pasa tras `prefetch={false}`.
+- **axe** serias y críticas, a 360 y 1280 px, en `/`, `/negocios/` y `/legal/privacidad/` (el bloque «¿Compras café para un negocio?» del inicio lleva `data-theme="light"`; los bloques oscuros reales, como el pie, entran en el análisis): 0 violaciones.
+- **Tema oscuro:** el sitio es solo claro (`<html data-theme="light">`); `dark` solo existe en bloques (portada, pie, formulario). Forzar `dark` en toda la página no es un estado alcanzable y da ratio 1:1 en las tarjetas de tinte fijo (arcilla, niebla) y falla el logotipo del encabezado, que es claro. No lo reporto como defecto; lo anoto como límite de la prueba y no dejé esa variante en el spec.
+- **Banda de segmentos de `/negocios/`:** no hay texto directamente sobre `surface-sunken`: el h2 es `sr-only` y todo el texto va dentro de tarjetas de tinte (`TINTES`) con `text-ink` y `text-ink-title`. Todo el texto de la banda mide ≥ 4,5:1 (3:1 el grande) en claro. Pares calculados para la decisión de diseño: piedra-500 `#6b6158` / `#efe4d1` = **4,80:1** (pasa); `ink-muted` `#5f554c` / `#efe4d1` = 5,77:1; `ink-muted` oscuro `#cfe0d5` / `#07301c` = 10,55:1; piedra-500 sobre el `surface-sunken` oscuro = 2,40:1, que no se usa (el texto muted en oscuro usa `ink-muted`). Si diseño quiere piedra-500 en una banda oscura, fallaría.
+- **Objetivo táctil del pie** a 360 px: el enlace «Para negocios» mide ≥ 44 × 44 px (pasa).
+
+### Suite completa
+
+`npx playwright test` (build normal, 6 workers) dos veces seguidas: **727 pasan, 84 omitidas, 0 fallan** en las dos (las QA-038 ×3, QA-039 ×2 y QA-040 ×2 están marcadas `test.fail` y cuentan como pasadas). La falla intermitente de «Nombre completo» en `/pedido/` (`vaciar-pedido`) **no reapareció** en 2 corridas; queda sin reproducir, no abro QA-###. Capturas de `docs/qa/capturas` restauradas.
+
+Defectos nuevos: ninguno. Abiertos de rondas anteriores: QA-038, QA-039, QA-040.
+Veredicto: **APTO** para el PR a main y el despliegue de hoy desde QA.
