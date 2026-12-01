@@ -8,7 +8,7 @@ import { estadoEnvioGratisE2E, fechaEnLetras, leerConfig } from "./ayudas";
 const PREVISUALIZACION = process.env.NEGOCIOS_PREVISUALIZAR === "si";
 
 const CONSTANCIA = () =>
-  `Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
+  `Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
 
 async function violacionesGraves(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -261,7 +261,7 @@ test.describe("/negocios/ (previsualización)", () => {
     await page.goto("/negocios/");
     const politica = `Política de tratamiento de datos versión ${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}`;
     await expect(page.locator("label", { has: page.locator("#autorizacion") })).toContainText(
-      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización y, si la pedí, coordinar la muestra, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${politica}.`,
+      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si decido comprar, atender mi pedido, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${politica}.`,
     );
     await expect(page.locator("#autorizacion")).not.toBeChecked();
     const aviso = page.getByTestId("aviso-privacidad-cotizacion");

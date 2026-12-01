@@ -18,9 +18,12 @@ export interface ContextoCotizacion {
 
 const INTRODUCCION = "Les escribo desde la página Para negocios. Envío una solicitud de cotización; todavía no es un pedido.";
 
-/** Constancia de autorización (última línea): versión y fecha de la Política de data/config.csv. */
+/**
+ * Constancia de autorización (última línea del mensaje y del correo): la de la sección «Casilla del formulario de “Para negocios”»
+ * de la Política 1.1 validada (C17), con la versión y la fecha en letras de data/config.csv.
+ */
 export function lineaConstanciaCotizacion(legal: ContextoCotizacion["legal"]): string {
-  return `Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v${legal.versionPoliticaDatos} del ${fechaEnLetras(legal.fechaPoliticaDatos)}.`;
+  return `Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v${legal.versionPoliticaDatos} del ${fechaEnLetras(legal.fechaPoliticaDatos)}.`;
 }
 
 /** «Cafés de interés: A; B», «… Quiero que me recomienden» o «A; B. También quiero que me recomienden.». */

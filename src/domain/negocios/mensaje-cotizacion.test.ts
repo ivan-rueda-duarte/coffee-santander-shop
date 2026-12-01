@@ -42,7 +42,7 @@ describe("mensaje de WhatsApp (microcopy §11.8)", () => {
         "Frecuencia: Cada mes",
         "Muestra: quiero una muestra; espero las condiciones.",
         "",
-        "Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v1.1 del 1 de diciembre de 2026.",
+        "Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v1.1 del 1 de diciembre de 2026.",
       ].join("\n"),
     );
   });
@@ -80,7 +80,7 @@ describe("mensaje de WhatsApp (microcopy §11.8)", () => {
 
   it("la constancia usa la versión y la fecha de la Política de data/config.csv", () => {
     expect(lineaConstanciaCotizacion({ versionPoliticaDatos: "1.2", fechaPoliticaDatos: "2027-02-03" })).toBe(
-      "Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v1.2 del 3 de febrero de 2027.",
+      "Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v1.2 del 3 de febrero de 2027.",
     );
   });
 

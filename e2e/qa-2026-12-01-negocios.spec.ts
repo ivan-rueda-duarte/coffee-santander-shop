@@ -29,7 +29,7 @@ const WA = () => leerConfig("whatsapp");
 const WA_FORMATO = () => WA().replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "+$1 $2 $3 $4");
 const POLITICA = () => `Política de tratamiento de datos versión ${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}`;
 const CONSTANCIA = () =>
-  `Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
+  `Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
 
 const normal = (t: string) => t.replace(/\s+/g, " ").trim();
 
@@ -243,9 +243,9 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
       "Cada mes",
       "Enviar por WhatsApp",
       "Enviar por correo",
-      // §11.7
-      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización y, si la pedí, coordinar la muestra, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${POLITICA()}.`,
-      `${leerConfig("razon_social")} (NIT ${leerConfig("nit")}, ${leerConfig("correo_contacto")}, WhatsApp ${WA_FORMATO()}) trata los datos de esta solicitud para responderla, enviarle la cotización, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización. Lea la política en /legal/privacidad/.`,
+      // §11.7, con casilla, aviso y constancia de la Política 1.1 validada (C17)
+      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si decido comprar, atender mi pedido, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${POLITICA()}.`,
+      `${leerConfig("razon_social")} (NIT ${leerConfig("nit")}, ${leerConfig("correo_contacto")}, WhatsApp ${WA_FORMATO()}) trata los datos de esta solicitud para responderla, enviarle la cotización, hacerle un seguimiento breve, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Si no hay compra, los borramos a los doce (12) meses. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización; le enviaremos a ella esta política. Lea la política en /legal/privacidad/.`,
     ];
     const faltan = esperados.filter((e) => !t.includes(e));
     expect(faltan, "textos de §11 que no aparecen tal cual").toEqual([]);

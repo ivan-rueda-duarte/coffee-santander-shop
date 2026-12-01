@@ -49,26 +49,28 @@ export function avisoPrivacidad(v: Pick<DatosVendedor, "razonSocial" | "nit" | "
 }
 
 /**
- * Casilla de autorización del formulario de «Para negocios» (microcopy §11.7, P45 a), sin marcar y obligatoria.
- * Enlaza a /legal/privacidad/. Versión y fecha de data/config.csv: con la Política 1.1 publicada (LEG-204).
+ * Casilla de autorización del formulario de «Para negocios», sin marcar y obligatoria. Enlaza a /legal/privacidad/.
+ * Letra por letra de la sección «Casilla del formulario de “Para negocios”» de la Política 1.1 validada (cambio C17, que manda
+ * sobre el microcopy §11.7). Versión y fecha de data/config.csv: con la Política 1.1 publicada (LEG-204).
  */
 export function casillaCotizacion(legal: Pick<VersionesLegales, "versionPoliticaDatos" | "fechaPoliticaDatos">, razonSocial: string): TextoConEnlace {
   return [
-    `Autorizo a ${razonSocial} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización y, si la pedí, coordinar la muestra, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la `,
+    `Autorizo a ${razonSocial} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si decido comprar, atender mi pedido, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la `,
     `Política de tratamiento de datos versión ${legal.versionPoliticaDatos} del ${fechaEnLetras(legal.fechaPoliticaDatos)}`,
     ".",
   ];
 }
 
 /**
- * Aviso de privacidad del formulario de «Para negocios» (microcopy §11.7), encima de los botones y debajo de la casilla.
- * Termina en «Lea la política en /legal/privacidad/.»: la interfaz enlaza la ruta. null si falta un dato del vendedor que el
- * aviso nombra (no se publica incompleto).
+ * Aviso de privacidad del formulario de «Para negocios», encima de los botones y debajo de la casilla. Letra por letra de la
+ * sección «Aviso de privacidad del formulario de “Para negocios”» de la Política 1.1 validada (C17). Termina en «Lea la política
+ * en /legal/privacidad/.»: la interfaz enlaza la ruta. null si falta un dato del vendedor que el aviso nombra (no se publica
+ * incompleto).
  */
 export function avisoPrivacidadCotizacion(v: Pick<DatosVendedor, "razonSocial" | "nit" | "correoContacto">, whatsappFormateado: string): TextoConEnlace | null {
   if (!v.razonSocial || !v.nit || !v.correoContacto) return null;
   return [
-    `${v.razonSocial} (NIT ${v.nit}, ${v.correoContacto}, WhatsApp ${whatsappFormateado}) trata los datos de esta solicitud para responderla, enviarle la cotización, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización. Lea la política en `,
+    `${v.razonSocial} (NIT ${v.nit}, ${v.correoContacto}, WhatsApp ${whatsappFormateado}) trata los datos de esta solicitud para responderla, enviarle la cotización, hacerle un seguimiento breve, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Si no hay compra, los borramos a los doce (12) meses. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización; le enviaremos a ella esta política. Lea la política en `,
     RUTA_POLITICA,
     ".",
   ];
