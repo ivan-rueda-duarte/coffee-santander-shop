@@ -3,13 +3,16 @@ import { REGLAS_ENVIO_PRUEBA } from "../pruebas/fixtures";
 import * as t from "./textos";
 
 /** Todos los textos de la página como una sola cadena (sin las constantes numéricas ni los metadatos de otras superficies). */
-const TODOS = JSON.stringify([
+const PAGINA = [
   t.TEXTOS_HERO, t.bajadaHero("Bucaramanga"), t.BENEFICIOS, t.TITULOS_OCULTOS, t.TARJETAS_SEGMENTO, t.TEXTOS_CAFES,
   t.rotuloTamanos(["250 g"]), t.rotuloPresentacion(["Grano"]), t.textoSinCafes("+57 300 112 9874"), t.notaTopeBolsas(20),
   t.TEXTOS_MUESTRAS, t.TEXTOS_ENVIO_NEGOCIOS, t.textoEnvioCiudad("Bucaramanga"), t.textoPlazosNegocios(REGLAS_ENVIO_PRUEBA.plazos, "Bucaramanga"),
   t.textoPreciosIva(5), t.textoPreciosIva(null), t.TEXTOS_FORMULARIO, t.TEXTOS_ERRORES, t.TEXTOS_LISTO, t.textoCopiado("+57 300 112 9874", "a@b.co"),
-  t.METADATOS_NEGOCIOS, t.TEXTOS_NAVEGACION_NEGOCIOS,
-]);
+  t.METADATOS_NEGOCIOS,
+];
+/** El bloque del inicio va en «tú» (§11.9); la página, en «usted». */
+const TODOS = JSON.stringify([...PAGINA, t.TEXTOS_NAVEGACION_NEGOCIOS]);
+const SOLO_PAGINA = JSON.stringify(PAGINA);
 
 /** §11.12: expresiones prohibidas en la página, el inicio, el pie y los metadatos (con límites de palabra). */
 const PROHIBIDAS = [
@@ -46,6 +49,18 @@ describe("textos de /negocios/ (microcopy §11.12)", () => {
     expect(t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratis).toBe("Siete comunas");
     expect(t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratisTerminado).toBe("Promoción terminada");
     for (const titulo of [t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratis, t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratisTerminado]) expect(titulo).not.toMatch(/gratis/i);
+  });
+
+  it("las listas, el aviso del portapapeles y los errores del celular van en «usted» (LEG-223, LEG-224)", () => {
+    expect(t.TEXTOS_FORMULARIO.elijaDepartamento).toBe("Elija el departamento");
+    expect(t.TEXTOS_FORMULARIO.elijaMunicipio).toBe("Elija el municipio");
+    expect(t.textoCopiadoFallido("+57 300 112 9874", "tienda@correo.co")).toBe(
+      "No pudimos copiar el mensaje. Lo dejamos abierto y seleccionado en «Ver el mensaje»: cópielo y péguelo en un chat con el +57 300 112 9874 o en un correo a tienda@correo.co.",
+    );
+  });
+
+  it("ningún texto de la página (sin el bloque del inicio) queda en «tú»", () => {
+    expect(SOLO_PAGINA).not.toMatch(/(?<![\p{L}])(Elige|Escribe|Escríbenos|tu|tus|puedes|quieres|necesitas)(?![\p{L}])/iu);
   });
 
   it("no usa emojis", () => {

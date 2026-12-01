@@ -173,6 +173,9 @@ export const TEXTOS_FORMULARIO = {
   ayudaCorreo: "Solo si prefiere que le respondamos por correo.",
   departamento: "Departamento",
   municipio: "Municipio de entrega",
+  /** Primeras opciones de las listas, en «usted» (microcopy v1.15 §11.6, LEG-223); el paso Envío del pedido sigue en «tú». */
+  elijaDepartamento: "Elija el departamento",
+  elijaMunicipio: "Elija el municipio",
   cafes: "Cafés de interés",
   ayudaCafes: "Elija uno o varios.",
   recomienden: "Quiero que me recomienden",
@@ -199,6 +202,8 @@ export const TEXTOS_ERRORES = {
   negocio: "Escriba el nombre del negocio.",
   segmento: "Elija el tipo de negocio.",
   nombre: "Escriba su nombre.",
+  /** Misma regla del paso Envío (con celular vacío también sale este texto), en «usted» (microcopy v1.15 §11.6, LEG-223). */
+  celular: "Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.",
   correo: "Revise el correo o déjelo en blanco.",
   municipio: "Elija el municipio de entrega.",
   cafes: "Elija al menos un café o «Quiero que me recomienden».",
@@ -223,6 +228,10 @@ export const TEXTOS_LISTO = {
   editar: "Editar mis datos",
   empezar: "Empezar de nuevo",
 } as const;
+
+/** Si falla el portapapeles (v1.15 §11.11, LEG-224; `role="status"`): el mensaje queda abierto y seleccionado en «Ver el mensaje». */
+export const textoCopiadoFallido = (whatsappFormateado: string, correoContacto: string): string =>
+  `No pudimos copiar el mensaje. Lo dejamos abierto y seleccionado en «Ver el mensaje»: cópielo y péguelo en un chat con el ${whatsappFormateado} o en un correo a ${correoContacto}.`;
 
 /** Tras copiar (§11.11). */
 export const textoCopiado = (whatsappFormateado: string, correoContacto: string): string =>

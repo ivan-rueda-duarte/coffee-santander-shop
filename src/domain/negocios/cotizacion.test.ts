@@ -54,7 +54,7 @@ describe("validarCotizacion (microcopy §11.6 y §11.7)", () => {
       negocio: TEXTOS_ERRORES.negocio,
       segmento: TEXTOS_ERRORES.segmento,
       nombre: TEXTOS_ERRORES.nombre,
-      celular: "Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.",
+      celular: TEXTOS_ERRORES.celular,
       municipio: TEXTOS_ERRORES.municipio,
       cafes: TEXTOS_ERRORES.cafes,
       presentacion: TEXTOS_ERRORES.presentacion,
@@ -82,6 +82,12 @@ describe("validarCotizacion (microcopy §11.6 y §11.7)", () => {
 
   it("sin la casilla de autorización no hay datos aunque todo lo demás esté bien", () => {
     expect(errores(con({ autorizacion: false }))).toEqual({ autorizacion: TEXTOS_ERRORES.autorizacion });
+  });
+
+  it("los errores del celular van en «usted» (LEG-223) y no cambian la regla del pedido", () => {
+    expect(TEXTOS_ERRORES.celular).toBe("Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.");
+    expect(errores(con({ celular: "" })).celular).toBe(TEXTOS_ERRORES.celular);
+    expect(errores(con({ celular: "2001234567" })).celular).toBe(TEXTOS_ERRORES.celular);
   });
 
   it("el celular usa la misma regla del pedido", () => {

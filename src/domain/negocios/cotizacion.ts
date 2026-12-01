@@ -105,7 +105,7 @@ export function validarCotizacion(v: ValoresCotizacion, opciones: OpcionesCotiza
   if (!nombre) errores.nombre = TEXTOS_ERRORES.nombre;
   else if (nombre.length > MAX_NOMBRE) errores.nombre = maximoCaracteres(MAX_NOMBRE);
   const celular = esquemaCelular.safeParse(v.celular);
-  if (!celular.success) errores.celular = celular.error.issues[0]?.message ?? "Escribe tu celular.";
+  if (!celular.success) errores.celular = TEXTOS_ERRORES.celular;
   if (correo && (correo.length > MAX_CORREO || !z.email().safeParse(correo).success)) errores.correo = TEXTOS_ERRORES.correo;
   if (!v.departamento || !v.municipio) errores.municipio = TEXTOS_ERRORES.municipio;
 

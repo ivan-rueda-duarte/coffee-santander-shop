@@ -136,6 +136,15 @@ describe("textos del envío gratis (microcopy §8)", () => {
     );
     expect(ayudaComunaElegida("Centro")).toBe("Tu envío es gratis si tu dirección está en Centro. Lo verificamos por el chat antes de que aceptes el total.");
   });
+  it("variante en «usted» solo para /negocios/ (microcopy v1.15 §11.6, LEG-223); sin trato, el pedido sigue en «tú»", () => {
+    expect(TEXTOS_ENVIO_GRATIS.primeraOpcionUsted).toBe("Elija la comuna");
+    expect(ayudaCampoComuna(PROMO, "usted")).toBe(
+      "Envío gratis si la dirección de entrega está en San Francisco, Oriental, Centro, Cabecera del Llano, La Concordia, Ciudadela Real de Minas o Mutis. Si no elige una de ellas, se aplica la tarifa normal. Verificamos la dirección por el chat antes de que acepte el total.",
+    );
+    expect(ayudaComunaElegida("Centro", "usted")).toBe("El envío es gratis si la dirección de entrega está en Centro. Lo verificamos por el chat antes de que acepte el total.");
+    expect(ayudaCampoComuna(PROMO, "tu")).toBe(ayudaCampoComuna(PROMO));
+    expect(ayudaComunaElegida("Centro", "tu")).toBe(ayudaComunaElegida("Centro"));
+  });
   it("nota del resumen hasta 5 kg, con la tarifa y el total alternativos", () => {
     const r = gratis(calcularEnvio(kilos(2), enComuna("Centro"), REGLAS));
     expect(notaVerificacionResumen(r, 100000)).toBe(
