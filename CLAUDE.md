@@ -72,6 +72,15 @@ Nunca inventes NIT, razón social, fincas, puntajes, registros INVIMA, textos le
 - Si algo contradice el código o los documentos, detente y pregunta.
 - Al cerrar cada fase: resumen de 5 líneas, qué quedó pendiente y la siguiente fase. Espera "sigue".
 
+## Hooks de Claude Code
+
+Configurados en `.claude/settings.json`, con los scripts en `.claude/hooks/`. También aplican a los subagentes.
+
+- `proteger-archivos.mjs` (antes de leer o editar): bloquea `.env*` (salvo `.env.example`), `package-lock.json`, `out/`, `.next/`, `node_modules/`, `src/data/mapa-santander.json` (se regenera con `npm run mapa`) y `legacy/`. Pide confirmación para `docs/marca-v4.1.md` y `page_style/`.
+- `vigilar-bash.mjs` (antes de cada comando): bloquea `rm -rf` amplio, push forzado, `git reset --hard`, `git clean -f`, `git checkout .` / `git restore .` y la lectura de archivos `.env` desde la terminal (`process.env` sí se permite). Pide confirmación para `git push`, `gh pr create|merge`, `gh workflow run`, `gh api` con escritura, `sanity login|init|deploy|dataset…` y `npm publish`. El hook revisa el texto del comando: un ejemplo dentro de un heredoc o de un `echo` también se bloquea; pon esos casos en un archivo.
+- `formatear.mjs` (después de editar): pasa `eslint --fix` y, si ESLint deja errores, hay que corregirlos antes de seguir. Prettier solo se aplica a archivos nuevos o que en `HEAD` ya tenían su formato, para no mezclar el cambio con un reformateo completo; `docs/legal/` está en `.prettierignore` porque se publica letra por letra.
+- Un bloqueo de un hook es una decisión del dueño: no se esquiva con otro comando ni con otra herramienta. Explica el bloqueo y pregunta.
+
 ## Tamaño del cambio y agentes que intervienen
 
 Antes de lanzar agentes, clasifica el cambio. Un cambio pequeño no pasa por la ronda completa de cuatro agentes ni por toda la suite e2e.

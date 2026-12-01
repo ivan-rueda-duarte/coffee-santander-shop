@@ -1,0 +1,13 @@
+# Textos legales: se publican letra por letra; Prettier no los toca.
+docs/legal/
+
+# Salida de build, dependencias y la v1 congelada
+out/
+.next/
+node_modules/
+legacy/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+src/data/mapa-santander.json
