@@ -12,8 +12,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${PUERTO}`, trace: "retain-on-failure", locale: "es-CO", timezoneId: "America/Bogota" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // E2E_SIN_BUILD=1 sirve el out/ ya construido (CI construye una vez y reparte las pruebas en fragmentos).
   webServer: {
-    command: `npm run build && npx serve out -l ${PUERTO} -n`,
+    command: process.env.E2E_SIN_BUILD ? `npx serve out -l ${PUERTO} -n` : `npm run build && npx serve out -l ${PUERTO} -n`,
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
