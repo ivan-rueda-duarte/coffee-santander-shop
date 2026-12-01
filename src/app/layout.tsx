@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen">
         <Proveedores catalogo={catalogoNavegador}>
           <main id="contenido">{children}</main>
-          <Pie tienda={catalogo.tienda} anio={new Date().getFullYear()} />
+          <Pie tienda={catalogo.tienda} anio={new Date().getFullYear()} negocios={catalogo.negociosPublicado} />
         </Proveedores>
       </body>
     </html>

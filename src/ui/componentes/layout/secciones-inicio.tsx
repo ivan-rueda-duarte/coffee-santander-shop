@@ -4,6 +4,7 @@ import type { VistaCatalogo } from "@/application/casos-uso/obtener-catalogo";
 import Link from "next/link";
 import { ANCLA_ENVIO_GRATIS, avisoTerminacion, TEXTOS_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
 import { textoElegirCafes } from "@/domain/catalogo/como-pedir";
+import { RUTA_NEGOCIOS, TEXTOS_NAVEGACION_NEGOCIOS } from "@/domain/negocios/textos";
 import { BotonEnlace } from "../marca/boton";
 import { Antetitulo, BarraAcento } from "../marca/etiquetas";
 import { Foto, Franja, Hoja, Textura } from "../marca/superficies";
@@ -117,6 +118,26 @@ export function ComoPedir({ catalogo, contenido }: { catalogo: VistaCatalogo; co
           </a>{" "}
           y armamos el pedido contigo.
         </p>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Bloque breve del inicio hacia /negocios/ (microcopy §11.9; diseño 2026-12-01 §7): tinte arcilla, sin foto y sin CTA primario
+ * (el CTA primario del inicio sigue siendo el catálogo). La página decide si lo muestra: solo existe con /negocios/ publicada (LEG-204).
+ */
+export function BloqueNegocios() {
+  return (
+    <section aria-labelledby="titulo-negocios-inicio" className="border-t border-line bg-arcilla-50 px-5 py-12 md:px-8 md:py-14" data-testid="bloque-negocios-inicio">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
+        <div className="max-w-2xl">
+          <h2 id="titulo-negocios-inicio" className="h3 text-ink-title">{TEXTOS_NAVEGACION_NEGOCIOS.inicioTitular}</h2>
+          <p className="body mt-2 text-ink">{TEXTOS_NAVEGACION_NEGOCIOS.inicioTexto}</p>
+        </div>
+        <BotonEnlace href={RUTA_NEGOCIOS} variante="origen" className="max-sm:w-full">
+          {TEXTOS_NAVEGACION_NEGOCIOS.inicioEnlace}
+        </BotonEnlace>
       </div>
     </section>
   );
