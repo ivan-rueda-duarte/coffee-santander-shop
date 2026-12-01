@@ -1,6 +1,6 @@
 > BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 0.4 — 2026-12-01.
 
-**Historial.** v0.1 (2026-12-01): revisión previa, LEG-204 a LEG-219. v0.2 (2026-12-01): verificación de lo implementado en la rama `feat/negocios-b2b` (commits 91af113..332cabc), LEG-220 a LEG-225; ver la sección **«Versión 0.2»** al final. v0.3 (2026-12-01): Política 1.1 validada, textos C17 en la microcopy, muestras sin costo, QA-043 y lista de pasos para publicar, LEG-226 a LEG-233; ver la sección **«Versión 0.3»** al final. v0.4 (2026-12-01): verificación del commit de publicación de la Política 1.1 (f146415) y del de ajustes (f3142c2) en `fix/negocios-correcciones`, LEG-234; dictamen para el despliegue; ver la sección **«Versión 0.4»** al final.
+**Historial.** v0.1 (2026-12-01): revisión previa, LEG-204 a LEG-219. v0.2 (2026-12-01): verificación de lo implementado en la rama `feat/negocios-b2b` (commits 91af113..332cabc), LEG-220 a LEG-225; ver la sección **«Versión 0.2»** al final. v0.3 (2026-12-01): Política 1.1 validada, textos C17 en la microcopy, muestras sin costo, QA-043 y lista de pasos para publicar, LEG-226 a LEG-233; ver la sección **«Versión 0.3»** al final. v0.4 (2026-12-01): verificación del commit de publicación de la Política 1.1 (f146415) y del de ajustes (f3142c2) en `fix/negocios-correcciones`, LEG-247; dictamen para el despliegue; ver la sección **«Versión 0.4»** al final.
 
 # Revisión LEG-204 a LEG-219: página «Para negocios» (`/negocios/`)
 
@@ -656,7 +656,7 @@ Este commit se hace **solo** cuando QA cierre QA-042 y QA-043 y verifique LEG-22
 
 | Documento | Resultado |
 |---|---|
-| `CAMBIOS.md` | **Cumple.** Fila «`politica-tratamiento-datos.md` · **1.1** · Publicada el 2026-12-01». **Observación (LEG-234):** el párrafo inicial («Desde el 2026-11-14…») seguía diciendo que los cuatro documentos están en 1.0 y que `version_politica_datos` es 1.0 del 2026-11-17. **Legal lo corrigió en esta revisión** (es un documento de legal). |
+| `CAMBIOS.md` | **Cumple.** Fila «`politica-tratamiento-datos.md` · **1.1** · Publicada el 2026-12-01». **Observación (LEG-247):** el párrafo inicial («Desde el 2026-11-14…») seguía diciendo que los cuatro documentos están en 1.0 y que `version_politica_datos` es 1.0 del 2026-11-17. **Legal lo corrigió en esta revisión** (es un documento de legal). |
 | `PENDIENTES.md` | **Cumple.** «Cerrado 2026-12-01: LEG-204 (y LEG-218)», compuerta abierta, Términos en 1.0, condición de la fecha del despliegue (§P4) y abiertos LEG-205, D-33, D-35 y LEG-227 a LEG-229. Sigue el TODO(dato) de la constancia escrita de la validación del abogado. Las entradas anteriores de la sección (compuerta cerrada, «Se publica en un commit aparte…») quedan como historia; la entrada de cierre manda. |
 | Esta revisión, V6 | **Cumple.** LEG-204 y LEG-218 «Cerrado el 2026-12-01». La frase de §W8 «LEG-204 sigue abierto hasta la publicación» queda sustituida por esta versión. |
 | `microcopy-legal.md` §11 | **Cumple.** «Estado: publicada el 2026-12-01 con la Política de tratamiento de datos 1.1». La frase siguiente de la v1.16 («Se publica en el mismo commit…») queda como historia. No cambia ningún texto de interfaz, así que la microcopy no sube de versión. |
@@ -680,7 +680,7 @@ Este commit se hace **solo** cuando QA cierre QA-042 y QA-043 y verifique LEG-22
 
 | # | Severidad | Ubicación | Texto o práctica | Riesgo y norma | Corrección propuesta |
 |---|---|---|---|---|---|
-| LEG-234 | Informativa | `docs/legal/CAMBIOS.md`, párrafo inicial | Decía que `version_politica_datos` es 1.0 del 2026-11-17 | Ninguno: es un documento interno. Confusión sobre la versión vigente | **Corregido por legal en esta revisión:** el párrafo ahora dice que la Política está en 1.1 desde el 2026-12-01 y los otros tres documentos en 1.0 |
+| LEG-247 | Informativa | `docs/legal/CAMBIOS.md`, párrafo inicial | Decía que `version_politica_datos` es 1.0 del 2026-11-17 | Ninguno: es un documento interno. Confusión sobre la versión vigente | **Corregido por legal en esta revisión:** el párrafo ahora dice que la Política está en 1.1 desde el 2026-12-01 y los otros tres documentos en 1.0 |
 
 **Estado de hallazgos.** Cerrados con el commit de publicación: LEG-204 y LEG-218. LEG-230 y LEG-233: **cumplen** en el código (QA confirma en el navegador). Siguen abiertos, sin bloquear: LEG-205 (frase de D1 §1 sin validar), LEG-216 y LEG-217 (operativos), LEG-227 a LEG-229 (próxima versión de la política), LEG-232 (muestras sin costo no se anuncian hasta D-33a a D-33e) y D-35. Sin relación con este cambio: LEG-024/066/089/146 (Arreboles sin NSA en la tienda) y LEG-192 (bolsa de 2,5 kg).
 
@@ -711,3 +711,5 @@ Anotar en `docs/diseno/2026-12-01-negocios-b2b.md` el `data-theme="light"` del b
 ## Normas marcadas VERIFICAR (v0.4)
 
 Sin consultas nuevas: la verificación es documental y de código. Siguen las de la v0.1 a la v0.3.
+
+**Nota de numeración (2026-12-01).** La observación informativa de la v0.4 se numeró primero LEG-234, número que ya usaba la revisión de «Quiénes somos» y «Mundo café» (LEG-234 a LEG-246). Se renumeró LEG-247 al integrar main.

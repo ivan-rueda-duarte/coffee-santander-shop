@@ -41,7 +41,7 @@ export async function pasarPorProvincia(page: Page, slug: string) {
 export const NEGOCIOS_ABIERTA = process.env.NEGOCIOS_PREVISUALIZAR === "si" || Number.parseFloat(leerConfig("version_politica_datos")) >= 1.1;
 
 /** Destinos del encabezado y de la tira de navegación, en orden (M3). «Negocios» solo con la página publicada. */
-export const DESTINOS_NAVEGACION: string[] = ["Mapa", "Cafés", "Cómo pedir", "Historia", "Envíos", ...(NEGOCIOS_ABIERTA ? ["Negocios"] : [])];
+export const DESTINOS_NAVEGACION: string[] = ["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos", ...(NEGOCIOS_ABIERTA ? ["Negocios"] : [])];
 
 /** Valor de una clave de data/config.csv (sin comillas), tal como lo lee el sitio. */
 export function leerConfig(clave: string): string {

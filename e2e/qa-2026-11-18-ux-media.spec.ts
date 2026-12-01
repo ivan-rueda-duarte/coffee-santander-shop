@@ -448,7 +448,7 @@ test.describe("M3 · tira de navegación", () => {
           off,
         };
       });
-      if (i === 4) await tira.screenshot({ path: "docs/qa/capturas/2026-11-18-m3-tira-foco-envios-360.png" });
+      if (i === 5) await tira.screenshot({ path: "docs/qa/capturas/2026-11-18-m3-tira-foco-envios-360.png" });
       expect(m, `Tab ${i + 1} cae en la tira`).not.toBeNull();
       vistos.push(m!.texto!);
       expect(m!.estilo, m!.texto!).not.toBe("none");

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RUTA_MUNDO_CAFE, RUTA_QUIENES_SOMOS, TEXTOS_NAVEGACION_CONTENIDO } from "@/domain/contenido/comun";
 import { RUTA_NEGOCIOS, TEXTOS_NAVEGACION_NEGOCIOS } from "@/domain/negocios/textos";
 import { TEXTOS_PAGO, type ConfigTienda } from "@/domain/pedido/tienda";
 import { leyendaIvaPie } from "@/domain/pedido/iva";
@@ -47,6 +48,20 @@ export function Pie({ tienda, anio, negocios = false }: { tienda: ConfigTienda; 
                 {TEXTO_PIE_ENVIOS}{" "}
                 <Link href="/envios/" className="font-semibold text-ink underline underline-offset-4">
                   Zonas, tarifas y plazos
+                </Link>
+              </dd>
+            </div>
+            <div data-testid="pie-la-tienda">
+              <dt className="overline text-eyebrow">{TEXTOS_NAVEGACION_CONTENIDO.pieTitulo}</dt>
+              {/* Un <dd> por enlace, como «Negocios»: la única lista (<ul>) del pie es la de información legal. */}
+              <dd className="mt-1">
+                <Link href={RUTA_QUIENES_SOMOS} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                  {TEXTOS_NAVEGACION_CONTENIDO.quienesSomos}
+                </Link>
+              </dd>
+              <dd>
+                <Link href={RUTA_MUNDO_CAFE} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                  {TEXTOS_NAVEGACION_CONTENIDO.mundoCafe}
                 </Link>
               </dd>
             </div>
