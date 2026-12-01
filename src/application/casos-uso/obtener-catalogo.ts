@@ -11,6 +11,11 @@ export interface VistaCatalogo extends Catalogo {
   /** Controles de filtro que tienen sentido con los datos de hoy. */
   filtrosVisibles: Dimension[];
   limites: LimitesCatalogo;
+  /**
+   * /negocios/ existe en este build (LEG-204): Política de datos 1.1 publicada o previsualización local. Si es false, ningún
+   * enlace, bloque ni entrada del sitemap la menciona. Lo decide la capa app; aquí solo viaja.
+   */
+  negociosPublicado: boolean;
 }
 
 export async function obtenerCatalogo(repo: CatalogoRepositorio): Promise<VistaCatalogo> {
@@ -21,5 +26,6 @@ export async function obtenerCatalogo(repo: CatalogoRepositorio): Promise<VistaC
     provinciasProximas: provinciasProximas(catalogo),
     filtrosVisibles: [...dimensionesVisibles(catalogo.cafes)],
     limites: limitesCatalogo(catalogo.cafes),
+    negociosPublicado: false,
   };
 }

@@ -4,10 +4,26 @@ import { crearRepositorioContenido } from "@/infrastructure/sanity/contenido-san
 import { RepositorioCatalogoCsv } from "@/infrastructure/csv/repositorio-catalogo-csv";
 import { finEnvioGratis, promocionActiva } from "@/domain/envio/envio-gratis";
 import { fechaDelBuild } from "@/infrastructure/entorno";
+import { previsualizarNegocios } from "@/infrastructure/compuerta-negocios";
+import { decidirNegocios, type DecisionNegocios } from "@/domain/negocios/publicacion";
 import { cargarLegalDesdeDocs, conLegalDesdeDocs, leerDocsLegalesDesdeDisco } from "@/infrastructure/legal/legal-md";
 
 // Se ejecuta en el build (Server Components). Los repositorios se eligen aquí, en la capa app.
 export const repositorioCatalogo = new RepositorioCatalogoCsv();
+
+/**
+ * Decisión de publicar /negocios/ (LEG-204) con la versión de la Política ya validada de data/config.csv. next.config.ts decidió
+ * lo mismo antes de cargar los datos (para que la ruta exista o no); si no coinciden, el build falla antes de publicar un
+ * enlace a una página que no existe, o una página sin enlaces que la declaren.
+ */
+export const decisionNegocios = cache((versionPoliticaDatos: string): DecisionNegocios => {
+  const decision = decidirNegocios(versionPoliticaDatos, previsualizarNegocios());
+  const enConfig = process.env.NEGOCIOS_PUBLICADO;
+  if (enConfig !== undefined && enConfig !== (decision.publicado ? "si" : "no")) {
+    throw new Error(`/negocios/: next.config.ts decidió publicado=${enConfig}, pero data/config.csv (version_politica_datos ${versionPoliticaDatos}) da publicado=${decision.publicado ? "si" : "no"}. Vuelve a ejecutar el build.`);
+  }
+  return decision;
+});
 
 /** Catálogo completo del build. Es lo que reciben los componentes del navegador. */
 export const cargarCatalogo = cache(async (): Promise<VistaCatalogo> => {
@@ -20,7 +36,12 @@ export const cargarCatalogo = cache(async (): Promise<VistaCatalogo> => {
   const hoy = fechaDelBuild();
   const envioGratis = promocionActiva(vista.envios.envioGratis, hoy);
   const fin = finEnvioGratis(vista.envios.envioGratis, hoy);
-  return { ...vista, municipios: vista.municipios.filter((m) => conCafe.has(m.slug)), envios: { ...vista.envios, envioGratis, finEnvioGratis: fin } };
+  return {
+    ...vista,
+    municipios: vista.municipios.filter((m) => conCafe.has(m.slug)),
+    envios: { ...vista.envios, envioGratis, finEnvioGratis: fin },
+    negociosPublicado: decisionNegocios(vista.tienda.legal.versionPoliticaDatos).publicado,
+  };
 });
 
 /**

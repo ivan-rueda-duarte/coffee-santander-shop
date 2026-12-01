@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:negocios": "NEGOCIOS_PREVISUALIZAR=si E2E_PUERTO=4174 playwright test e2e/negocios.spec.ts",
     "datos": "tsx tools/validar-datos.ts",
     "fotos": "tsx tools/fotos-responsivas.ts",
     "mapa": "python3 -I tools/build_mapa.py",
