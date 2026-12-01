@@ -103,6 +103,7 @@ Cambiar solo el precio de una presentación que ya existe no dispara legal, salv
 Definiciones en `agents/` (fuente editable, copiadas a `.claude/agents/`); guía de uso y flujo en `agents/AGENTES-README.md`.
 
 - Diseño y marca: `disenador-marca`. Toda pantalla nueva o cambio visual pasa primero por él (un cambio de dato o de texto sin cambio de apariencia, no). Especificaciones en `docs/diseno/`.
+- Experiencia de uso: `ux-cafe`. Revisa el recorrido de compra, la fricción, la accesibilidad de interacción y el rendimiento percibido; entrega informes en `docs/diseno/` y no edita código. Es opcional: lo visual lo sigue decidiendo `disenador-marca`.
 - Código: `desarrollador-fullstack`. Sigue docs/PROMPT-V2.md; pide confirmación antes de cualquier acción remota.
 - Pruebas: `qa-pruebas`. Se ejecuta después de cada cambio (ronda acotada en S y M, completa en L y antes de lanzar); no corrige código de producción.
 - Legal: `legal-cumplimiento`. Redacta los documentos legales en docs/legal/ y revisa todo el contenido del sitio con dictamen (LEG-### en docs/legal/revisiones/); nada legal se publica sin aprobación del abogado responsable.
