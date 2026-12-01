@@ -1,4 +1,4 @@
-> **BORRADOR — Pendiente de revisión y aprobación por el abogado responsable.** Versión 1.1 (propuesta corregida). Revisión del 2026-12-01.
+> **Validada por el abogado responsable el 2026-12-01 (A1 a A6; A4 = b).** Versión 1.1. Pendiente solo de la fecha de publicación; hasta entonces no se publica.
 
 # Política de tratamiento de datos personales: propuesta de versión 1.1, corregida (para el abogado)
 
@@ -70,8 +70,8 @@ Los cuatro supuestos con que se redactó esta corrección quedaron confirmados p
   - (b) **Seguir con Gmail gratuito y cambiar la frase** por: «Con las empresas que tratan datos por cuenta nuestra acordamos las condiciones de transmisión que exige el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015, cuando el servicio lo permite; Google presta el correo con sus propias condiciones de privacidad». Esta salida es más débil ante la SIC.
   Legal recomienda la (a).
   **Decisión del abogado (2026-12-01): opción (b).** Se mantiene Gmail gratuito y el §7 usa la frase de la opción (b).
-- **A5. (nueva)** ¿Valida el límite de dos (2) mensajes de seguimiento, dentro de los horarios del bloque de promociones, como suficiente para que el seguimiento no se tenga por publicidad bajo la Ley 2300 de 2023 [VERIFICAR la frecuencia permitida]?
-- **A6. (nueva)** ¿Valida que una compra B2B cerrada por chat o por correo se autorice con «ACEPTO» después de enviar el enlace a la política (C10), sin pasar por la casilla de la web?
+- **A5. (nueva)** ¿Valida el límite de dos (2) mensajes de seguimiento, dentro de los horarios del bloque de promociones, como suficiente para que el seguimiento no se tenga por publicidad bajo la Ley 2300 de 2023 [VERIFICAR la frecuencia permitida]? **Abogado (2026-12-01): aprobada.**
+- **A6. (nueva)** ¿Valida que una compra B2B cerrada por chat o por correo se autorice con «ACEPTO» después de enviar el enlace a la política (C10), sin pasar por la casilla de la web? **Abogado (2026-12-01): aprobada.**
 
 ---
 
