@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { slugify } from "@/domain/comun/slug";
+import { ANCLA_PLAZOS_ENVIOS } from "@/domain/negocios/textos";
 import { LEGAL_PRUEBA, PROMOCION_PRUEBA } from "@/domain/pruebas/fixtures";
 import { ErrorDatos } from "../csv/lector";
 import { RepositorioContenidoVacio } from "../sanity/contenido-sanity";
@@ -143,5 +145,17 @@ describe("finalidad de las solicitudes de cotización en la política pública (
   });
   it("una versión nueva sin el bloque falla aunque el número sea 1.1 o mayor", () => {
     expect(frasesFaltantesEnPolitica(conTexto("Los pedidos de la tienda…"), { ...legal, versionPoliticaDatos: "1.2" })).toHaveLength(3);
+  });
+});
+
+describe("ancla de los plazos en /envios/ (LEG-225)", () => {
+  it("D3 publica el título «6. Plazos de entrega» y su id es el que enlazan /negocios/ y la ficha", () => {
+    const d3 = cargarLegalDesdeDocs(leer, legal, "envios-devoluciones")!;
+    const titulos = d3.contenido.filter((b) => b.tipo === "titulo").map((b) => b.texto);
+    const plazos = titulos.find((t) => /^6\.\s/.test(t));
+    expect(plazos, "D3 ya no tiene un numeral 6; el enlace «Ver plazos por zona» de /negocios/ y de la ficha quedaría roto").toBe("6. Plazos de entrega");
+    // /envios/ da a cada título el id de su texto (documento-legal.tsx); solo el numeral 13 lleva un id propio (#envio-gratis).
+    expect(slugify(plazos!)).toBe(ANCLA_PLAZOS_ENVIOS);
+    expect(ANCLA_PLAZOS_ENVIOS).toBe("6-plazos-de-entrega");
   });
 });
