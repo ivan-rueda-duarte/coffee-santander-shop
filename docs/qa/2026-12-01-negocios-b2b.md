@@ -60,8 +60,8 @@ Veredicto: **APTO CON OBSERVACIONES para merge.** No hay defectos Bloqueantes ni
 
 | ID | Severidad | Área | Título | Responsable | Estado |
 |---|---|---|---|---|---|
-| QA-042 | Media | Legal visible / promoción | Con la promoción terminada, el bloque de envío de `/negocios/` sigue encabezado por la cifra «Envío gratis» | desarrollador-fullstack (texto: legal-cumplimiento) | Corregido — pendiente verificación |
-| QA-043 | Baja | Mejora progresiva / accesibilidad | Sin JavaScript, las tarjetas muestran cinco botones «Cotizar…» que no hacen nada | desarrollador-fullstack (diseño decide la forma) | Corregido — pendiente verificación |
+| QA-042 | Media | Legal visible / promoción | Con la promoción terminada, el bloque de envío de `/negocios/` sigue encabezado por la cifra «Envío gratis» | desarrollador-fullstack (texto: legal-cumplimiento) | **Cerrado** (2026-12-01, `f48350e`) |
+| QA-043 | Baja | Mejora progresiva / accesibilidad | Sin JavaScript, las tarjetas muestran cinco botones «Cotizar…» que no hacen nada | desarrollador-fullstack (diseño decide la forma) | **Cerrado** (2026-12-01, `f48350e`) |
 
 Siguen abiertos de rondas anteriores, sin relación con este cambio: QA-038, QA-039, QA-040.
 
@@ -73,7 +73,7 @@ Siguen abiertos de rondas anteriores, sin relación con este cambio: QA-038, QA-
 - Resultado obtenido: el número 800 de la cifra (`ds-stat__num`, `TEXTOS_ENVIO_GRATIS.etiqueta`) dice **«Envío gratis»** en grande, y debajo, en letra pequeña, «El envío gratis en siete comunas de Bucaramanga terminó el 30 de noviembre de 2026…». Leída de lejos, la tarjeta anuncia una promoción que ya terminó (Ley 1480, art. 33; LEG-212). En `secciones-negocios.tsx`, `LogisticaNegocios` pinta la misma etiqueta en los dos estados.
 - Evidencia: `docs/qa/capturas/2026-12-01-QA-042-terminada-1280.png`. La prueba es `e2e/qa-2026-12-01-negocios.spec.ts` › «promoción terminada… no «Envío gratis…»», con `E2E_NEG_TERMINADA_URL`. Traza en `test-results/qa-2026-12-01-negocios-QA--53d7c-omuna-salvedad-sin-«Salvo…»-chromium/trace.zip`.
 - Responsable sugerido: desarrollador-fullstack. En el estado terminado, la cifra no debe decir «Envío gratis»: se quita, o se usa la que legal y diseño definan. Este punto está ligado a la desviación «cifra Envío gratis», que legal debe confirmar.
-- **Estado: Corregido — pendiente verificación.** Commit `cb01d5e` (rama `fix/negocios-correcciones`; también LEG-220). Causa raíz: `LogisticaNegocios` reutilizaba `TEXTOS_ENVIO_GRATIS.etiqueta` como cifra grande en los dos estados. Ahora la cifra dice «Siete comunas» (vigente) o «Promoción terminada» (terminada), textos de la microcopy v1.15 §11.5 en `TEXTOS_ENVIO_NEGOCIOS`. Para verificar: la prueba de cierre con `E2E_NEG_TERMINADA_URL`, y que con la promoción vigente la cifra ya no diga «Envío gratis» (también la prueba «bloque de envío gratis…» de `e2e/negocios.spec.ts`).
+- **Estado: Cerrado (2026-12-01).** Verificado: la prueba de cierre con la variante terminada pasa; la cifra dice «Promoción terminada» y con la promoción vigente «Siete comunas». Commit `cb01d5e` (rama `fix/negocios-correcciones`; también LEG-220). Causa raíz: `LogisticaNegocios` reutilizaba `TEXTOS_ENVIO_GRATIS.etiqueta` como cifra grande en los dos estados. Ahora la cifra dice «Siete comunas» (vigente) o «Promoción terminada» (terminada), textos de la microcopy v1.15 §11.5 en `TEXTOS_ENVIO_NEGOCIOS`. Para verificar: la prueba de cierre con `E2E_NEG_TERMINADA_URL`, y que con la promoción vigente la cifra ya no diga «Envío gratis» (también la prueba «bloque de envío gratis…» de `e2e/negocios.spec.ts`).
 
 ### QA-043 — Sin JavaScript, los botones de las tarjetas no hacen nada
 - Severidad: Baja.
@@ -83,7 +83,7 @@ Siguen abiertos de rondas anteriores, sin relación con este cambio: QA-038, QA-
 - Resultado obtenido: quedan visibles 5 `<button>` que no responden («Cotizar para hoteles», «… empresas», «… cafeterías», «… restaurantes», «Cotizar este café»). El usuario sin JavaScript pulsa y no pasa nada.
 - Evidencia: `docs/qa/capturas/2026-12-01-QA-043-sin-js-360.png`. La prueba es `e2e/qa-2026-12-01-negocios.spec.ts` › «sin JavaScript: … ningún botón visible que no haga nada».
 - Responsable sugerido: desarrollador-fullstack, con diseño para elegir entre enlace y ocultar.
-- **Estado: Corregido — pendiente verificación.** Commit `f11c046` (rama `fix/negocios-correcciones`). Causa raíz: los cinco botones dependen de React para preseleccionar el formulario y se pintaban también sin script. Se ocultan con `noscript:hidden!` (el `!` es necesario: `.ds-btn` define `display` fuera de una capa y vencería a la utilidad). Se eligió ocultar y no enlazar a `#cotizar` porque cambiar el rol de `button` a `link` rompería las pruebas que buscan `getByRole("button", { name: "Cotizar…" })` (dos de `negocios.spec.ts`, tres de este informe) y quitaría la activación con Espacio. Sin JavaScript siguen disponibles «Pedir cotización» (ancla a `#cotizar`) y el bloque `<noscript>` con WhatsApp y correo. Si diseño prefiere enlaces, se cambia a `BotonEnlace` y se actualizan esas pruebas. Para verificar: la prueba de cierre «sin JavaScript…».
+- **Estado: Cerrado (2026-12-01).** Verificado: la prueba «sin JavaScript…» pasa (ningún botón visible que no haga nada). Commit `f11c046` (rama `fix/negocios-correcciones`). Causa raíz: los cinco botones dependen de React para preseleccionar el formulario y se pintaban también sin script. Se ocultan con `noscript:hidden!` (el `!` es necesario: `.ds-btn` define `display` fuera de una capa y vencería a la utilidad). Se eligió ocultar y no enlazar a `#cotizar` porque cambiar el rol de `button` a `link` rompería las pruebas que buscan `getByRole("button", { name: "Cotizar…" })` (dos de `negocios.spec.ts`, tres de este informe) y quitaría la activación con Espacio. Sin JavaScript siguen disponibles «Pedir cotización» (ancla a `#cotizar`) y el bloque `<noscript>` con WhatsApp y correo. Si diseño prefiere enlaces, se cambia a `BotonEnlace` y se actualizan esas pruebas. Para verificar: la prueba de cierre «sin JavaScript…».
 
 ## Desviaciones reportadas por el desarrollador (para confirmar por legal o diseño; QA no las trata como defectos)
 
@@ -110,3 +110,26 @@ No aplica: `/negocios/` no existe en la v1 (`docs/INVENTARIO-V1.md`). La página
 - Unitarias: `src/domain/negocios/` 100 % de sentencias y 98,82 % de ramas. Cubren el mensaje, el correo, la validación, la compuerta, los cafés con NSA y los textos.
 - e2e nuevas: `e2e/qa-2026-12-01-negocios.spec.ts` (27 pruebas) se suman a `e2e/negocios.spec.ts` (20) y `e2e/negocios-cerrado.spec.ts` (4). Las variantes de datos solo corren con `E2E_NEG_AGOTADO_URL`, `E2E_NEG_SINNSA_URL`, `E2E_NEG_NOPROMO_URL`, `E2E_NEG_TERMINADA_URL`, `E2E_NEG_POLITICA11_URL` y `E2E_NEG_PAGES_URL`. Se omiten en la suite normal.
 - Sin probar: Firefox y WebKit (el proyecto solo configura Chromium); lectores de pantalla reales; Lighthouse de `/negocios/`, que no se mide mientras la página no se publique (noindex).
+
+
+## Verificación de la rama `fix/negocios-correcciones` (ronda acotada, 2026-12-01, HEAD `f48350e`)
+
+Variantes construidas en una copia de HEAD (sin tocar los CSV del repositorio), con `NEXT_PUBLIC_SITE_URL` de prueba donde se revisó el sitemap.
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm test` | Pasan; 54 archivos, **817 pruebas** |
+| Build normal | Sin `out/negocios/` (verificado en el `out/` y por `negocios-cerrado.spec.ts`, 4 de 4) |
+| `NEGOCIOS_PREVISUALIZAR=si` + `DESPLIEGUE=si`, y + `GITHUB_PAGES=true` | **Fallan** el build con «no se puede usar en el despliegue… (LEG-204, LEG-221)». El error sale como excepción con traza larga, pero el mensaje es claro |
+| `tools/comprobar-salida-negocios.ts` | `out` normal con 1.0: pasa («no está en el sitio exportado»). `out` de previsualización o con `/negocios/` y config 1.0: **falla** (exit 1, «anterior a 1.1»). Con config 1.1: pasa. Está en `deploy.yml` tras `npm run build` y antes de subir el artefacto |
+| Política 1.1 sin las frases | `npm run datos` **falla** y lista las tres; quitando solo una, falla nombrando esa. Con las tres: construye y publica `/negocios/` (sitemap la lista, sin `noindex`) |
+| Textos contra `docs/legal/borradores/politica-tratamiento-datos-v1.1.md` | Aviso y casilla: iguales letra por letra en el HTML construido. Error de autorización y constancia: iguales a `textos.ts` y `mensaje-cotizacion.ts`. Aviso del portapapeles: igual a `microcopy-legal.md` §11.11 (v1.15) |
+| «Usted» en `/negocios/` y «tú» en el pedido | Las pruebas LEG-223 y LEG-224 de `e2e/negocios.spec.ts` pasan; la comuna no contiene «tu/eliges» y las ayudas del paso Envío no cambiaron |
+| Cambios del desarrollador en las specs de QA | Solo sustituyen textos esperados por los del borrador validado (casilla, aviso, constancia, error de celular). No se quitaron aserciones |
+| `npm run e2e:negocios` (build de previsualización) | 22 de 22 |
+| `e2e/qa-2026-12-01-negocios.spec.ts` + `negocios.spec.ts` con las variantes (agotado, sin NSA, sin promoción, terminada, 1.1, basePath de Pages) | **48 pasan**, 0 fallan (2 omitidas son las de la compuerta cerrada) |
+| axe a 360 y 1280 px en `/negocios/` (reposo, errores, «Solicitud lista», comuna) | Sin violaciones serias ni críticas |
+| `E2E_PUERTO=4720 npx playwright test` (suite completa, build normal) | **680 pasan, 7 fallan, 121 omitidas** (5,3 min). Fallan exactamente los defectos previos: QA-038 ×3 (`qa-2026-11-19-verificacion-qa-036-037.spec.ts:459`), QA-039 ×2 (`:501`), QA-040 ×2 (`qa-2026-11-30-presentacion-2500g-pum.spec.ts:498`). Ninguno nuevo |
+
+Defectos nuevos: ninguno. Capturas regeneradas por la suite restauradas con `git checkout`.
+Veredicto de la rama: **APTO** para publicar la Política 1.1 en lo que toca a QA, sin defectos Bloqueantes ni Altos nuevos; siguen abiertos QA-038, QA-039 y QA-040 (de rondas anteriores). Falta de legal: la fecha real de publicación en `config.csv` y los cambios sin commit de `docs/legal/` que estaban en curso.
