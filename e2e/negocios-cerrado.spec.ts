@@ -13,11 +13,16 @@ test.describe("compuerta de /negocios/ cerrada (LEG-204)", () => {
 
   test("ningún archivo de out/ menciona la página (solo queda el nombre de la propiedad opcional `enlaceNegocios` en el código del encabezado)", () => {
     const menciones: string[] = [];
+    // Decisión QA 2026-12-01: la frase del ADN de /quienes-somos/ («con los negocios hablamos de usted») usa «negocios» como palabra común,
+    // no menciona la página. Se descarta esa frase exacta y, de lo que queda, se busca cualquier «negocios» (ruta /negocios/, «Para negocios»,
+    // el enlace, el bloque del inicio): una mención nueva de la página sigue rompiendo la compuerta, una frase nueva con la palabra también
+    // y obliga a revisarla aquí.
+    const FRASE_ADN = /con los negocios hablamos de usted/gi;
     const recorrer = (dir: string) => {
       for (const nombre of readdirSync(dir)) {
         const ruta = join(dir, nombre);
         if (statSync(ruta).isDirectory()) recorrer(ruta);
-        else if (/\.(html|txt|xml|js|json)$/.test(nombre) && /negocios/i.test(readFileSync(ruta, "utf8").replaceAll("enlaceNegocios", ""))) menciones.push(ruta);
+        else if (/\.(html|txt|xml|js|json)$/.test(nombre) && /negocios/i.test(readFileSync(ruta, "utf8").replaceAll("enlaceNegocios", "").replace(FRASE_ADN, ""))) menciones.push(ruta);
       }
     };
     recorrer("out");

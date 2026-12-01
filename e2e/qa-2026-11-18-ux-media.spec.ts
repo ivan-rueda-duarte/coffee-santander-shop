@@ -408,25 +408,25 @@ test.describe("M2 · barra «Tu pedido» y espaciador a 360 × 740", () => {
 // M3 · navegación en celular
 // =====================================================================================================================
 test.describe("M3 · tira de navegación", () => {
-  test("una sola navegación «Principal» en el árbol a 360, 767, 768 y 1.280 px, con los cinco destinos", async ({ page }) => {
+  test("una sola navegación «Principal» en el árbol a 360, 767, 768 y 1.280 px, con los seis destinos", async ({ page }) => {
     for (const ancho of [360, 767, 768, 1280]) {
       await page.setViewportSize({ width: ancho, height: 800 });
       await page.goto("/");
       await page.waitForLoadState("networkidle");
       const nav = page.getByRole("navigation", { name: "Principal" });
       await expect(nav, `${ancho}`).toHaveCount(1);
-      await expect(nav.getByRole("link")).toHaveText(["Mapa", "Cafés", "Cómo pedir", "Historia", "Envíos"]);
+      await expect(nav.getByRole("link")).toHaveText(["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos"]);
     }
   });
 
-  test("QA-027: a 360 px Tab recorre los cinco enlaces; cada uno queda a la vista dentro de la tira y el contorno no se recorta", async ({ page }) => {
+  test("QA-027: a 360 px Tab recorre los seis enlaces; cada uno queda a la vista dentro de la tira y el contorno no se recorta", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     const tira = page.getByTestId("tira-navegacion");
     await page.locator("#boton-pedido").focus();
     const vistos: string[] = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");
       await page.waitForTimeout(300);
       const m = await page.evaluate(() => {
@@ -448,14 +448,14 @@ test.describe("M3 · tira de navegación", () => {
           off,
         };
       });
-      if (i === 4) await tira.screenshot({ path: "docs/qa/capturas/2026-11-18-m3-tira-foco-envios-360.png" });
+      if (i === 5) await tira.screenshot({ path: "docs/qa/capturas/2026-11-18-m3-tira-foco-envios-360.png" });
       expect(m, `Tab ${i + 1} cae en la tira`).not.toBeNull();
       vistos.push(m!.texto!);
       expect(m!.estilo, m!.texto!).not.toBe("none");
       expect(m!.ancho).toBeGreaterThan(0);
       expect(m!.dentro, `${m!.texto}: el enlace y su contorno quedan dentro de la tira visible`).toBe(true);
     }
-    expect(vistos).toEqual(["Mapa", "Cafés", "Cómo pedir", "Historia", "Envíos"]);
+    expect(vistos).toEqual(["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos"]);
   });
 
   test("al deslizar la tira hasta el final, «Envíos» sale entero del fundido de 24 px (pr-6)", async ({ page }) => {

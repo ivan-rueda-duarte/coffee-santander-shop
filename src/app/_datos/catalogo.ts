@@ -67,3 +67,12 @@ export const URL_SITIO = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/,
 
 /** Enlace canónico: solo con URL pública configurada (los canónicos relativos no valen para buscadores). */
 export const canonica = (ruta: string): string | undefined => (URL_SITIO ? ruta : undefined);
+
+/**
+ * Provincias y número de municipios de Santander tal como están en data/provincias.csv y data/municipios.csv (todos, con o sin
+ * café). `cargarCatalogo` solo deja los municipios con café; /mundo-cafe/ cuenta el total de los CSV, nunca escrito a mano.
+ */
+export const cargarTerritorio = cache(async (): Promise<{ provincias: VistaCatalogo["provincias"]; totalMunicipios: number }> => {
+  const { provincias, municipios } = await repositorioCatalogo.obtener();
+  return { provincias: [...provincias].sort((a, b) => a.orden - b.orden), totalMunicipios: municipios.length };
+});

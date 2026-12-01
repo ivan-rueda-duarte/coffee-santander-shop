@@ -83,3 +83,32 @@ test.describe("basePath de GitHub Pages", () => {
     expect(await span.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   });
 });
+
+// QA 2026-12-01: /quienes-somos/ y /mundo-cafe/ bajo basePath: enlaces internos con prefijo, CTA al catálogo y recursos que cargan.
+test.describe("basePath · Quiénes somos y Mundo café", () => {
+  test.skip(!base, "Define E2E_BASEPATH_URL con un build GITHUB_PAGES=true servido bajo /coffee-santander-shop/");
+
+  for (const ruta of ["/quienes-somos/", "/mundo-cafe/"]) {
+    test(`${ruta}: todo enlace interno lleva el prefijo y responde 200; sin recursos rotos`, async ({ page, request }) => {
+      const fallos: string[] = [];
+      page.on("response", (r) => {
+        if (r.url().startsWith(base!) && r.status() >= 400) fallos.push(`${r.status()} ${r.url()}`);
+      });
+      await page.goto(`${base}${REPO}${ruta}`);
+      await page.waitForLoadState("networkidle");
+      const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+      const internos = hrefs.filter((h) => h.startsWith("/") && !h.startsWith("//"));
+      expect(internos.length).toBeGreaterThan(8);
+      for (const h of new Set(internos)) {
+        expect(h.startsWith(`${REPO}/`), `${h} lleva el prefijo`).toBe(true);
+        const r = await request.get(`${base}${h.split("#")[0]}`);
+        expect(r.status(), h).toBe(200);
+      }
+      await expect(page.getByTestId("cta-ver-cafes")).toHaveAttribute("href", `${REPO}/#catalogo`);
+      await page.getByTestId("cta-ver-cafes").click();
+      await expect(page).toHaveURL(new RegExp(`${REPO}/#catalogo$`));
+      await expect(page.locator("#catalogo")).toBeVisible();
+      expect(fallos, "recursos con error").toEqual([]);
+    });
+  }
+});
