@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compararVersiones, decidirNegocios, VERSION_POLITICA_NEGOCIOS } from "./publicacion";
+import { compararVersiones, decidirNegocios, errorSalidaNegocios, VERSION_POLITICA_NEGOCIOS } from "./publicacion";
 
 describe("compararVersiones", () => {
   it("compara por número, no por texto", () => {
@@ -35,5 +35,23 @@ describe("decidirNegocios (LEG-204)", () => {
   it("falla cerrado con una versión ilegible", () => {
     expect(decidirNegocios("", false).publicado).toBe(false);
     expect(decidirNegocios("borrador", false).publicado).toBe(false);
+  });
+});
+
+describe("errorSalidaNegocios (paso posterior al build del despliegue, LEG-221)", () => {
+  it("sin out/negocios/ no hay error, con cualquier versión", () => {
+    expect(errorSalidaNegocios(false, "1.0")).toBeNull();
+    expect(errorSalidaNegocios(false, "")).toBeNull();
+  });
+  it("con out/negocios/ y la Política 1.1 o posterior no hay error", () => {
+    expect(errorSalidaNegocios(true, "1.1")).toBeNull();
+    expect(errorSalidaNegocios(true, "1.10")).toBeNull();
+    expect(errorSalidaNegocios(true, "2.0")).toBeNull();
+  });
+  it("con out/negocios/ y la Política anterior a la 1.1 falla, también con una versión ilegible o vacía", () => {
+    expect(errorSalidaNegocios(true, "1.0")).toMatch(/LEG-221/);
+    expect(errorSalidaNegocios(true, "1.0")).toMatch(/«1\.0»/);
+    expect(errorSalidaNegocios(true, "borrador")).not.toBeNull();
+    expect(errorSalidaNegocios(true, "")).toMatch(/\(vacía\)/);
   });
 });

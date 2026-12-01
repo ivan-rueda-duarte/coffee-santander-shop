@@ -49,6 +49,8 @@ jobs:
   construir:
     runs-on: ubuntu-latest
     env:
+      # Con esta variable la previsualización de /negocios/ lanza error aunque GITHUB_PAGES sea false (LEG-221).
+      DESPLIEGUE: "si"
       # Con dominio propio (sin /nombre-del-repo) crea la variable DOMINIO_PROPIO = true.
       GITHUB_PAGES: ${{ vars.DOMINIO_PROPIO == 'true' && 'false' || 'true' }}
       NEXT_PUBLIC_SITE_URL: ${{ vars.URL_SITIO || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
@@ -81,6 +83,9 @@ jobs:
           restore-keys: next-pages-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       # `build` valida primero los CSV y el contenido de Sanity (prebuild: npm run datos).
       - run: npm run build
+      # Red de seguridad de LEG-204/LEG-221: no se publica /negocios/ con la Política de datos anterior a la 1.1.
+      - name: Comprobar que /negocios/ no se despliega antes de tiempo
+        run: npx tsx tools/comprobar-salida-negocios.ts out data/config.csv
       - run: touch out/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

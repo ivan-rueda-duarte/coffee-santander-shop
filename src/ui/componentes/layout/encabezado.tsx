@@ -54,6 +54,9 @@ export function Encabezado() {
   // «Negocios» va al final: los demás destinos son del consumidor y este es otra audiencia. El enlace llega del servidor solo con
   // /negocios/ publicada (LEG-204): con la compuerta cerrada, el código del navegador no contiene ni la ruta ni el texto.
   const enlaces = catalogo.enlaceNegocios ? [...ENLACES, catalogo.enlaceNegocios] : ENLACES;
+  // Solo se precargan los destinos del consumidor: precargar /negocios/ desde el encabezado de escritorio descargaba en el inicio
+  // ≈ 56 KiB de JS del formulario (zod y validaciones) que casi nadie usa y rompía el presupuesto de QA-018 a 1.440 px.
+  const precargar = (e: (typeof enlaces)[number]) => (ENLACES.includes(e) ? undefined : false);
   const bolsas = totales.bolsas;
   const ruta = usePathname();
   return (
@@ -63,7 +66,7 @@ export function Encabezado() {
           <Marca />
           <nav aria-label="Principal" className="hidden items-center gap-7 whitespace-nowrap text-sm font-semibold text-ink lg:flex">
             {enlaces.map((e) => (
-              <Link key={e.href} href={e.href} aria-current={actual(e.href, ruta)} className="underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2">
+              <Link key={e.href} href={e.href} prefetch={precargar(e)} aria-current={actual(e.href, ruta)} className="underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2">
                 {e.texto}
               </Link>
             ))}
@@ -98,6 +101,7 @@ export function Encabezado() {
               <li key={e.href}>
                 <Link
                   href={e.href}
+                  prefetch={precargar(e)}
                   aria-current={actual(e.href, ruta)}
                   className="small inline-flex min-h-11 items-center whitespace-nowrap px-3 font-semibold! text-ink underline-offset-8 hover:underline focus-visible:-outline-offset-2! aria-[current=page]:underline aria-[current=page]:decoration-2"
                 >

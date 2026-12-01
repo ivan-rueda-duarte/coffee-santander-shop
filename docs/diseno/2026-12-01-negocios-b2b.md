@@ -191,3 +191,19 @@ No se abren nuevos `TODO(dato)`: D-33 (muestras), D-34 (testimonios) y D-35 (fac
 - `prefers-reduced-motion`, sin JS (`noscript`), con Arreboles agotado y con ningún café activo.
 - Marca: sin «gourmet/premium/exótico/mágico/el mejor/Café de Santander», sin sello SCA, sin emojis, sin sombras.
 - Privacidad: ningún campo en `localStorage`/`sessionStorage`/URL; sin peticiones de red al enviar.
+
+## 13. Decisiones de revisión en `fix/negocios-correcciones` (2026-12-01)
+
+Revisión sobre el código ya construido; no se editó código.
+
+1. **`data-theme="light"` en `BloqueNegocios`: se ratifica.** Es el mismo recurso que ya usa el encabezado. El bloque es un tinte cálido fijo (arcilla-50, material «cálido» de la marca) y no debe invertirse con el tema; texto `ink` sobre arcilla-50 supera 4,5:1. Alternativa descartada: tokens propios por tema, que añaden variables sin que nadie las pida. Condición: el botón `variante="origen"` (enlace con borde terracota) también queda dentro del scope claro, así que su borde y texto se leen bien.
+2. **Titular del hero y botones de legal: se ratifica.** «Café santandereano *para su negocio*» cumple la marca (nombra lo santandereano, «usted» en lo comercial, remate en itálica 400) y resuelve el conflicto 2 de §9 mejor que mi borrador. «Enviar por WhatsApp» y «Enviar por correo» son iguales a «Enviar por WhatsApp» del pedido: un solo verbo para la misma acción en toda la tienda. Se mantiene en el hero el CTA oro con texto carbón (§9.3) y en el formulario el verde bosque.
+3. **Banda de segmentos en `surface-sunken`: se ratifica**, con una verificación pendiente: `piedra-500` sobre `surface-sunken` quedó marcado como límite en §8; si algún texto secundario de la banda usa ese par, debe pasar a `ink-muted`. QA lo confirma con axe. **Formulario sobre monte-900 a 360 px: se ratifica.** Mantiene una sola lectura (oscuro → claro → oscuro) y evita un cuarto tinte; los campos conservan el fondo pergamino-0 y los bordes de 3:1. Cuidar que el padding lateral sea 20 px (`px-5`) para no perder ancho útil.
+4. **Columna «Negocios» propia en el pie: se ratifica.** Mejora mi §7 (enlace suelto junto a «Envíos»): la audiencia es distinta y el `dt` «Negocios» la nombra. Con la compuerta cerrada la columna no se renderiza, que es lo correcto. Pedir a QA que confirme el objetivo de 44 px (ya tiene `min-h-11`).
+5. **O-1, dos llamados seguidos en el inicio: se queda el bloque nuevo y se reduce el párrafo de «Cómo pedir».** El bloque lleva a /negocios/ (cotización estructurada) y es el destino correcto para negocios. El párrafo conserva solo el caso de más de {maxCantidad} bolsas, que es el único que legal manda cerrar por el chat. Con `catalogo.enlaceNegocios` presente, el texto pasa a «¿Necesitas más de 20 bolsas de un café? Escríbenos por WhatsApp y armamos el pedido contigo.» (sin «tu negocio»). Sin /negocios/ publicada, el texto actual se mantiene. Diferenciación visual ya existe: caja gris pequeña dentro de la sección frente a banda arcilla a sangre. Requiere visto bueno de legal sobre el texto (toca el alcance de D1 §1) y un cambio en `secciones-inicio.tsx` que es del desarrollador.
+6. **QA-043, botones «Cotizar…» ocultos sin JavaScript: se ratifica para hoy.** El `noscript` del formulario trae WhatsApp y correo, así que no hay camino muerto. Mejora propuesta: que el servidor pinte un `<a href="#cotizar">` y el cliente lo reemplace por el botón con preselección (mejora progresiva), para que sin JS la tarjeta lleve al bloque `noscript`.
+
+**Clasificación**
+- Ratificados (1, 2, 3, 4, 6 para hoy): sin cambios; no bloquean.
+- Cambios: (5) texto del párrafo del inicio, requiere legal; **no bloquea el despliegue de hoy**, rama posterior; (6) enlace `#cotizar` como mejora progresiva, **no bloquea**, rama posterior.
+- Verificación para QA: par `piedra-500` / `surface-sunken` en la banda de segmentos (solo bloquea si axe lo marca por debajo de 4,5:1).

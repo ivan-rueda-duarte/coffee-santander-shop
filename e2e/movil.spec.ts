@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { puntoEnProvincia } from "./ayudas";
+import { DESTINOS_NAVEGACION, puntoEnProvincia } from "./ayudas";
 
 test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
 
@@ -70,12 +70,12 @@ test.describe("7. celular (360 × 740)", () => {
     await expect(page.locator("div.fixed.inset-x-0.bottom-0")).toHaveCount(0);
   });
 
-  test("M3: tira de navegación bajo el encabezado, no fija, con los seis destinos; «Envíos» actual en /envios/; sin tira en /pedido/", async ({ page }) => {
+  test("M3: tira de navegación bajo el encabezado, no fija, con todos los destinos; «Envíos» actual en /envios/; sin tira en /pedido/", async ({ page }) => {
     await page.goto("/");
     const tira = page.getByTestId("tira-navegacion");
     await expect(tira).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(1); // la de escritorio está oculta
-    await expect(tira.getByRole("link")).toHaveText(["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos"]);
+    await expect(tira.getByRole("link")).toHaveText(DESTINOS_NAVEGACION);
     for (const enlace of await tira.getByRole("link").all()) expect((await enlace.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const encabezado = await page.locator("header").evaluate((h) => h.getBoundingClientRect().height);
     expect(encabezado, "el encabezado fijo no pasa de 75 px").toBeLessThanOrEqual(75);

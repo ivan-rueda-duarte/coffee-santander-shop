@@ -270,6 +270,15 @@ test.describe("envío gratis por comunas: ENCENDIDA", () => {
     await expect(page.locator("#comuna-ayuda")).not.toContainText("Cómo consulto");
   });
 
+  test("LEG-230: en el pedido el desplegable de la comuna sigue en «tú»", async ({ page }) => {
+    await pasoEnvio(page, KG1);
+    await destino(page, "Bucaramanga");
+    const desplegable = page.getByTestId("como-consultar-comuna");
+    await expect(desplegable.locator("summary")).toHaveText("Cómo consulto de qué comuna soy");
+    await desplegable.locator("summary").click();
+    await expect(desplegable).toContainText("Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.");
+  });
+
   test("resumen y mensaje de WhatsApp con comuna (§8.3 y §8.4), ≤ 2.000 caracteres con todos los campos", async ({ page }) => {
     await pasoEnvio(page, KG1);
     await destino(page, "Bucaramanga");

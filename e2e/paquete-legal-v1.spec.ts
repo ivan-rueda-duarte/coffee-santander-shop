@@ -69,11 +69,10 @@ test.describe("páginas legales 1.0: texto público letra por letra", () => {
       const respuesta = await page.goto(doc.ruta);
       expect(respuesta?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(doc.titulo);
-      // §7.4: versión 1.0 y fecha del 17/11/2026, leídas de config.csv.
+      // §7.4: versión y fecha de config.csv (Términos 1.0 del 17/11/2026; Política 1.1 del 01/12/2026).
       const version = doc.archivo === "politica-tratamiento-datos.md" ? "version_politica_datos" : "version_terminos";
       const fecha = doc.archivo === "politica-tratamiento-datos.md" ? "fecha_politica_datos" : "fecha_terminos";
       await expect(page.getByTestId("rotulo-legal")).toHaveText(`Versión ${leerConfig(version)} · vigente desde el ${fechaEnLetras(leerConfig(fecha))}`);
-      await expect(page.getByTestId("rotulo-legal")).toHaveText("Versión 1.0 · vigente desde el 17 de noviembre de 2026");
       await expect(page).toHaveTitle(new RegExp(`^${doc.titulo}`));
 
       // Lo generado de los CSV (tabla de tarifas de /envios/, aviso de la promoción terminada) no es texto del documento.
@@ -114,7 +113,9 @@ test.describe("páginas legales 1.0: texto público letra por letra", () => {
 
   test("/legal/privacidad/: D2 §13 con las llaves sustituidas (LEG-142)", async ({ page }) => {
     await page.goto("/legal/privacidad/");
-    await expect(page.getByText(/^Esta política rige desde el 17 de noviembre de 2026 \(versión 1\.0\)\./)).toBeVisible();
+    const fecha = fechaEnLetras(leerConfig("fecha_politica_datos"));
+    const version = leerConfig("version_politica_datos").replace(".", "\\.");
+    await expect(page.getByText(new RegExp(`^Esta política rige desde el ${fecha} \\(versión ${version}\\)\\.`))).toBeVisible();
   });
 
   for (const vp of VIEWPORTS) {
@@ -209,7 +210,7 @@ test.describe("resumen del pedido (paquete legal v1)", () => {
       await expect(page.getByTestId("linea-vendedor")).not.toContainText(/Rueda Duarte|740574|Matrícula|Representante/);
 
       const casillas = textosCasillas();
-      expect(casillas.enlacePolitica).toBe("Política de tratamiento de datos versión 1.0 del 17 de noviembre de 2026");
+      expect(casillas.enlacePolitica).toBe(`Política de tratamiento de datos versión ${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}`);
       expect(casillas.enlaceTerminos).toBe("Términos y condiciones versión 1.0 del 17 de noviembre de 2026");
       await expect(page.getByRole("checkbox", { name: casillas.autorizacion, exact: true })).not.toBeChecked();
       await expect(page.getByRole("checkbox", { name: casillas.terminos, exact: true })).not.toBeChecked();
@@ -304,7 +305,7 @@ test.describe("resumen del pedido (paquete legal v1)", () => {
     expect(lineas[lineas.length - 1]).toBe(CONSTANCIA);
     expect(lineas[lineas.length - 2]).toBe("");
     expect(lineas[lineas.length - 3]).toBe("Pago: transferencia o Bre-B");
-    expect(CONSTANCIA).toBe("Acepto los Términos v1.0 y autorizo el tratamiento de mis datos según la Política v1.0 del 17 de noviembre de 2026.");
+    expect(CONSTANCIA).toBe(`Acepto los Términos v1.0 y autorizo el tratamiento de mis datos según la Política v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`);
     expect(texto).not.toMatch(/finalizar|sin IVA|promociones|contraentrega/i);
     expect(texto.length).toBeLessThan(2000);
   });
@@ -496,7 +497,10 @@ test.describe("paquete legal v1 bajo basePath", () => {
     for (const doc of LEGALES) {
       await page.goto(`${base}${REPO}${doc.ruta}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(doc.titulo);
-      await expect(page.getByTestId("rotulo-legal")).toHaveText("Versión 1.0 · vigente desde el 17 de noviembre de 2026");
+      const esPolitica = doc.archivo === "politica-tratamiento-datos.md";
+      await expect(page.getByTestId("rotulo-legal")).toHaveText(
+        `Versión ${leerConfig(esPolitica ? "version_politica_datos" : "version_terminos")} · vigente desde el ${fechaEnLetras(leerConfig(esPolitica ? "fecha_politica_datos" : "fecha_terminos"))}`,
+      );
     }
     await page.goto(`${base}${REPO}/cafes/cafe-casa-martinez/`);
     await expect(page.getByTestId("ayuda-molienda")).toBeVisible();

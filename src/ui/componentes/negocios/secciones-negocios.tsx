@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { VistaCatalogo } from "@/application/casos-uso/obtener-catalogo";
 import { ETIQUETA_PROCESO, ETIQUETA_TUESTE, estaDisponible, type Cafe } from "@/domain/catalogo/tipos";
-import { avisoTerminacion, ANCLA_ENVIO_GRATIS, TEXTOS_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
+import { avisoTerminacion, ANCLA_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
 import { formatearMiles } from "@/domain/comun/dinero";
 import { nombresDeVariedades } from "@/domain/marca/variedad";
 import { presentacionesDeCafe, tamanosDeCafe } from "@/domain/negocios/cafes";
@@ -203,7 +203,7 @@ export function LogisticaNegocios({ catalogo }: { catalogo: VistaCatalogo }) {
           )}
           {(promocion || terminada) && (
             <div className="ds-stat ds-stat--tierra" data-testid="envio-gratis-negocios">
-              <p className="ds-stat__num text-ink-title">{TEXTOS_ENVIO_GRATIS.etiqueta}</p>
+              <p className="ds-stat__num text-ink-title">{promocion ? TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratis : TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratisTerminado}</p>
               <p className="ds-stat__label text-ink">
                 {promocion ? TEXTOS_ENVIO_NEGOCIOS.envioGratis : avisoTerminacion(terminada!)}{" "}
                 <Link className="inline-block py-1 font-semibold underline underline-offset-4" href={`/envios/#${ANCLA_ENVIO_GRATIS}`}>

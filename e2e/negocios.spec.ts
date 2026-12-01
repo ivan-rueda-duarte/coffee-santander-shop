@@ -2,13 +2,16 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { estadoEnvioGratisE2E, fechaEnLetras, leerConfig } from "./ayudas";
 
-// Página «Para negocios» (docs/diseno/2026-12-01-negocios-b2b.md; microcopy §11). Solo corre con la previsualización:
-//   npm run e2e:negocios   (NEGOCIOS_PREVISUALIZAR=si; construye out/ con la página abierta).
-// El build normal no la contiene (ver negocios-cerrado.spec.ts).
+// Página «Para negocios» (docs/diseno/2026-12-01-negocios-b2b.md; microcopy §11). Corre cuando la página está en el build:
+//   - con la previsualización (npm run e2e:negocios, NEGOCIOS_PREVISUALIZAR=si), o
+//   - con la Política de datos 1.1 publicada (version_politica_datos ≥ 1.1 en config.csv; LEG-204), en el build normal.
+// Con la Política anterior a la 1.1 y sin previsualización el build no la contiene (ver negocios-cerrado.spec.ts).
 const PREVISUALIZACION = process.env.NEGOCIOS_PREVISUALIZAR === "si";
+const POLITICA_VIGENTE = Number.parseFloat(leerConfig("version_politica_datos")) >= 1.1;
+const ABIERTA = PREVISUALIZACION || POLITICA_VIGENTE;
 
 const CONSTANCIA = () =>
-  `Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
+  `Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
 
 async function violacionesGraves(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -50,8 +53,8 @@ async function capturarMailto(page: Page) {
 }
 const mailtos = (page: Page) => page.evaluate(() => (window as unknown as { __mailto?: string[] }).__mailto ?? []);
 
-test.describe("/negocios/ (previsualización)", () => {
-  test.skip(!PREVISUALIZACION, "Solo con NEGOCIOS_PREVISUALIZAR=si (npm run e2e:negocios)");
+test.describe("/negocios/", () => {
+  test.skip(!ABIERTA, "Solo con NEGOCIOS_PREVISUALIZAR=si (npm run e2e:negocios) o con la Política de datos 1.1 publicada");
 
   test("estructura, textos de legal y navegación", async ({ page }) => {
     const r = await page.goto("/negocios/");
@@ -66,8 +69,9 @@ test.describe("/negocios/ (previsualización)", () => {
     // Navegación: encabezado con aria-current, pie con el enlace.
     await expect(page.getByRole("navigation", { name: "Principal" }).first().getByRole("link", { name: "Negocios" })).toHaveAttribute("aria-current", "page");
     await expect(page.locator("footer").getByRole("link", { name: "Para negocios" })).toHaveAttribute("href", "/negocios/");
-    // Previsualización con la Política 1.0: noindex.
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    // Previsualización con la Política 1.0: noindex. Con la 1.1 publicada la página se indexa.
+    if (PREVISUALIZACION && !POLITICA_VIGENTE) await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    else await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });
 
   test("P44 a y P46 a: solo cafés con NSA, sin precios ni «Gramo a»", async ({ page }) => {
@@ -261,7 +265,7 @@ test.describe("/negocios/ (previsualización)", () => {
     await page.goto("/negocios/");
     const politica = `Política de tratamiento de datos versión ${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}`;
     await expect(page.locator("label", { has: page.locator("#autorizacion") })).toContainText(
-      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización y, si la pedí, coordinar la muestra, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${politica}.`,
+      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si decido comprar, atender mi pedido, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${politica}.`,
     );
     await expect(page.locator("#autorizacion")).not.toBeChecked();
     const aviso = page.getByTestId("aviso-privacidad-cotizacion");
@@ -301,6 +305,46 @@ test.describe("/negocios/ (previsualización)", () => {
     expect(texto).not.toMatch(/gratis|\$/i);
   });
 
+  test("LEG-223: listas y ayuda de la comuna en «usted» solo en /negocios/", async ({ page }) => {
+    await page.goto("/negocios/");
+    await expect(page.getByLabel("Departamento")).toContainText("Elija el departamento");
+    await expect(page.getByLabel("Municipio de entrega")).toBeDisabled();
+    await expect(page.getByTestId("formulario-cotizacion")).toContainText("Elija el departamento");
+    await page.getByLabel("Departamento").selectOption("Santander");
+    await expect(page.getByLabel("Municipio de entrega").locator("option").first()).toHaveText("Elija el municipio");
+    if (estadoEnvioGratisE2E().tipo !== "vigente") return;
+    await page.getByLabel("Municipio de entrega").selectOption("Bucaramanga");
+    const comuna = page.getByTestId("campo-comuna");
+    await expect(comuna.locator("option").first()).toHaveText("Elija la comuna");
+    await expect(comuna).toContainText("Envío gratis si la dirección de entrega está en ");
+    await expect(comuna).toContainText("Si no elige una de ellas, se aplica la tarifa normal. Verificamos la dirección por el chat antes de que acepte el total.");
+    await page.getByLabel(/^Comuna/).selectOption("Mutis");
+    await expect(comuna).toContainText("El envío es gratis si la dirección de entrega está en Mutis. Lo verificamos por el chat antes de que acepte el total.");
+    // Las ayudas del paso Envío del pedido no cambian: siguen en «tú» (el pedido tiene su propia prueba).
+    expect(await comuna.innerText()).not.toMatch(/\btu\b|\beliges\b/i);
+  });
+
+  test("LEG-224: si falla el portapapeles se dice y el mensaje queda abierto y seleccionado", async ({ page }) => {
+    await page.context().route(/^https:\/\/(api\.)?wa\.me\//, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "x" }));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("sin permiso")) }, configurable: true });
+    });
+    await page.goto("/negocios/");
+    await llenar(page);
+    await page.locator("#autorizacion").check();
+    const [popup] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: "Enviar por WhatsApp" }).click()]);
+    await popup.close();
+    const listo = page.getByTestId("solicitud-lista");
+    await listo.getByRole("button", { name: "Copiar mensaje" }).click();
+    await expect(page.getByTestId("copia-fallida")).toHaveText(
+      `No pudimos copiar el mensaje. Lo dejamos abierto y seleccionado en «Ver el mensaje»: cópielo y péguelo en un chat con el +57 300 112 9874 o en un correo a ${leerConfig("correo_contacto")}.`,
+    );
+    await expect(page.getByTestId("copia-fallida")).toHaveAttribute("role", "status");
+    await expect(page.locator("#mensaje-cotizacion")).toBeVisible();
+    expect(await page.evaluate(() => window.getSelection()?.toString().startsWith("¡Hola, "))).toBe(true);
+    await expect(page.getByTestId("mensaje-copiado")).toHaveCount(0);
+  });
+
   test("bloque de envío gratis solo con la promoción vigente; la terminada muestra su aviso", async ({ page }) => {
     const estado = estadoEnvioGratisE2E();
     await page.goto("/negocios/");
@@ -309,8 +353,11 @@ test.describe("/negocios/ (previsualización)", () => {
       await expect(bloque).toContainText("Envío gratis en siete comunas de Bucaramanga, con cualquier peso, si verificamos por el chat que la dirección está en una de ellas.");
       await expect(page.getByTestId("salvedad-volumen")).toContainText("Salvo en las siete comunas de Bucaramanga con envío gratis.");
       await expect(bloque.getByRole("link", { name: "Ver condiciones" })).toHaveAttribute("href", "/envios/#envio-gratis");
+      // LEG-220: la cifra no se titula «Envío gratis»; la condición no va en letra menor que el anuncio.
+      await expect(bloque.locator(".ds-stat__num")).toHaveText("Siete comunas");
     } else if (estado.tipo === "terminada" && estado.avisoVisible) {
       await expect(bloque).toContainText("terminó el");
+      await expect(bloque.locator(".ds-stat__num")).toHaveText("Promoción terminada");
       await expect(bloque).not.toContainText("Envío gratis en siete comunas de Bucaramanga, con cualquier peso");
     } else {
       await expect(bloque).toHaveCount(0);

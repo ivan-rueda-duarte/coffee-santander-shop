@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { enviarPorWhatsapp } from "./ayudas";
+import { DESTINOS_NAVEGACION, enviarPorWhatsapp } from "./ayudas";
 
 // Ronda QA 2026-11-19: verificación de QA-029 (5982339, «fix(estilos): pesos y tamaños de control según marca»).
 // Criterios: docs/diseno/2026-11-18-ux-auditoria-media.md § QA-029, «Entrega para qa-pruebas (QA-029)».
@@ -293,9 +293,9 @@ test.describe("QA-029 · tira de navegación a 360", () => {
       expect(e.peso, e.texto!).toBe("600");
       expect(e.alto, e.texto!).toBeGreaterThanOrEqual(44);
     }
-    // Con «Mundo café» (2026-12-01) la tira tiene seis enlaces y «Envíos» queda fuera de la vista: lo que asoma bajo el fundido
-    // es el último enlace que empieza dentro de la tira. Debe haber uno, y «Envíos» sigue siendo el último (se alcanza deslizando).
-    expect(m.enlaces.at(-1)!.texto).toBe("Envíos");
+    // Con «Mundo café» y, si está publicada, «Negocios» (2026-12-01), los últimos destinos quedan fuera de la vista: lo que asoma bajo el fundido
+    // es el último enlace que empieza dentro de la tira. Debe haber uno, y el último destino se alcanza deslizando.
+    expect(m.enlaces.at(-1)!.texto).toBe(DESTINOS_NAVEGACION.at(-1));
     const visibles = m.enlaces.filter((e) => e.izquierda < m.derechaTira - 8);
     const ultimo = visibles.at(-1)!;
     expect(visibles.length, "al menos un enlace empieza dentro de la tira").toBeGreaterThan(0);

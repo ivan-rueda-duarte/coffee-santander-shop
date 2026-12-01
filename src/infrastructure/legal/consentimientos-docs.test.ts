@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { avisoPrivacidad, casillaDatos, casillaPromocionesCorreo, casillaPromocionesWhatsapp, casillaTerminos } from "@/domain/legal/consentimientos";
+import { avisoPrivacidad, avisoPrivacidadCotizacion, casillaCotizacion, casillaDatos, casillaPromocionesCorreo, casillaPromocionesWhatsapp, casillaTerminos } from "@/domain/legal/consentimientos";
 import { sustituirValores, valoresTextoLegal } from "@/domain/legal/texto-legal";
+import { lineaConstanciaCotizacion } from "@/domain/negocios/mensaje-cotizacion";
+import { TEXTOS_ERRORES } from "@/domain/negocios/textos";
 import { formatearWhatsapp } from "@/domain/pedido/mensaje-whatsapp";
 import { cargarCatalogoDesdeDisco } from "../csv/repositorio-catalogo-csv";
 import { leerDocsLegalesDesdeDisco } from "./legal-md";
@@ -39,5 +43,58 @@ describe("casillas y aviso de privacidad = documento de legal (D2, D5 §6.3)", (
   });
   it("sin un dato del vendedor, no hay aviso incompleto", () => {
     expect(avisoPrivacidad({ ...tienda.vendedor, nit: null }, "+57 300 112 9874")).toBeNull();
+  });
+});
+
+// Casilla, aviso de privacidad, error y constancia del formulario de «Para negocios» = la Política de datos 1.1 validada por el
+// abogado (cambio C17; manda sobre el microcopy §11.7). Sección «Casilla del formulario de “Para negocios”» y «Aviso de
+// privacidad del formulario de “Para negocios”».
+//
+// FUENTE: el documento público docs/legal/politica-tratamiento-datos.md, que trae esas dos secciones desde la publicación de la
+// 1.1 (2026-12-01). El borrador de docs/legal/borradores/ quedó como historial y esta prueba ya no lo lee.
+const ENCABEZADO_CASILLA = "## Casilla del formulario de «Para negocios»";
+const ENCABEZADO_AVISO = "## Aviso de privacidad del formulario de «Para negocios»";
+const RUTA_FUENTE_NEGOCIOS = join(process.cwd(), "docs/legal/politica-tratamiento-datos.md");
+const mdNegocios = readFileSync(RUTA_FUENTE_NEGOCIOS, "utf8");
+
+/** Líneas de una sección «## …» hasta el siguiente encabezado de primer o segundo nivel (o el final). */
+function seccionNegocios(encabezado: string): string[] {
+  const lineas = mdNegocios.split(/\r?\n/);
+  const inicio = lineas.findIndex((l) => l.trim() === encabezado);
+  if (inicio === -1) throw new Error(`${RUTA_FUENTE_NEGOCIOS}: no tiene la sección «${encabezado}».`);
+  const fin = lineas.findIndex((l, i) => i > inicio && /^#{1,2} /.test(l));
+  return lineas.slice(inicio + 1, fin === -1 ? undefined : fin);
+}
+/** La primera cita «> » de las líneas, con las llaves sustituidas por los valores de config.csv. */
+function citaNegocios(lineas: string[], desde = 0): string {
+  const i = lineas.findIndex((l, n) => n >= desde && l.startsWith("> "));
+  if (i === -1) throw new Error(`${RUTA_FUENTE_NEGOCIOS}: falta una cita «> » en la sección.`);
+  const v = tienda.vendedor;
+  const propios: Record<string, string> = { nit: v.nit ?? "", correo_contacto: v.correoContacto ?? "", "whatsapp con formato": formatearWhatsapp(tienda.whatsapp) };
+  const con = sustituirValores(lineas[i].slice(2).replace(/^☐\s*/, ""), valores);
+  return con.replace(/\{([^}]+)\}/g, (llave, clave: string) => (Object.hasOwn(propios, clave) ? propios[clave] : llave));
+}
+
+describe(`formulario de «Para negocios» = Política 1.1 validada (C17; fuente: documento público)`, () => {
+  const casilla = seccionNegocios(ENCABEZADO_CASILLA);
+
+  it("casilla de autorización", () => {
+    expect(unir(casillaCotizacion(tienda.legal, razon))).toBe(citaNegocios(casilla));
+  });
+  it("aviso de privacidad, con la ruta de la política", () => {
+    const aviso = avisoPrivacidadCotizacion(tienda.vendedor, formatearWhatsapp(tienda.whatsapp));
+    expect(aviso).not.toBeNull();
+    expect(unir(aviso!)).toBe(citaNegocios(seccionNegocios(ENCABEZADO_AVISO)));
+    expect(aviso![1]).toBe("/legal/privacidad/");
+  });
+  it("error de la casilla sin marcar", () => {
+    const linea = casilla.find((l) => l.startsWith("**Error:**"));
+    expect(linea, "falta la línea «**Error:** …»").toBeDefined();
+    expect(TEXTOS_ERRORES.autorizacion).toBe(linea!.replace("**Error:**", "").trim());
+  });
+  it("constancia: última línea del mensaje de WhatsApp y del correo", () => {
+    const marca = casilla.findIndex((l) => l.startsWith("**Constancia"));
+    expect(marca, "falta la línea «**Constancia …»").toBeGreaterThan(-1);
+    expect(lineaConstanciaCotizacion(tienda.legal)).toBe(citaNegocios(casilla, marca));
   });
 });

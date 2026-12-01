@@ -1,15 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { enviarPorWhatsapp, recuperarPedido } from "./ayudas";
+import { enviarPorWhatsapp, fechaEnLetras, leerConfig, recuperarPedido } from "./ayudas";
 
 // Ronda QA 2026-11-14 «paquete del abogado v1.0» (docs/qa/2026-11-14-paquete-abogado-v1.md).
 // Verificación independiente: los textos esperados se copian a mano del paquete del abogado (D5 §6.2 a §6.4, D2
 // «Aviso de privacidad» y «Textos de las casillas») y NO se leen de los .md ni de config.csv, para no validar el sitio
-// contra su propia fuente. Si cambia la versión o la fecha, estas pruebas deben fallar y actualizarse a mano.
+// contra su propia fuente. Excepción (publicación de la Política 1.1, 2026-12-01): la versión y la fecha de la Política salen de
+// config.csv, porque cambian al publicar cada versión; el resto de cada texto sigue copiado a mano. Los Términos siguen en 1.0.
+const POLITICA_VERSION = leerConfig("version_politica_datos");
+const POLITICA_FECHA = fechaEnLetras(leerConfig("fecha_politica_datos"));
 
 const TERMINOS = "Leí y acepto los Términos y condiciones versión 1.0 del 17 de noviembre de 2026.";
 const DATOS =
-  "Autorizo a De Santander SAS a tratar mis datos personales para gestionar mi pedido: confirmarlo, cobrarlo, coordinar la entrega con la transportadora o el mensajero y emitir la factura. Entiendo que el pedido se envía por WhatsApp (Meta) y que algunos servicios pueden tratar mis datos fuera de Colombia. Leí la Política de tratamiento de datos versión 1.0 del 17 de noviembre de 2026.";
+  `Autorizo a De Santander SAS a tratar mis datos personales para gestionar mi pedido: confirmarlo, cobrarlo, coordinar la entrega con la transportadora o el mensajero y emitir la factura. Entiendo que el pedido se envía por WhatsApp (Meta) y que algunos servicios pueden tratar mis datos fuera de Colombia. Leí la Política de tratamiento de datos versión ${POLITICA_VERSION} del ${POLITICA_FECHA}.`;
 const PROMO_WA =
   "Quiero recibir novedades y promociones de De Santander SAS por WhatsApp, de lunes a viernes de 7:00 a. m. a 7:00 p. m. y sábados de 8:00 a. m. a 3:00 p. m. Puedo cancelarlo cuando quiera escribiendo «BAJA» al mismo chat. Es opcional y no afecta mi pedido.";
 const PROMO_CORREO =
@@ -18,7 +21,7 @@ const AVISO_PRIVACIDAD =
   "De Santander SAS (NIT 902.121.184-8, desantander.tienda@gmail.com, WhatsApp +57 300 112 9874) trata los datos de tu pedido para confirmarlo, cobrarlo, entregarlo, facturarlo y atender tu retracto, tus garantías y tus reclamos; y, solo si marcas las casillas aparte, para enviarte promociones por el canal que elijas. Los datos viajan en el mensaje que mandas por WhatsApp (Meta) y se comparten con la transportadora o el mensajero. Algunos servicios los tratan fuera de Colombia. Puedes conocer, corregir o borrar tus datos y retirar tu autorización. Lee la política en /legal/privacidad/.";
 const RETRACTO =
   "Puedes retractarte dentro de los 5 días hábiles siguientes a la entrega, salvo si el empaque está abierto o el sello roto. El transporte de la devolución corre por tu cuenta. Te devolvemos el dinero en máximo 15 días calendario, por el medio que prefieras.";
-const CONSTANCIA = "Acepto los Términos v1.0 y autorizo el tratamiento de mis datos según la Política v1.0 del 17 de noviembre de 2026.";
+const CONSTANCIA = `Acepto los Términos v1.0 y autorizo el tratamiento de mis datos según la Política v${POLITICA_VERSION} del ${POLITICA_FECHA}.`;
 // Microcopy v1.10 §9.3 (LEG-171): D5 §6.3 adaptado, encima del botón; el panel de Confirmación se retiró.
 const SIGUIENTE_TARIFA = "Al pulsar «Enviar por WhatsApp» se abre WhatsApp con tu pedido escrito. Con ese mensaje nos pides el pedido. Te respondemos con el total para que lo aceptes y te damos los datos para pagar.";
 const SIGUIENTE_COTIZAR = "Al pulsar «Enviar por WhatsApp» se abre WhatsApp con tu pedido escrito. Te respondemos con el valor del envío y el total. Tu pedido queda en firme cuando aceptas ese valor.";
@@ -124,7 +127,7 @@ test.describe("casillas (D5 §6.3, D2 «Textos de las casillas»)", () => {
   test("las casillas 1 y 2 enlazan a su documento (los enlaces responden 200)", async ({ page, request }) => {
     await resumen(page, "Santander", "Bucaramanga");
     const c1 = page.getByTestId("casillas-obligatorias").getByRole("link", { name: /Términos y condiciones versión 1\.0/ });
-    const c2 = page.getByTestId("casillas-obligatorias").getByRole("link", { name: /Política de tratamiento de datos versión 1\.0/ });
+    const c2 = page.getByTestId("casillas-obligatorias").getByRole("link", { name: new RegExp(`Política de tratamiento de datos versión ${POLITICA_VERSION.replace(".", "\\.")}`) });
     await expect(c1).toHaveAttribute("href", "/legal/terminos/");
     await expect(c2).toHaveAttribute("href", "/legal/privacidad/");
     for (const h of ["/legal/terminos/", "/legal/privacidad/"]) expect((await request.get(h)).status()).toBe(200);

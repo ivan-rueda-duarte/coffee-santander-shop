@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { puntoEnProvincia } from "./ayudas";
+import { DESTINOS_NAVEGACION, puntoEnProvincia } from "./ayudas";
 
 // Ronda QA 2026-11-18: verificación de la severidad media de la auditoría UX.
 // Fuentes: docs/diseno/2026-11-18-ux-auditoria-media.md («Entrega para qa-pruebas»: M1, M2, M3, leyenda de promociones y
@@ -408,25 +408,25 @@ test.describe("M2 · barra «Tu pedido» y espaciador a 360 × 740", () => {
 // M3 · navegación en celular
 // =====================================================================================================================
 test.describe("M3 · tira de navegación", () => {
-  test("una sola navegación «Principal» en el árbol a 360, 767, 768 y 1.280 px, con los seis destinos", async ({ page }) => {
+  test("una sola navegación «Principal» en el árbol a 360, 767, 768 y 1.280 px, con todos los destinos", async ({ page }) => {
     for (const ancho of [360, 767, 768, 1280]) {
       await page.setViewportSize({ width: ancho, height: 800 });
       await page.goto("/");
       await page.waitForLoadState("networkidle");
       const nav = page.getByRole("navigation", { name: "Principal" });
       await expect(nav, `${ancho}`).toHaveCount(1);
-      await expect(nav.getByRole("link")).toHaveText(["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos"]);
+      await expect(nav.getByRole("link")).toHaveText(DESTINOS_NAVEGACION);
     }
   });
 
-  test("QA-027: a 360 px Tab recorre los seis enlaces; cada uno queda a la vista dentro de la tira y el contorno no se recorta", async ({ page }) => {
+  test("QA-027: a 360 px Tab recorre todos los enlaces; cada uno queda a la vista dentro de la tira y el contorno no se recorta", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     const tira = page.getByTestId("tira-navegacion");
     await page.locator("#boton-pedido").focus();
     const vistos: string[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < DESTINOS_NAVEGACION.length; i++) {
       await page.keyboard.press("Tab");
       await page.waitForTimeout(300);
       const m = await page.evaluate(() => {
@@ -455,7 +455,7 @@ test.describe("M3 · tira de navegación", () => {
       expect(m!.ancho).toBeGreaterThan(0);
       expect(m!.dentro, `${m!.texto}: el enlace y su contorno quedan dentro de la tira visible`).toBe(true);
     }
-    expect(vistos).toEqual(["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos"]);
+    expect(vistos).toEqual(DESTINOS_NAVEGACION);
   });
 
   test("al deslizar la tira hasta el final, «Envíos» sale entero del fundido de 24 px (pr-6)", async ({ page }) => {

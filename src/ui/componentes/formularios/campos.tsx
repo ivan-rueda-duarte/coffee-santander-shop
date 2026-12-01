@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type ReactNode, type SelectHTMLAttributes } from "react";
-import { ANCLA_ENVIO_GRATIS, aplicaAlMunicipio, ayudaCampoComuna, ayudaComunaElegida, comunaCubierta, comunasAlfabeticas, OPCION_OTRA_COMUNA, TEXTOS_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
+import { ANCLA_ENVIO_GRATIS, aplicaAlMunicipio, ayudaCampoComuna, ayudaComunaElegida, comunaCubierta, comunasAlfabeticas, OPCION_OTRA_COMUNA, TEXTOS_ENVIO_GRATIS, type Trato } from "@/domain/envio/envio-gratis";
 import type { PromocionEnvioGratis } from "@/domain/envio/tipos";
 import divipolaCrudo from "@/data/divipola.json";
 import { IconoAlerta, IconoChevron } from "../marca/iconos";
@@ -79,14 +79,18 @@ export function CampoComuna({
   departamento,
   municipio,
   alCambiar,
+  trato = "tu",
 }: {
   valor: string;
   envioGratis: PromocionEnvioGratis | null;
   departamento: string;
   municipio: string;
   alCambiar: (comuna: string) => void;
+  /** «usted» solo en /negocios/ (LEG-223): cambia la primera opción, la ayuda y el desplegable «cómo consultar la comuna» (LEG-230); el pedido sigue en «tú». */
+  trato?: Trato;
 }) {
   if (!aplicaAlMunicipio(envioGratis, departamento, municipio)) return null;
+  const primeraOpcion = trato === "usted" ? TEXTOS_ENVIO_GRATIS.primeraOpcionUsted : TEXTOS_ENVIO_GRATIS.primeraOpcion;
   const comunaElegida = comunaCubierta({ departamento, municipio, comuna: valor }, envioGratis);
   return (
     <div className="motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out motion-safe:starting:opacity-0" data-testid="campo-comuna">
@@ -97,7 +101,7 @@ export function CampoComuna({
         ayudaFija
         ayuda={
           <>
-            {comunaElegida ? ayudaComunaElegida(comunaElegida) : ayudaCampoComuna(envioGratis)}{" "}
+            {comunaElegida ? ayudaComunaElegida(comunaElegida, trato) : ayudaCampoComuna(envioGratis, trato)}{" "}
             <Link className="underline underline-offset-4" href={`/envios/#${ANCLA_ENVIO_GRATIS}`} target="_blank" rel="noopener noreferrer">
               {TEXTOS_ENVIO_GRATIS.enlaceCondiciones}
             </Link>
@@ -111,9 +115,9 @@ export function CampoComuna({
           aria-describedby="comuna-ayuda"
           onChange={(e) => alCambiar(e.target.value)}
           autoComplete="off"
-          textoVisible={comunaElegida ?? (valor === OPCION_OTRA_COMUNA ? TEXTOS_ENVIO_GRATIS.otraComuna : TEXTOS_ENVIO_GRATIS.primeraOpcion)}
+          textoVisible={comunaElegida ?? (valor === OPCION_OTRA_COMUNA ? TEXTOS_ENVIO_GRATIS.otraComuna : primeraOpcion)}
         >
-          <option value="">{TEXTOS_ENVIO_GRATIS.primeraOpcion}</option>
+          <option value="">{primeraOpcion}</option>
           {comunasAlfabeticas(envioGratis).map((c) => (
             <option key={c} value={c}>
               {c}
@@ -123,8 +127,8 @@ export function CampoComuna({
         </SelectSuperpuesto>
       </Campo>
       <details className="caption mt-0 text-ink-muted" data-testid="como-consultar-comuna">
-        <summary className="cursor-pointer py-3.5 underline underline-offset-4">Cómo consulto de qué comuna soy</summary>
-        <span className="mt-1 block">Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.</span>
+        <summary className="cursor-pointer py-3.5 underline underline-offset-4">{trato === "usted" ? TEXTOS_ENVIO_GRATIS.comoConsultarRotuloUsted : TEXTOS_ENVIO_GRATIS.comoConsultarRotulo}</summary>
+        <span className="mt-1 block">{trato === "usted" ? TEXTOS_ENVIO_GRATIS.comoConsultarTextoUsted : TEXTOS_ENVIO_GRATIS.comoConsultarTexto}</span>
       </details>
     </div>
   );

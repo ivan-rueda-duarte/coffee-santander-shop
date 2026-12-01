@@ -17,11 +17,21 @@ export const MUNICIPIO_EN_TEXTOS = "Bucaramanga";
 /** Valor de la opción «Otra comuna o no la sé»: equivale a no elegir comuna (no se registra ninguna comuna fuera de la lista). */
 export const OPCION_OTRA_COMUNA = "otra";
 
+/** Trato de los textos del campo «Comuna»: «tú» en el pedido y «usted» en /negocios/ (LEG-223). */
+export type Trato = "tu" | "usted";
+
 export const TEXTOS_ENVIO_GRATIS = {
   /** §8.2 */
   etiquetaCampo: "Comuna",
   primeraOpcion: "Elige tu comuna",
+  /** Variante en «usted» solo para /negocios/ (microcopy v1.15 §11.6, LEG-223); el paso Envío del pedido sigue en «tú». */
+  primeraOpcionUsted: "Elija la comuna",
   otraComuna: "Otra comuna o no la sé",
+  /** Desplegable «cómo consultar la comuna» (microcopy v1.16 §8.2 en «tú», §11.6 en «usted»; LEG-230). */
+  comoConsultarRotulo: "Cómo consulto de qué comuna soy",
+  comoConsultarTexto: "Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.",
+  comoConsultarRotuloUsted: "¿Cómo sé en qué comuna queda la dirección?",
+  comoConsultarTextoUsted: "Escríbanos la dirección de entrega por WhatsApp y le decimos en qué comuna queda.",
   enlaceCondiciones: "Condiciones",
   /** §8.3: junto al valor «$0». */
   etiqueta: "Envío gratis",
@@ -179,12 +189,14 @@ export function comunaCubierta(destino: { departamento: string; municipio: strin
 export { unirConO };
 
 /** Ayuda del campo «Comuna» sin comuna de la lista (vacío u «Otra comuna o no la sé»), §8.2. Sigue el enlace « Condiciones». */
-export function ayudaCampoComuna(p: PromocionEnvioGratis): string {
+export function ayudaCampoComuna(p: PromocionEnvioGratis, trato: Trato = "tu"): string {
+  if (trato === "usted") return `Envío gratis si la dirección de entrega está en ${unirConO(p.comunas)}. Si no elige una de ellas, se aplica la tarifa normal. Verificamos la dirección por el chat antes de que acepte el total.`;
   return `Envío gratis si tu dirección está en ${unirConO(p.comunas)}. Si no eliges una de ellas, pagas la tarifa normal. Verificamos tu dirección por el chat antes de que aceptes el total.`;
 }
 
 /** Ayuda al elegir una comuna de la lista (reemplaza a la anterior), §8.2. Sigue el enlace « Condiciones». */
-export function ayudaComunaElegida(comuna: string): string {
+export function ayudaComunaElegida(comuna: string, trato: Trato = "tu"): string {
+  if (trato === "usted") return `El envío es gratis si la dirección de entrega está en ${comuna}. Lo verificamos por el chat antes de que acepte el total.`;
   return `Tu envío es gratis si tu dirección está en ${comuna}. Lo verificamos por el chat antes de que aceptes el total.`;
 }
 

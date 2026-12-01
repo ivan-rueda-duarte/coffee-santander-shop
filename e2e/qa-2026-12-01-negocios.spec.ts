@@ -23,13 +23,16 @@ import { fechaEnLetras, leerConfig } from "./ayudas";
 //   - Build normal (sin variable): solo corre el bloque de la compuerta cerrada.
 
 const PREVISUALIZACION = process.env.NEGOCIOS_PREVISUALIZAR === "si";
-const CERRADA = !PREVISUALIZACION && Number.parseFloat(leerConfig("version_politica_datos")) < 1.1;
+const POLITICA_VIGENTE = Number.parseFloat(leerConfig("version_politica_datos")) >= 1.1;
+const CERRADA = !PREVISUALIZACION && !POLITICA_VIGENTE;
+/** La página existe en el build: previsualización local o Política de datos 1.1 publicada (compuerta abierta, LEG-204). */
+const ABIERTA = PREVISUALIZACION || POLITICA_VIGENTE;
 const RUTA = "/negocios/";
 const WA = () => leerConfig("whatsapp");
 const WA_FORMATO = () => WA().replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "+$1 $2 $3 $4");
 const POLITICA = () => `Política de tratamiento de datos versión ${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}`;
 const CONSTANCIA = () =>
-  `Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
+  `Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
 
 const normal = (t: string) => t.replace(/\s+/g, " ").trim();
 
@@ -158,8 +161,8 @@ async function textoWhatsapp(page: Page): Promise<string> {
 // ---------------------------------------------------------------------------------------------------------------------
 // 1. Previsualización con los datos del repositorio
 // ---------------------------------------------------------------------------------------------------------------------
-test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
-  test.skip(!PREVISUALIZACION, "Solo con NEGOCIOS_PREVISUALIZAR=si");
+test.describe("QA 2026-12-01 · /negocios/", () => {
+  test.skip(!ABIERTA, "Solo con NEGOCIOS_PREVISUALIZAR=si o con la Política de datos 1.1 publicada (version_politica_datos ≥ 1.1)");
 
   test("§11.1 a §11.6: cada texto de la página, letra por letra", async ({ page }) => {
     await page.goto(RUTA);
@@ -243,9 +246,9 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
       "Cada mes",
       "Enviar por WhatsApp",
       "Enviar por correo",
-      // §11.7
-      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización y, si la pedí, coordinar la muestra, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${POLITICA()}.`,
-      `${leerConfig("razon_social")} (NIT ${leerConfig("nit")}, ${leerConfig("correo_contacto")}, WhatsApp ${WA_FORMATO()}) trata los datos de esta solicitud para responderla, enviarle la cotización, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización. Lea la política en /legal/privacidad/.`,
+      // §11.7, con casilla, aviso y constancia de la Política 1.1 validada (C17)
+      `Autorizo a ${leerConfig("razon_social")} a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si decido comprar, atender mi pedido, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la ${POLITICA()}.`,
+      `${leerConfig("razon_social")} (NIT ${leerConfig("nit")}, ${leerConfig("correo_contacto")}, WhatsApp ${WA_FORMATO()}) trata los datos de esta solicitud para responderla, enviarle la cotización, hacerle un seguimiento breve, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Si no hay compra, los borramos a los doce (12) meses. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización; le enviaremos a ella esta política. Lea la política en /legal/privacidad/.`,
     ];
     const faltan = esperados.filter((e) => !t.includes(e));
     expect(faltan, "textos de §11 que no aparecen tal cual").toEqual([]);
@@ -273,7 +276,7 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
       "Escriba el nombre del negocio.",
       "Elija el tipo de negocio.",
       "Escriba su nombre.",
-      "Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.",
+      "Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.",
       "Revise el correo o déjelo en blanco.",
       "Elija el municipio de entrega.",
       "Elija al menos un café o «Quiero que me recomienden».",
@@ -290,7 +293,7 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
     // Celular inválido: misma regla del paso Envío (^3\d{9}$)
     await page.getByLabel("Celular").fill("2001234567");
     await page.getByRole("button", { name: "Enviar por correo" }).click();
-    await expect(page.locator("#celular-error")).toHaveText("Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.");
+    await expect(page.locator("#celular-error")).toHaveText("Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.");
     await expect(page.getByLabel("Celular")).toHaveAttribute("aria-invalid", "true");
   });
 
@@ -332,6 +335,18 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
       ].join("\r\n"),
     );
     expect(decodeURIComponent(cuerpoCrudo)).not.toMatch(/DS-|gratis|\$/);
+  });
+
+  test("LEG-230: el desplegable de la comuna habla de «usted», sin salir de la descripción accesible del campo", async ({ page }) => {
+    await page.goto(RUTA);
+    await page.getByLabel("Departamento").selectOption("Santander");
+    await page.getByLabel("Municipio de entrega").selectOption("Bucaramanga");
+    const desplegable = page.getByTestId("como-consultar-comuna");
+    await expect(desplegable.locator("summary")).toHaveText("¿Cómo sé en qué comuna queda la dirección?");
+    await desplegable.locator("summary").click();
+    await expect(desplegable).toContainText("Escríbanos la dirección de entrega por WhatsApp y le decimos en qué comuna queda.");
+    await expect(desplegable).not.toContainText("Cómo consulto");
+    await expect(page.locator("#comuna-ayuda")).not.toContainText("comuna queda");
   });
 
   test("§11.8: WhatsApp solo con «Quiero que me recomienden», «Otro», sin correo y con «Otra comuna o no la sé»", async ({ page }) => {
@@ -463,7 +478,9 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
     await page.goto(RUTA);
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(ld.join("\n")).not.toMatch(/"(Product|Offer|AggregateOffer|Service|OfferShippingDetails)"|priceRange|aggregateRating|"review"/);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    // noindex solo en la previsualización con la Política anterior a la 1.1; publicada, la página se indexa.
+    if (PREVISUALIZACION && !POLITICA_VIGENTE) await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    else await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     expect(await page.title()).toBe("Café para negocios | De Santander");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Café para negocios");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -629,6 +646,17 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
     await expect(sin).toContainText("Lea la política en /legal/privacidad/.");
     // Las anclas del hero siguen sirviendo
     await expect(page.getByRole("link", { name: "Pedir cotización" })).toHaveAttribute("href", "#cotizar");
+    // LEG-233: el <noscript> lleva el aviso de privacidad de la versión vigente (texto de `avisoPrivacidadCotizacion`).
+    await expect(sin).toContainText(`${leerConfig("razon_social")} (NIT ${leerConfig("nit")}, ${leerConfig("correo_contacto")}, WhatsApp ${WA_FORMATO()}) trata los datos de esta solicitud para responderla, enviarle la cotización, hacerle un seguimiento breve, coordinar la muestra si la pide y, si decide comprar, atender su pedido.`);
+    await expect(sin).toContainText("Si no hay compra, los borramos a los doce (12) meses.");
+    await expect(sin.getByRole("link", { name: "/legal/privacidad/" })).toHaveAttribute("href", "/legal/privacidad/");
+    // LEG-233: «Ver precios en la ficha» sigue visible sin JavaScript (un enlace por café, hacia su ficha).
+    const precios = page.getByRole("link", { name: "Ver precios en la ficha" });
+    expect(await precios.count()).toBeGreaterThan(0);
+    for (const enlace of await precios.all()) {
+      await expect(enlace).toBeVisible();
+      await expect(enlace).toHaveAttribute("href", /\/cafes\/[a-z0-9-]+\/$/);
+    }
     // Un <button> visible sin JavaScript no hace nada: debería ser un enlace (p. ej. a #cotizar) o no mostrarse.
     const muertos = await page.locator("main button:visible").allInnerTexts();
     expect(muertos.map(normal), "botones visibles sin JavaScript que no responden").toEqual([]);

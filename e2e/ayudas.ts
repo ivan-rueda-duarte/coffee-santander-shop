@@ -34,6 +34,15 @@ export async function pasarPorProvincia(page: Page, slug: string) {
   await page.mouse.move(x, y);
 }
 
+/**
+ * `/negocios/` está en el build: previsualización local (NEGOCIOS_PREVISUALIZAR=si) o Política de datos 1.1 publicada
+ * (`version_politica_datos` ≥ 1.1 en config.csv; LEG-204). Con ella, el encabezado trae «Negocios» como último destino.
+ */
+export const NEGOCIOS_ABIERTA = process.env.NEGOCIOS_PREVISUALIZAR === "si" || Number.parseFloat(leerConfig("version_politica_datos")) >= 1.1;
+
+/** Destinos del encabezado y de la tira de navegación, en orden (M3). «Negocios» solo con la página publicada. */
+export const DESTINOS_NAVEGACION: string[] = ["Mapa", "Cafés", "Cómo pedir", "Historia", "Mundo café", "Envíos", ...(NEGOCIOS_ABIERTA ? ["Negocios"] : [])];
+
 /** Valor de una clave de data/config.csv (sin comillas), tal como lo lee el sitio. */
 export function leerConfig(clave: string): string {
   const fila = readFileSync("data/config.csv", "utf8").split("\n").find((l) => l.startsWith(`${clave},`));

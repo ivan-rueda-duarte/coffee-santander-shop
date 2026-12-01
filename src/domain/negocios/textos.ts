@@ -118,6 +118,12 @@ export const TEXTOS_ENVIO_NEGOCIOS = {
     "Si su pedido pesa más de 5 kg o va a un destino de zona 5, el envío y el plazo se cotizan: se los confirmamos por WhatsApp antes de que pague, y el plazo no pasa de 30 días calendario.",
   /** Se agrega a la salvedad solo con la promoción vigente. */
   salvedadEnvioGratis: " Salvo en las siete comunas de Bucaramanga con envío gratis.",
+  /**
+   * Título de la cifra 3 (microcopy v1.15 §11.5, LEG-220): nunca «Envío gratis» como cifra grande, porque la condición
+   * va en letra menor (§8.6, prohibidos) y, con la promoción terminada, contradiría el aviso de terminación.
+   */
+  tituloEnvioGratis: "Siete comunas",
+  tituloEnvioGratisTerminado: "Promoción terminada",
   envioGratis: "Envío gratis en siete comunas de Bucaramanga, con cualquier peso, si verificamos por el chat que la dirección está en una de ellas.",
   verCondiciones: "Ver condiciones",
   pago: "Paga por transferencia bancaria o Bre-B después de aceptar el total en el chat, y despachamos cuando recibimos el pago. No recibimos efectivo ni pagos contraentrega.",
@@ -167,6 +173,9 @@ export const TEXTOS_FORMULARIO = {
   ayudaCorreo: "Solo si prefiere que le respondamos por correo.",
   departamento: "Departamento",
   municipio: "Municipio de entrega",
+  /** Primeras opciones de las listas, en «usted» (microcopy v1.15 §11.6, LEG-223); el paso Envío del pedido sigue en «tú». */
+  elijaDepartamento: "Elija el departamento",
+  elijaMunicipio: "Elija el municipio",
   cafes: "Cafés de interés",
   ayudaCafes: "Elija uno o varios.",
   recomienden: "Quiero que me recomienden",
@@ -193,6 +202,8 @@ export const TEXTOS_ERRORES = {
   negocio: "Escriba el nombre del negocio.",
   segmento: "Elija el tipo de negocio.",
   nombre: "Escriba su nombre.",
+  /** Misma regla del paso Envío (con celular vacío también sale este texto), en «usted» (microcopy v1.15 §11.6, LEG-223). */
+  celular: "Escriba un celular colombiano de 10 dígitos, por ejemplo 300 123 4567.",
   correo: "Revise el correo o déjelo en blanco.",
   municipio: "Elija el municipio de entrega.",
   cafes: "Elija al menos un café o «Quiero que me recomienden».",
@@ -217,6 +228,10 @@ export const TEXTOS_LISTO = {
   editar: "Editar mis datos",
   empezar: "Empezar de nuevo",
 } as const;
+
+/** Si falla el portapapeles (v1.15 §11.11, LEG-224; `role="status"`): el mensaje queda abierto y seleccionado en «Ver el mensaje». */
+export const textoCopiadoFallido = (whatsappFormateado: string, correoContacto: string): string =>
+  `No pudimos copiar el mensaje. Lo dejamos abierto y seleccionado en «Ver el mensaje»: cópielo y péguelo en un chat con el ${whatsappFormateado} o en un correo a ${correoContacto}.`;
 
 /** Tras copiar (§11.11). */
 export const textoCopiado = (whatsappFormateado: string, correoContacto: string): string =>
