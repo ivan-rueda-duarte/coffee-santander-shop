@@ -2,12 +2,12 @@
 
 Cuatro subagentes de Claude Code para diseñar, desarrollar, probar y revisar legalmente la tienda web.
 
-| Agente | Archivo | Modelo | Puede editar | Uso típico |
+| Agente | Archivo | Modelo · esfuerzo | Puede editar | Uso típico |
 |---|---|---|---|---|
-| `disenador-marca` | `.claude/agents/disenador-marca.md` | opus | `src/styles/`, presentación en `src/ui/` y especificaciones en `docs/diseno/` | especificar pantallas, auditar marca v4.1 y accesibilidad |
-| `desarrollador-fullstack` | `.claude/agents/desarrollador-fullstack.md` | opus | `src/`, `tools/`, `studio/` y configuración (con confirmación para acciones remotas) | implementar fases del PROMPT-V2, corregir defectos |
-| `qa-pruebas` | `.claude/agents/qa-pruebas.md` | opus | solo pruebas (`e2e/`, `*.test.ts`) y reportes (`docs/qa/`) | pruebas unitarias, e2e, axe, Lighthouse, paridad v1 |
-| `legal-cumplimiento` | `.claude/agents/legal-cumplimiento.md` | opus | `docs/legal/**` (y `docs/PENDIENTES.md` para datos faltantes) | términos, datos personales, retracto, revisión de textos |
+| `disenador-marca` | `.claude/agents/disenador-marca.md` | sonnet · medium | `src/styles/`, presentación en `src/ui/` y especificaciones en `docs/diseno/` | especificar pantallas, auditar marca v4.1 y accesibilidad |
+| `desarrollador-fullstack` | `.claude/agents/desarrollador-fullstack.md` | opus · medium | `src/`, `tools/`, `studio/` y configuración (con confirmación para acciones remotas) | implementar fases del PROMPT-V2, corregir defectos |
+| `qa-pruebas` | `.claude/agents/qa-pruebas.md` | sonnet · medium | solo pruebas (`e2e/`, `*.test.ts`) y reportes (`docs/qa/`) | pruebas unitarias, e2e, axe, Lighthouse, paridad v1 |
+| `legal-cumplimiento` | `.claude/agents/legal-cumplimiento.md` | opus · medium | `docs/legal/**` (y `docs/PENDIENTES.md` para datos faltantes) | términos, datos personales, retracto, revisión de textos |
 
 ## Instalación
 
@@ -47,7 +47,28 @@ legal-cumplimiento (textos y requisitos) ─────────┘ (verific
 
 1. **Legal primero en lo que bloquea**: casillas, datos del vendedor y políticas cambian formularios y footer.
 2. **Diseño** especifica → **Desarrollo** implementa → **QA** prueba → Desarrollo corrige citando `QA-###` → QA verifica y cierra.
-3. Antes de cada despliegue a GitHub Pages: ronda completa de `qa-pruebas` + revisión legal integral con dictamen de `legal-cumplimiento`.
+3. Este flujo completo es para cambios **L**. Antes de un lanzamiento o de desplegar un cambio L: ronda completa de `qa-pruebas` + revisión legal integral con dictamen de `legal-cumplimiento`. Los cambios S y M van por la vía rápida.
+
+## Vía rápida
+
+El tamaño del cambio (S, M o L) y los disparadores legales están en `CLAUDE.md`, sección «Tamaño del cambio y agentes que intervienen». Diga el tamaño al pedir el cambio; si no lo dice, la sesión principal lo clasifica y lo anuncia antes de empezar.
+
+```
+Cambio S: sube el precio de 250 g de Café Casa Martínez a 32.000.
+```
+La sesión principal edita `data/catalogo.csv` y corre `npm run datos`; `qa-pruebas` hace la ronda acotada. Sin diseño, sin subagente de desarrollo y sin legal (es una presentación que ya existe y no cambia la forma de mostrar el precio).
+
+```
+Cambio S: agrega la presentación de 1.000 g a Café Arreboles a 75.000.
+```
+Presentación nueva = disparador legal (precio por unidad de medida y rotulado). En el mismo mensaje: la sesión principal edita el CSV y `legal-cumplimiento` revisa; al final, `qa-pruebas` (ronda acotada).
+
+```
+Cambio M: en la tarjeta del catálogo, muestra las notas de cata en una sola línea.
+```
+Cambia la apariencia: `disenador-marca` especifica, `desarrollador-fullstack` implementa y `qa-pruebas` hace la ronda acotada. Legal no interviene.
+
+Un cambio en el pedido, las casillas, los textos legales o un flujo nuevo es **L**: flujo completo de arriba.
 
 Los subagentes no se llaman entre sí. Cada uno termina con un bloque **"Entrega para …"**, y la sesión principal de Claude Code se lo pasa al siguiente agente. Para que el ciclo corra solo, pídalo así:
 
@@ -89,6 +110,6 @@ Ninguno incluye la herramienta Agent: los subagentes no se llaman entre sí.
 
 ## Ajustes frecuentes
 
-- **Modelo y esfuerzo**: los cuatro agentes usan `model: opus` y `effort: medium` en su encabezado. Cambie esos dos campos en `agents/` y sincronice para subir o bajar costo; `inherit` usa el modelo de la sesión.
+- **Modelo y esfuerzo**: `qa-pruebas` y `disenador-marca` usan `model: sonnet` (ejecutan, verifican y especifican sobre reglas ya escritas); `desarrollador-fullstack` y `legal-cumplimiento` siguen en `opus` (código y precisión jurídica). Los cuatro con `effort: medium`. Cambie esos dos campos en `agents/` y sincronice; `inherit` usa el modelo de la sesión.
 - **Herramientas**: los cuatro agentes tienen lista explícita de `tools`. Si añade un servidor MCP (por ejemplo Playwright MCP), agregue sus herramientas al agente que lo necesite.
 - **Capturas de pantalla**: sin servidores MCP, QA usa Playwright desde la terminal (`npx playwright screenshot …`) y guarda la evidencia en `docs/qa/capturas/`. Si más adelante instala Playwright MCP, agregue sus herramientas al campo `tools` de `qa-pruebas`.
