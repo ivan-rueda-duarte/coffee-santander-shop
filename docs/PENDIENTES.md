@@ -194,3 +194,14 @@ Revisión: `docs/legal/revisiones/2026-11-30-presentacion-2500g.md`. Dictamen: *
 - **Decidida 2026-12-01: (a).** P46 (LEG-207): ¿precios en `/negocios/`? (a) Ninguno, con el enlace a la ficha (recomendada); (b) precio por tamaño, PUM y leyenda de IVA.
 - Validación del abogado: Política v1.1 (revisión §2.1) y, si se decide P43, la frase nueva de D1 §1. Se le informa el análisis de quién es consumidor (revisión §1.2).
 - *(legal, 2026-12-01, verificación v0.2, LEG-220 a LEG-225)* Borrador completo de la Política 1.1 para el abogado: `docs/legal/borradores/politica-tratamiento-datos-v1.1.md` (D-36 = 12 meses incluido; el build no lo lee). Frase de D1 §1 en la revisión v0.2 §V7. Si D1 sube a 1.1, D3 y D4 deben publicarse con el rótulo 1.1 en el mismo build, porque comparten `version_terminos`. Publicación de `/negocios/` condicionada además a LEG-220, LEG-221 y LEG-222.
+
+## Páginas «Quiénes somos» y «Mundo café» (`/quienes-somos/`, `/mundo-cafe/`, 2026-12-01)
+
+Especificación: `docs/diseno/2026-12-01-quienes-somos-mundo-cafe.md`. Decisiones del dueño del 2026-12-01: historia con «De Santander nació en 2026. La fundó Ivan Rueda.»; misión, visión, valores y ADN aprobados; cuatro preparaciones (V60, prensa francesa, moka (greca) y chorreador; sin la cafetera de goteo eléctrica); «Hoy en la tienda» con todos los cafés activos, también Café Arreboles sin NSA.
+
+- TODO(dato): motivo por el que nació la tienda (si el dueño quiere contarlo). Mientras no exista, la historia solo dice el año y quién la fundó.
+- TODO(dato): foto para «Quiénes somos» (sección Historia) con autor, lugar y permiso. Mientras no exista, el espacio de la foto es una superficie decorativa sin texto, solo desde 1.024 px.
+- TODO(dato): visto bueno final del dueño a las cuatro cifras del café de `src/domain/contenido/cifras.ts` (Comité Departamental de Cafeteros de Santander, FNC; consultadas el 1 de diciembre de 2026). Para cambiar, quitar o agregar una cifra se edita solo `CIFRAS_CAFE_SANTANDER`; una cifra sin fuente o sin fecha no se publica. Las 7 provincias y los 87 municipios se cuentan de los CSV.
+- TODO(dato): soporte de altitud y variedad de cada café activo (ya pendiente en D-13): «Hoy en la tienda» los toma de `data/catalogo.csv`.
+- Legal: dictamen de los textos de las dos páginas y del enlace a WhatsApp con texto prellenado (sin datos personales), y de que «Hoy en la tienda» nombre a Café Arreboles sin NSA (decisión del dueño).
+- Navegación: con «Mundo café» la barra de escritorio del encabezado ya no cabe a 768 px; desde 2026-12-01 aparece desde 1.024 px y por debajo se usa la tira (opción B del diseño §1.4). Por revisar con `disenador-marca`.
