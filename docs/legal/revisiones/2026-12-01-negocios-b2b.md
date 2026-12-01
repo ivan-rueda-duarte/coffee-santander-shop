@@ -1,6 +1,6 @@
-> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 0.3 — 2026-12-01.
+> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 0.4 — 2026-12-01.
 
-**Historial.** v0.1 (2026-12-01): revisión previa, LEG-204 a LEG-219. v0.2 (2026-12-01): verificación de lo implementado en la rama `feat/negocios-b2b` (commits 91af113..332cabc), LEG-220 a LEG-225; ver la sección **«Versión 0.2»** al final. v0.3 (2026-12-01): Política 1.1 validada, textos C17 en la microcopy, muestras sin costo, QA-043 y lista de pasos para publicar, LEG-226 a LEG-233; ver la sección **«Versión 0.3»** al final.
+**Historial.** v0.1 (2026-12-01): revisión previa, LEG-204 a LEG-219. v0.2 (2026-12-01): verificación de lo implementado en la rama `feat/negocios-b2b` (commits 91af113..332cabc), LEG-220 a LEG-225; ver la sección **«Versión 0.2»** al final. v0.3 (2026-12-01): Política 1.1 validada, textos C17 en la microcopy, muestras sin costo, QA-043 y lista de pasos para publicar, LEG-226 a LEG-233; ver la sección **«Versión 0.3»** al final. v0.4 (2026-12-01): verificación del commit de publicación de la Política 1.1 (f146415) y del de ajustes (f3142c2) en `fix/negocios-correcciones`, LEG-234; dictamen para el despliegue; ver la sección **«Versión 0.4»** al final.
 
 # Revisión LEG-204 a LEG-219: página «Para negocios» (`/negocios/`)
 
@@ -622,3 +622,92 @@ Este commit se hace **solo** cuando QA cierre QA-042 y QA-043 y verifique LEG-22
 - Las demás de la v0.1 y la v0.2.
 
 **Fuente web consultada (v0.3):** [Ley 1480 de 2011 (normograma DIAN)](https://normograma.dian.gov.co/dian/compilacion/docs/ley_1480_2011.htm).
+
+---
+
+# Versión 0.4 — Verificación del commit de publicación de la Política 1.1 (2026-12-01)
+
+**Alcance.** Rama `fix/negocios-correcciones`: commit f146415 («publica la Política de datos 1.1 y abre /negocios/», LEG-204) y commit f3142c2 («desplegable de la comuna en “usted” y aviso 1.1 sin JavaScript», LEG-230, LEG-233). Referencia: §P1 a §P4 de la v0.3 y el borrador validado `docs/legal/borradores/politica-tratamiento-datos-v1.1.md`.
+
+**Método.** Lectura del estado actual de los archivos en la rama: `docs/legal/politica-tratamiento-datos.md`, el borrador validado, `data/config.csv`, `docs/legal/CAMBIOS.md`, `docs/PENDIENTES.md`, `docs/legal/microcopy-legal.md` §11, `PRODUCT.md`, `src/domain/legal/consentimientos.ts`, `src/domain/legal/texto-legal.ts`, `src/domain/envio/envio-gratis.ts` (y su prueba), `src/ui/componentes/formularios/campos.tsx`, `src/ui/componentes/negocios/` (`formulario-cotizacion.tsx`, `secciones-negocios.tsx`, `acciones-cotizacion.tsx`), `src/app/negocios/page.negocios.tsx`, `src/ui/componentes/layout/encabezado.tsx`, `src/ui/componentes/layout/secciones-inicio.tsx` y `src/infrastructure/legal/legal-md.test.ts`. **Límite:** legal no tiene terminal. No vio el diff de los commits ni construyó `out/`. Lo que se afirma abajo es sobre el contenido actual de los archivos. Lo que depende del HTML exportado queda en §P3, a cargo de QA.
+
+## X1. `politica-tratamiento-datos.md` frente al borrador validado (§P1)
+
+| Punto de §P1 | Resultado |
+|---|---|
+| 1. Encabezado `BORRADOR … Versión 1.1 — 2026-12-01.` | **Cumple.** Conserva la marca de borrador, como exige la regla L1: el texto público sale sin ella. |
+| 2. Rótulo `«Versión 1.1 · vigente desde 2026-12-01»` como primera cadena de esa forma | **Cumple.** Está en la línea 5. La línea 1 usa «Versión 1.1 — …», que no coincide con el patrón `ROTULO` de `texto-legal.ts` (`«Versión (\S+) · vigente desde (\d{4}-\d{2}-\d{2})»`). |
+| 3. Párrafos «Fuente», «Valores entre llaves» y «Versión» | **Cumple.** Nombran el borrador, C1 a C19, la validación del 2026-12-01 (A1 a A6, A4 = b), `version_politica_datos,1.1` y `fecha_politica_datos,2026-12-01`, y que los Términos y sus complementos siguen en 1.0. No repiten la forma del rótulo. «Sustituye la versión 1.0, que queda sin efecto» es correcto. |
+| 4. «Texto para el consumidor» | **Idéntico** al borrador, comparado párrafo por párrafo: nota «Novedades de la versión 1.1» primero (C18); §1 a §13; los dos bloques nuevos del §3; la viñeta del §5; las dos frases nuevas del §6 (C13 y C14); el encabezado del §7 (C15), las viñetas de WhatsApp y de la transportadora (C7, C8) y la frase de A4 = b. Las únicas diferencias son las de formato permitidas: `##`→`###`, sin `**` ni `*` (etiquetas del §3, «Solicitudes de cotización de negocios…», «Novedades y promociones…», «Datos fuera de Colombia.» y la línea «Normas aplicables…»), y el §10 con viñetas `- ` en lugar de `1.` a `5.`. Las llaves del §13 se dejaron. |
+| 4 bis. Frase A4 = b en el §7 | **Cumple, letra por letra:** «Con las empresas que tratan datos por cuenta nuestra acordamos las condiciones de transmisión que exige el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015, cuando el servicio lo permite; Google presta el correo con sus propias condiciones de privacidad.» |
+| 5. Aviso y casilla de «Para negocios» después del `---` | **Cumple.** Con `##`, la cita `> `, la línea **Error** y la línea **Constancia**. Los cuatro textos son idénticos al borrador. El aviso y las casillas del pedido no cambian de texto. |
+| 6. «Notas para el abogado» | **Cumple.** Viñeta «Versión 1.1 (2026-12-01)» con la validación A1 a A6 (A4 = b) y las propuestas LEG-227, LEG-228 y LEG-229 para la próxima versión, sin aplicarlas. |
+| 7. Encabezado del borrador | **Cumple.** «Publicada el 2026-12-01 en `politica-tratamiento-datos.md`; desde entonces este archivo es historial». |
+
+**Frases de la compuerta (LEG-222).** Las tres frases de `FRASES_POLITICA_NEGOCIOS` están en el texto público: §3 (línea del bloque de negocios, ya sin negrita), §5 y §6 (con C13). **Cumple.**
+
+**Código frente al documento público.** `casillaCotizacion` y `avisoPrivacidadCotizacion` (`consentimientos.ts`) siguen idénticos a las secciones del documento. La versión y la fecha de la casilla salen de `config.csv`. La prueba `legal-md.test.ts` espera la 1.1 del 2026-12-01, los Términos en 1.0 del 2026-11-17, «Esta política rige desde el 1 de diciembre de 2026 (versión 1.1).» y que el primer bloque de `/legal/privacidad/` empiece por «Novedades de la versión 1.1» (C18). **Cumple.**
+
+## X2. `data/config.csv` (§P2.1)
+
+`version_politica_datos,1.1` y `fecha_politica_datos,2026-12-01`. `version_terminos,1.0` y `fecha_terminos,2026-11-17` sin cambio. Las demás claves coinciden con las decisiones vigentes de `PRODUCT.md` (`medios_pago,transferencia|bre-b`, `envio_gratis_desde,2026-11-17`, `envio_gratis_terminada` vacío, datos del vendedor). **Cumple.** Sin terminal, legal no comprobó con el diff que el commit no tocó otras líneas. Ningún valor actual contradice lo documentado.
+
+## X3. Documentos de seguimiento (§P1.8)
+
+| Documento | Resultado |
+|---|---|
+| `CAMBIOS.md` | **Cumple.** Fila «`politica-tratamiento-datos.md` · **1.1** · Publicada el 2026-12-01». **Observación (LEG-234):** el párrafo inicial («Desde el 2026-11-14…») seguía diciendo que los cuatro documentos están en 1.0 y que `version_politica_datos` es 1.0 del 2026-11-17. **Legal lo corrigió en esta revisión** (es un documento de legal). |
+| `PENDIENTES.md` | **Cumple.** «Cerrado 2026-12-01: LEG-204 (y LEG-218)», compuerta abierta, Términos en 1.0, condición de la fecha del despliegue (§P4) y abiertos LEG-205, D-33, D-35 y LEG-227 a LEG-229. Sigue el TODO(dato) de la constancia escrita de la validación del abogado. Las entradas anteriores de la sección (compuerta cerrada, «Se publica en un commit aparte…») quedan como historia; la entrada de cierre manda. |
+| Esta revisión, V6 | **Cumple.** LEG-204 y LEG-218 «Cerrado el 2026-12-01». La frase de §W8 «LEG-204 sigue abierto hasta la publicación» queda sustituida por esta versión. |
+| `microcopy-legal.md` §11 | **Cumple.** «Estado: publicada el 2026-12-01 con la Política de tratamiento de datos 1.1». La frase siguiente de la v1.16 («Se publica en el mismo commit…») queda como historia. No cambia ningún texto de interfaz, así que la microcopy no sube de versión. |
+| `PRODUCT.md`, decisión del 2026-12-01 | **Cumple.** Nueva actualización: la Política 1.1 (A1 a A6, A4 = b, Gmail gratuito) se publica con fecha 2026-12-01 y abre `/negocios/` (LEG-204 cerrado); textos de la microcopy v1.16; las muestras sin costo no se anuncian hasta tener D-33a a D-33e. La frase anterior («No se publica sin la Política de datos v1.1…») sigue escrita, pero ya está cumplida. |
+
+## X4. LEG-230 y LEG-233 en el código (f3142c2)
+
+- **LEG-230. Cumple.** `TEXTOS_ENVIO_GRATIS` (`envio-gratis.ts`) tiene `comoConsultarRotuloUsted` = `¿Cómo sé en qué comuna queda la dirección?` y `comoConsultarTextoUsted` = `Escríbanos la dirección de entrega por WhatsApp y le decimos en qué comuna queda.`, letra por letra de W4. `CampoComuna` (`campos.tsx`) los usa con `trato = "usted"`. El formulario de cotización pasa `trato="usted"` y el pedido mantiene el texto en «tú» (`Cómo consulto de qué comuna soy` / `Escríbenos tu dirección…`). La prueba de `envio-gratis.test.ts` fija los cuatro textos. Queda para QA comprobar en el navegador que el desplegable no entra en la descripción accesible del select.
+- **LEG-233. Cumple, con las dos condiciones de W7.**
+  1. El `<noscript>` de `page.negocios.tsx` renderiza `avisoPrivacidadCotizacion`, el mismo texto de la sección del documento 1.1, con el enlace a `/legal/privacidad/`. El aviso no lleva número de versión, así que no puede quedar desfasado. Solo contiene dos enlaces (`wa.me` sin texto y `mailto:`) y el aviso. **No hay `<form>`** (LEG-214).
+  2. «Ver precios en la ficha» (`BotonBorde`, `secciones-negocios.tsx`) no lleva `noscript:hidden`: sigue visible sin JavaScript. Solo los botones «Cotizar…» (`acciones-cotizacion.tsx`) y el formulario se ocultan.
+
+## X5. Cambios del desarrollador sin especificación
+
+| Cambio | Dictamen de legal |
+|---|---|
+| Bloque del inicio «¿Compras café para un negocio?» con `data-theme="light"` (`secciones-inicio.tsx`) | **Sin implicación legal.** Solo fija los tokens de color del bloque. Los textos (`TEXTOS_NAVEGACION_NEGOCIOS`) son los de la microcopy §11.9 sin cambio. No agrega promociones, precios ni afirmaciones, y el enlace sigue siendo «origen» y no CTA primario. El contraste de al menos 4,5:1 es un requisito de marca y accesibilidad que verifican diseño y QA con axe, no legal. Lo debe anotar `disenador-marca` en su especificación. |
+| `prefetch={false}` en el enlace «Negocios» del encabezado (`encabezado.tsx`) | **Sin implicación legal.** Solo evita que el navegador descargue antes de tiempo el JavaScript de `/negocios/`, desde el mismo sitio. No envía datos personales, no agrega servicios de terceros ni analítica, y no cambia lo que D2 §2 y §11 dicen del sitio. Si algo, reduce peticiones. |
+
+## X6. Hallazgo nuevo
+
+| # | Severidad | Ubicación | Texto o práctica | Riesgo y norma | Corrección propuesta |
+|---|---|---|---|---|---|
+| LEG-234 | Informativa | `docs/legal/CAMBIOS.md`, párrafo inicial | Decía que `version_politica_datos` es 1.0 del 2026-11-17 | Ninguno: es un documento interno. Confusión sobre la versión vigente | **Corregido por legal en esta revisión:** el párrafo ahora dice que la Política está en 1.1 desde el 2026-12-01 y los otros tres documentos en 1.0 |
+
+**Estado de hallazgos.** Cerrados con el commit de publicación: LEG-204 y LEG-218. LEG-230 y LEG-233: **cumplen** en el código (QA confirma en el navegador). Siguen abiertos, sin bloquear: LEG-205 (frase de D1 §1 sin validar), LEG-216 y LEG-217 (operativos), LEG-227 a LEG-229 (próxima versión de la política), LEG-232 (muestras sin costo no se anuncian hasta D-33a a D-33e) y D-35. Sin relación con este cambio: LEG-024/066/089/146 (Arreboles sin NSA en la tienda) y LEG-192 (bolsa de 2,5 kg).
+
+## X7. Dictamen para el despliegue del 2026-12-01
+
+**Conforme con observaciones.** Los documentos y el código de los dos commits cumplen §P1, §P2.1, LEG-230 y LEG-233. No hay correcciones de código. Condiciones para desplegar hoy:
+
+1. **QA verifica §P3 en el `out/` del build de publicación** (sin `NEGOCIOS_PREVISUALIZAR`): rótulo «Versión 1.1 · vigente desde el 1 de diciembre de 2026» y nota «Novedades…» primero en `/legal/privacidad/`, sin `**`, `{` ni `}`; casilla 2 y constancia del pedido en 1.1; `/negocios/` sin `noindex` y en el sitemap; `/envios/` y `/legal/vendedor/` en 1.0; y la lista de la v0.2 (URL, almacenamiento, red, `<noscript>` sin `<form>`). Además, que `npm run datos` diga `Para negocios: se publica (version_politica_datos 1.1).` sin errores. Esto es parte del trabajo de QA en paralelo; legal no lo repite.
+2. **El despliegue se hace hoy, 2026-12-01, con la confirmación del dueño** (§P4). Si se corre a otro día, antes de construir se cambian a la vez `fecha_politica_datos` en `config.csv`, el encabezado y el rótulo de `politica-tratamiento-datos.md`, y las fechas de `CAMBIOS.md`, `PENDIENTES.md` y `legal-md.test.ts`.
+
+Observaciones que no bloquean: las de §W9 de la v0.3 y el TODO(dato) de la constancia escrita de la validación del abogado (A1 a A6).
+
+## Entrega para desarrollador-fullstack (v0.4)
+
+Nada que cambiar. Si el despliegue no se hace el 2026-12-01, aplicar la condición 2 de X7 antes de construir.
+
+## Para disenador-marca
+
+Anotar en `docs/diseno/2026-12-01-negocios-b2b.md` el `data-theme="light"` del bloque del inicio (X5). Sin objeción legal.
+
+## Puntos para que QA verifique (v0.4)
+
+- §P3 completo sobre el build de publicación.
+- LEG-230: en `/negocios/`, con Bucaramanga y la promoción vigente, el `summary` dice `¿Cómo sé en qué comuna queda la dirección?`. En el paso Envío del pedido, `Cómo consulto de qué comuna soy`.
+- LEG-233: sin JavaScript, «Ver precios en la ficha» se ve, los botones «Cotizar…» no, y el `<noscript>` trae el aviso idéntico a la sección «Aviso de privacidad del formulario de «Para negocios»» del documento 1.1.
+- El enlace «Negocios» del encabezado navega bien sin precarga, y el bloque del inicio pasa axe.
+
+## Normas marcadas VERIFICAR (v0.4)
+
+Sin consultas nuevas: la verificación es documental y de código. Siguen las de la v0.1 a la v0.3.
