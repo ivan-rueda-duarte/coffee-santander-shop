@@ -36,6 +36,11 @@ jobs:
         run: npm run e2e
         env:
           CI: "true"
+      # /negocios/ no existe en el build normal (LEG-204): se prueba con la previsualización, en otro build y otro puerto.
+      - name: Pruebas e2e de /negocios/ (previsualización)
+        run: npm run e2e:negocios
+        env:
+          CI: "true"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
