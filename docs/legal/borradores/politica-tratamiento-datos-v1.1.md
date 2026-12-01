@@ -69,6 +69,7 @@ Los cuatro supuestos con que se redactó esta corrección quedaron confirmados p
   - (a) **Pasar el correo de la tienda a Google Workspace**, que incluye una adenda de tratamiento de datos (Cloud Data Processing Addendum). La frase del §7 queda igual. Costo estimado: unos USD 7 por usuario al mes [VERIFICAR la tarifa vigente].
   - (b) **Seguir con Gmail gratuito y cambiar la frase** por: «Con las empresas que tratan datos por cuenta nuestra acordamos las condiciones de transmisión que exige el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015, cuando el servicio lo permite; Google presta el correo con sus propias condiciones de privacidad». Esta salida es más débil ante la SIC.
   Legal recomienda la (a).
+  **Decisión del abogado (2026-12-01): opción (b).** Se mantiene Gmail gratuito y el §7 usa la frase de la opción (b).
 - **A5. (nueva)** ¿Valida el límite de dos (2) mensajes de seguimiento, dentro de los horarios del bloque de promociones, como suficiente para que el seguimiento no se tenga por publicidad bajo la Ley 2300 de 2023 [VERIFICAR la frecuencia permitida]?
 - **A6. (nueva)** ¿Valida que una compra B2B cerrada por chat o por correo se autorice con «ACEPTO» después de enviar el enlace a la política (C10), sin pasar por la casilla de la web?
 
@@ -164,7 +165,7 @@ Para atender tu pedido o tu solicitud de cotización usamos servicios de otras e
 
 No vendemos ni alquilamos tus datos.
 
-**Datos fuera de Colombia.** Estados Unidos figura en la lista de países con nivel adecuado de protección de la Superintendencia de Industria y Comercio (Circular Externa 005 de 2017). Si algún servicio de entrega trata tus datos en un país que no esté en esa lista, la casilla de autorización incluye tu consentimiento expreso para hacerlo, solo para atender tu pedido (artículo 26 de la Ley 1581 de 2012). Con las empresas que tratan datos por cuenta nuestra acordamos las condiciones de transmisión que exige el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015. *[Pendiente de A4.]*
+**Datos fuera de Colombia.** Estados Unidos figura en la lista de países con nivel adecuado de protección de la Superintendencia de Industria y Comercio (Circular Externa 005 de 2017). Si algún servicio de entrega trata tus datos en un país que no esté en esa lista, la casilla de autorización incluye tu consentimiento expreso para hacerlo, solo para atender tu pedido (artículo 26 de la Ley 1581 de 2012). Con las empresas que tratan datos por cuenta nuestra acordamos las condiciones de transmisión que exige el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015, cuando el servicio lo permite; Google presta el correo con sus propias condiciones de privacidad.
 
 ## 8. Tus derechos
 
