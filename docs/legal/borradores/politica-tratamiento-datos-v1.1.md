@@ -8,16 +8,17 @@ Este archivo no se publica. El build solo lee `docs/legal/politica-tratamiento-d
 
 **Base.** El «Texto para el consumidor» de `politica-tratamiento-datos.md`, versión 1.0 (D2 del paquete del abogado, con los añadidos de legal de LEG-167 y LEG-169). Todo lo que no figura en la tabla de cambios queda igual, letra por letra.
 
-## Supuestos de esta corrección
+## Hechos confirmados por el dueño (2026-12-01)
 
-El concepto pidió unos datos que todavía no se tienen. Esta versión se redactó con estos supuestos. Si alguno no se cumple, el texto marcado se ajusta antes de publicar.
+Los cuatro supuestos con que se redactó esta corrección quedaron confirmados por el dueño el 2026-12-01, junto con el uso de una cuenta gratuita de Gmail (A4).
 
-| # | Supuesto | Texto que depende de él |
+| # | Hecho confirmado | Texto que depende de él |
 |---|---|---|
 | S1 | Una venta B2B puede cerrarse por chat o por correo sin pasar por el carrito de la web. | C10 (ACEPTO en las compras de negocios) |
 | S2 | Las muestras se envían sin costo y se registran como gasto, con su guía de envío. | C14 |
 | S3 | El usuario puede editar el mensaje prellenado antes de enviarlo. | C12 |
 | S4 | La sociedad no supera 100.000 UVT de activos totales, así que no está obligada a inscribirse en el RNBD (Decreto 090 de 2018) [VERIFICAR]. | Ninguno; queda solo como nota |
+| S5 | El correo de la tienda (desantander.tienda@gmail.com) es una cuenta gratuita de Gmail, no de Google Workspace. | §7, último párrafo (A4) |
 
 ## Cómo se publica cuando el abogado lo valide (un solo commit, un solo build)
 
@@ -64,7 +65,10 @@ El concepto pidió unos datos que todavía no se tienen. Esta versión se redact
 - **A1.** ¿Basta publicar la 1.1 con su fecha y la nota «Novedades de la versión 1.1» (C18) para comunicar el cambio? Ver el §12 de D2 y el art. 13 del Decreto 1377, que pide comunicar el cambio «antes de o a más tardar al momento» de aplicarlo. **Concepto:** sí. La finalidad nueva solo se aplica a quien llena el formulario de negocios y la autoriza ahí, y los datos de los clientes actuales no se usan para ella, así que no hace falta una nueva autorización. La nota cumple el compromiso del §12.
 - **A2.** ¿Valida los doce (12) meses y la nueva forma de contarlos de C14? **Concepto:** sí. El plazo es razonable (Decreto 1377, art. 11) y el cómputo ya no depende de los mensajes de la tienda.
 - **A3.** ¿Valida la cobertura de los datos de terceros (C4 y C12)? **Concepto:** la declaración del remitente sola no basta. Con el aviso directo al contacto en la primera respuesta, sí.
-- **A4. (nueva)** El §7 afirma que con los encargados «acordamos las condiciones de transmisión» (art. 2.2.2.25.5.2 del Decreto 1074 de 2015). Si el correo de la tienda es una cuenta gratuita de gmail.com y no de Google Workspace, ¿basta con los términos de servicio de Google, o hay que migrar a Workspace o cambiar la frase? Este punto viene de la 1.0, pero ahora pesa más porque el correo pasa a ser un canal para recibir datos.
+- **A4. (nueva)** El §7 afirma que con los encargados «acordamos las condiciones de transmisión» (art. 2.2.2.25.5.2 del Decreto 1074 de 2015). **El dueño confirmó que el correo es una cuenta gratuita de Gmail.** Con esa cuenta no hay una adenda de tratamiento de datos que firmar, y Google la presta con sus términos para consumidores, así que la frase es difícil de probar. Legal propone dos salidas para que el abogado elija:
+  - (a) **Pasar el correo de la tienda a Google Workspace**, que incluye una adenda de tratamiento de datos (Cloud Data Processing Addendum). La frase del §7 queda igual. Costo estimado: unos USD 7 por usuario al mes [VERIFICAR la tarifa vigente].
+  - (b) **Seguir con Gmail gratuito y cambiar la frase** por: «Con las empresas que tratan datos por cuenta nuestra acordamos las condiciones de transmisión que exige el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015, cuando el servicio lo permite; Google presta el correo con sus propias condiciones de privacidad». Esta salida es más débil ante la SIC.
+  Legal recomienda la (a).
 - **A5. (nueva)** ¿Valida el límite de dos (2) mensajes de seguimiento, dentro de los horarios del bloque de promociones, como suficiente para que el seguimiento no se tenga por publicidad bajo la Ley 2300 de 2023 [VERIFICAR la frecuencia permitida]?
 - **A6. (nueva)** ¿Valida que una compra B2B cerrada por chat o por correo se autorice con «ACEPTO» después de enviar el enlace a la política (C10), sin pasar por la casilla de la web?
 
