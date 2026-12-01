@@ -118,6 +118,12 @@ export const TEXTOS_ENVIO_NEGOCIOS = {
     "Si su pedido pesa más de 5 kg o va a un destino de zona 5, el envío y el plazo se cotizan: se los confirmamos por WhatsApp antes de que pague, y el plazo no pasa de 30 días calendario.",
   /** Se agrega a la salvedad solo con la promoción vigente. */
   salvedadEnvioGratis: " Salvo en las siete comunas de Bucaramanga con envío gratis.",
+  /**
+   * Título de la cifra 3 (microcopy v1.15 §11.5, LEG-220): nunca «Envío gratis» como cifra grande, porque la condición
+   * va en letra menor (§8.6, prohibidos) y, con la promoción terminada, contradiría el aviso de terminación.
+   */
+  tituloEnvioGratis: "Siete comunas",
+  tituloEnvioGratisTerminado: "Promoción terminada",
   envioGratis: "Envío gratis en siete comunas de Bucaramanga, con cualquier peso, si verificamos por el chat que la dirección está en una de ellas.",
   verCondiciones: "Ver condiciones",
   pago: "Paga por transferencia bancaria o Bre-B después de aceptar el total en el chat, y despachamos cuando recibimos el pago. No recibimos efectivo ni pagos contraentrega.",

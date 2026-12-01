@@ -42,6 +42,12 @@ describe("textos de /negocios/ (microcopy §11.12)", () => {
     expect(TODOS).not.toMatch(/\$|Gramo a/);
   });
 
+  it("la cifra del envío no se titula «Envío gratis» ni vigente ni terminada (LEG-220, QA-042)", () => {
+    expect(t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratis).toBe("Siete comunas");
+    expect(t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratisTerminado).toBe("Promoción terminada");
+    for (const titulo of [t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratis, t.TEXTOS_ENVIO_NEGOCIOS.tituloEnvioGratisTerminado]) expect(titulo).not.toMatch(/gratis/i);
+  });
+
   it("no usa emojis", () => {
     expect(TODOS).not.toMatch(/\p{Extended_Pictographic}/u);
   });
