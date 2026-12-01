@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { decidirNegocios, VARIABLE_PREVISUALIZAR_NEGOCIOS, type DecisionNegocios } from "../domain/negocios/publicacion";
+import { decidirNegocios, VARIABLE_DESPLIEGUE, VARIABLE_PREVISUALIZAR_NEGOCIOS, type DecisionNegocios } from "../domain/negocios/publicacion";
 
 // Compuerta de publicación de /negocios/ (LEG-204). La leen next.config.ts (que decide si la ruta existe en el
 // build), el build de las páginas y `npm run datos`. Imports relativos: next.config.ts no resuelve el alias «@/».
@@ -8,12 +8,13 @@ import { decidirNegocios, VARIABLE_PREVISUALIZAR_NEGOCIOS, type DecisionNegocios
 /**
  * `NEGOCIOS_PREVISUALIZAR=si`: abre `/negocios/` en un build local o de e2e aunque la Política de datos publicada
  * todavía sea anterior a la 1.1. La página sale con `noindex` y el sitemap no la incluye.
- * Prohibido en el despliegue: con GITHUB_PAGES=true lanza un error (publicaría la página sin la finalidad en la Política).
+ * Prohibido en el despliegue: lanza un error con `GITHUB_PAGES=true` o con `DESPLIEGUE=si` (LEG-221). `deploy.yml` define
+ * `DESPLIEGUE=si` en el build, porque con dominio propio `GITHUB_PAGES` vale `false` y no protegería.
  */
 export function previsualizarNegocios(entorno: Readonly<Record<string, string | undefined>> = process.env): boolean {
   const activo = entorno[VARIABLE_PREVISUALIZAR_NEGOCIOS] === "si";
-  if (activo && entorno.GITHUB_PAGES === "true") {
-    throw new Error(`${VARIABLE_PREVISUALIZAR_NEGOCIOS}=si no se puede usar en el despliegue (GITHUB_PAGES=true): publicaría /negocios/ antes de que la Política de tratamiento de datos 1.1 esté validada y publicada (LEG-204).`);
+  if (activo && (entorno.GITHUB_PAGES === "true" || entorno[VARIABLE_DESPLIEGUE] === "si")) {
+    throw new Error(`${VARIABLE_PREVISUALIZAR_NEGOCIOS}=si no se puede usar en el despliegue (${VARIABLE_DESPLIEGUE}=si o GITHUB_PAGES=true): publicaría /negocios/ antes de que la Política de tratamiento de datos 1.1 esté validada y publicada (LEG-204, LEG-221).`);
   }
   return activo;
 }

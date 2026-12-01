@@ -9,6 +9,9 @@ export const VERSION_POLITICA_NEGOCIOS = "1.1";
 /** Nombre de la variable de entorno de solo desarrollo que abre la página para previsualizarla (nunca en el despliegue). */
 export const VARIABLE_PREVISUALIZAR_NEGOCIOS = "NEGOCIOS_PREVISUALIZAR";
 
+/** Variable que `.github/workflows/deploy.yml` pone en `si` en el build del despliegue; con ella la previsualización lanza error (LEG-221). */
+export const VARIABLE_DESPLIEGUE = "DESPLIEGUE";
+
 /** «1.1» → [1, 1]; «1.10» → [1, 10]; «1» → [1, 0]. null si no es un número de versión (se trata como cerrado). */
 function partesVersion(version: string): [number, number] | null {
   const m = /^(\d+)(?:\.(\d+))?$/.exec(version.trim());
@@ -43,4 +46,16 @@ export function decidirNegocios(versionPoliticaDatos: string, previsualizar: boo
   if (politicaVigente) return { publicado: true, motivo: "politica", politicaVigente };
   if (previsualizar) return { publicado: true, motivo: "previsualizacion", politicaVigente };
   return { publicado: false, motivo: "politica-pendiente", politicaVigente };
+}
+
+/**
+ * Comprobación posterior al build del despliegue (LEG-221): `out/negocios/` no puede existir mientras la Política publicada sea
+ * anterior a la 1.1, venga de donde venga (previsualización, un cambio en next.config.ts, otra variable). Devuelve el mensaje
+ * de error, o null si todo está en orden. Con una versión ilegible falla cerrado.
+ */
+export function errorSalidaNegocios(existeSalidaNegocios: boolean, versionPoliticaDatos: string): string | null {
+  if (!existeSalidaNegocios) return null;
+  const cmp = compararVersiones(versionPoliticaDatos, VERSION_POLITICA_NEGOCIOS);
+  if (cmp !== null && cmp >= 0) return null;
+  return `out/negocios/ existe, pero version_politica_datos es «${versionPoliticaDatos || "(vacía)"}», anterior a ${VERSION_POLITICA_NEGOCIOS}: no se despliega /negocios/ sin la Política de tratamiento de datos ${VERSION_POLITICA_NEGOCIOS} publicada (LEG-204, LEG-221).`;
 }

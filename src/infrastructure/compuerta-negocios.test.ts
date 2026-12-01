@@ -14,6 +14,12 @@ describe("previsualizarNegocios", () => {
     expect(() => previsualizarNegocios({ NEGOCIOS_PREVISUALIZAR: "si", GITHUB_PAGES: "true" })).toThrow(/no se puede usar en el despliegue/);
     expect(previsualizarNegocios({ GITHUB_PAGES: "true" })).toBe(false);
   });
+  it("tampoco en un despliegue con dominio propio, donde GITHUB_PAGES vale false (LEG-221)", () => {
+    expect(() => previsualizarNegocios({ NEGOCIOS_PREVISUALIZAR: "si", DESPLIEGUE: "si", GITHUB_PAGES: "false" })).toThrow(/DESPLIEGUE=si/);
+    expect(() => previsualizarNegocios({ NEGOCIOS_PREVISUALIZAR: "si", DESPLIEGUE: "si" })).toThrow(/no se puede usar en el despliegue/);
+    expect(previsualizarNegocios({ DESPLIEGUE: "si", GITHUB_PAGES: "false" })).toBe(false);
+    expect(previsualizarNegocios({ NEGOCIOS_PREVISUALIZAR: "si", DESPLIEGUE: "no", GITHUB_PAGES: "false" })).toBe(true);
+  });
 });
 
 describe("versionPoliticaEnConfig", () => {
