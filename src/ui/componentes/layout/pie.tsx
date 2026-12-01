@@ -51,21 +51,18 @@ export function Pie({ tienda, anio, negocios = false }: { tienda: ConfigTienda; 
                 </Link>
               </dd>
             </div>
-            <div>
+            <div data-testid="pie-la-tienda">
               <dt className="overline text-eyebrow">{TEXTOS_NAVEGACION_CONTENIDO.pieTitulo}</dt>
+              {/* Un <dd> por enlace, como «Negocios»: la única lista (<ul>) del pie es la de información legal. */}
               <dd className="mt-1">
-                <ul data-testid="pie-la-tienda">
-                  <li>
-                    <Link href={RUTA_QUIENES_SOMOS} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                      {TEXTOS_NAVEGACION_CONTENIDO.quienesSomos}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={RUTA_MUNDO_CAFE} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                      {TEXTOS_NAVEGACION_CONTENIDO.mundoCafe}
-                    </Link>
-                  </li>
-                </ul>
+                <Link href={RUTA_QUIENES_SOMOS} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                  {TEXTOS_NAVEGACION_CONTENIDO.quienesSomos}
+                </Link>
+              </dd>
+              <dd>
+                <Link href={RUTA_MUNDO_CAFE} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                  {TEXTOS_NAVEGACION_CONTENIDO.mundoCafe}
+                </Link>
               </dd>
             </div>
             {negocios && (
