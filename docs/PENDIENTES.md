@@ -177,3 +177,18 @@ Revisión: `docs/legal/revisiones/2026-11-30-presentacion-2500g.md`. Dictamen: *
 - **Promociones: «no por ahora» (decisión del dueño, 2026-11-06).** Sustituye P12 = b. No hay casilla ni finalidad promocional; la política §3 y los términos §13 dicen que no se envían promociones sin autorización aparte. P14, P15 y D-15 sin objeto. Si se reabre: nueva versión de la política antes de implementar, con los textos de la v0.6 (historial de Git) y la Ley 2300 de 2023.
 - Casillas (paquete v1): «Autorizo a De Santander a tratar mis datos personales para gestionar mi pedido, conforme a la Política de Tratamiento de Datos versión 1 del 6 de noviembre de 2026, que leí.» y «Leí y acepto los Términos y condiciones versión 1 del 6 de noviembre de 2026.» Sin marcar; separadas; versión y fecha desde `config.csv`. Recomendación abierta (P21): añadir la frase sobre WhatsApp (Meta) fuera de Colombia.
 - Prueba de la autorización: línea final del mensaje de WhatsApp (microcopy §5.2) y respuesta «ACEPTO» en el chat antes de procesar el pedido (operación del dueño; guion en microcopy §5.7). Los chats de WhatsApp Business se respaldan.
+
+## Página «Para negocios» (`/negocios/`, 2026-12-01)
+
+- TODO(dato) D-33: condiciones de las muestras para negocios (gratis o con costo, tamaño, quién paga el envío, cuántas por negocio). Mientras no exista, la página solo dice que se pueden pedir y que las condiciones se confirman por el chat.
+- TODO(dato) D-34: testimonios reales de negocios clientes (con autorización escrita). La sección de testimonios no se construye hasta tenerlos.
+- TODO(dato) D-35: si se factura a nombre del negocio, qué datos pide el contador (NIT, razón social, correo de facturación electrónica). Hoy el formulario no pide NIT.
+- *(legal, 2026-12-01)* Revisión: `docs/legal/revisiones/2026-12-01-negocios-b2b.md` (LEG-204 a LEG-219). Dictamen: **No conforme** para publicar la página hasta cerrar LEG-204 (Política v1.1 validada por el abogado y publicada en el mismo build) y decidir P44. Microcopy v1.14 §11.
+- D-33 (ampliado por LEG-209): sea cual sea la condición, la muestra es una bolsa cerrada de fábrica (o una muestra que el fabricante empaca y rotula con su NSA). La tienda no porciona café. Si es gratis, hay que publicar sus condiciones antes de anunciarla así.
+- TODO(dato) D-36 (LEG-218; amplía D-6): plazo de conservación de las solicitudes de cotización que no terminan en compra. Propuesta de legal: 12 meses desde el último mensaje. Va en la Política v1.1, §6.
+- P42 (LEG-206): ¿condiciones distintas para negocios? (a) No, mismos Términos para todos (recomendada); (b) contrato B2B aparte redactado por el abogado, solo para quien no es consumidor.
+- P43 (LEG-205): cierre de la compra después de una cotización. (a) Carrito hasta {max_por_linea} bolsas por línea; más, por el chat con el resumen y ACEPTO, más la frase nueva en D1 §1 (recomendada); (b) todo por el chat; (c) también por correo.
+- P44 (LEG-208): ¿Café Arreboles (sin NSA) en `/negocios/`? (a) No: solo cafés con `nsa` (recomendada); (b) sí, con nueva aceptación escrita del dueño que mencione la venta a establecimientos.
+- P45 (LEG-204): ¿botón «Enviar por correo» en el lanzamiento? (a) Sí, con la Política v1.1 completa (recomendada); (b) solo WhatsApp por ahora.
+- P46 (LEG-207): ¿precios en `/negocios/`? (a) Ninguno, con el enlace a la ficha (recomendada); (b) precio por tamaño, PUM y leyenda de IVA.
+- Validación del abogado: Política v1.1 (revisión §2.1) y, si se decide P43, la frase nueva de D1 §1. Se le informa el análisis de quién es consumidor (revisión §1.2).

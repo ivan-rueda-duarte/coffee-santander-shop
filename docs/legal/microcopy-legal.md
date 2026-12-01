@@ -1,6 +1,8 @@
-> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.13 — 2026-11-30.
+> BORRADOR — Pendiente de revisión y aprobación por el abogado responsable. Versión 1.14 — 2026-12-01.
 
 # Microcopy legal
+
+**Aviso de la v1.14 (2026-12-01, LEG-204 a LEG-219).** Nueva §11: página «Para negocios» (`/negocios/`). Contiene el encabezado, los beneficios, los segmentos, los cafés, las muestras, el envío y el pago, el formulario de cotización, la casilla y el aviso de privacidad, el mensaje de WhatsApp y el correo, los metadatos, la plantilla de respuesta por el chat, «Solicitud lista» y las expresiones prohibidas. Las §1 a §10 no cambian. **No se publica sin la Política de tratamiento de datos v1.1** (texto propuesto en la revisión, §2.1, pendiente de validación del abogado). D1, D3 y D4 no cambian.
 
 **Aviso de la v1.13 (2026-11-30, LEG-192 a LEG-201).** Nueva §10: contenido neto (una sola forma: `250 g`, `500 g`, `1 kg`, `2,5 kg`; nunca `2.500 g`) y precio por unidad de medida (`Gramo a $…`) en todas las presentaciones. §2 «Cómo pedir», paso 1, y §5.5, línea de producto, ajustados. D1 a D4 no cambian.
 
@@ -14,7 +16,7 @@
 
 Textos exactos del sitio que tienen fundamento legal. El desarrollador los copia sin cambios; `{}` son variables que pone el código y salen de `data/config.csv` o de los CSV de datos. Cada texto distingue **exige la norma** y **se recomienda**.
 
-Secciones: **§1** precio, IVA y envío; **§2** inicio, Historia y confirmación (modelo C); **§3** ficha del café (marca, fabricante, notificación sanitaria, molienda, precio); **§4** documento, código postal y casilla de datos; **§5** casilla de términos, mensaje de WhatsApp, retracto, vendedor, plazos, PQR y `/envios/`; **§6** configuración y CSV; **§7** textos que se retiran; **§8** envío gratis en comunas de Bucaramanga; **§9** flujo del pedido en tres pasos (v1.10; vista «Mensaje listo» en §9.6, v1.12).
+Secciones: **§1** precio, IVA y envío; **§2** inicio, Historia y confirmación (modelo C); **§3** ficha del café (marca, fabricante, notificación sanitaria, molienda, precio); **§4** documento, código postal y casilla de datos; **§5** casilla de términos, mensaje de WhatsApp, retracto, vendedor, plazos, PQR y `/envios/`; **§6** configuración y CSV; **§7** textos que se retiran; **§8** envío gratis en comunas de Bucaramanga; **§9** flujo del pedido en tres pasos (v1.10; vista «Mensaje listo» en §9.6, v1.12); **§10** contenido neto y PUM (v1.13); **§11** página «Para negocios» (v1.14).
 
 Cambios de la v1.8 (2026-11-12, QA-013; LEG-139): §2, párrafos 1 y 2 de la Historia reescritos sobre el texto pedido por el dueño, con dos variantes según que todos los cafés activos traigan marca y fabricante (LEG-070) y regla de la lista de datos; §7 retira el texto del dueño. El texto público de los documentos versión 2 no cambia.
 
@@ -589,3 +591,236 @@ Revisión: `revisiones/2026-11-30-presentacion-2500g.md`.
 `{valor}` = precio de la bolsa ÷ gramos, **truncado** a dos decimales (`floor(precio × 100 / gramos)` centavos), con coma decimal y punto de miles si llega a 1.000. Ejemplos: $30.000 / 250 g → `Gramo a $120,00`; $210.000 / 2,5 kg → `Gramo a $84,00`. Unidad única para todo el café: gramo. Letra de al menos el 50 % de la altura del precio y contigua a él. Nunca acompañado de «ahorra», «mayorista» ni porcentajes.
 
 **Exige la norma:** Circular Única SIC, Título II, num. 2.3.3 (Circular Externa 011 de 2020), aplicable a ventas a distancia y comercio electrónico de preempacados de más de 50 g; Ley 1480, art. 26 (`VERIFICAR` el texto vigente del numeral en la sede de la SIC).
+
+## 11. Página «Para negocios» (`/negocios/`) (v1.14; LEG-204 a LEG-219)
+
+Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: `docs/diseno/2026-12-01-negocios-b2b.md`. **Estado:** textos de interfaz revisados por legal. No se publican hasta que la Política de tratamiento de datos v1.1 esté validada por el abogado y salga en el mismo build (LEG-204). Las variantes que dependen de una decisión del dueño (P43 a P46) están marcadas.
+
+**Trato.** La página es comercial y va de **usted** (marca v4.1 y diseño §1). La casilla va en primera persona. El bloque del inicio va de **tú**, como el resto de la portada.
+
+### 11.1 Encabezado de la página (hero)
+
+| Dónde | Texto exacto |
+|---|---|
+| Antetítulo | `PARA NEGOCIOS` |
+| Titular (Fraunces; remate en itálica) | `Café santandereano *para su negocio*` (alternativa de diseño, también conforme: `Café de provincia *para su mesa*`) |
+| Bajada | `Para hoteles, empresas y oficinas, cafeterías y restaurantes. Vendemos cafés de marcas de Santander, en bolsas cerradas de fábrica, y despachamos desde {ciudad_despacho}. Pida su cotización por WhatsApp.` |
+| CTA principal (a `#cotizar`) | `Pedir cotización` |
+| Enlace secundario (a `#cafes`) | `Ver los cafés` |
+| Texto alternativo de la foto `cafetal-montana.jpg` | `Cafetal en una ladera de montaña.` (sin nombrar finca, municipio ni caficultor mientras no conste el origen de la foto; LEG-104) |
+
+### 11.2 Tres beneficios
+
+| # | Titular | Texto |
+|---|---|---|
+| 1 | `Origen a la vista` | `Cada café dice de qué provincia y municipio de Santander viene. En su ficha están los demás datos que publicamos, con respaldo del rótulo o del fabricante.` |
+| 2 | `Bolsas cerradas de fábrica` | `Le entregamos cada café en su bolsa cerrada, tal como la empaca su fabricante, en grano o molido según el café. No reempacamos ni molemos a pedido.` |
+| 3 | `Cotización por el chat` | `Le confirmamos por WhatsApp la disponibilidad, el envío y el total antes de que pague. Pedir una cotización no lo compromete a comprar.` |
+
+### 11.3 Segmentos y cafés
+
+**Tarjetas de segmento** (título, texto, botón que preselecciona el segmento):
+
+| Segmento | Texto | Botón |
+|---|---|---|
+| `Hoteles` | `Para el desayuno, el restaurante del hotel o las habitaciones. Cuéntenos cuánto café usa y le preparamos la cotización.` | `Cotizar para hoteles` |
+| `Empresas y oficinas` | `Para la cafetera de la oficina, las reuniones o un detalle para su equipo o sus clientes.` | `Cotizar para empresas` |
+| `Cafeterías` | `Para preparar en su barra. El café molido viene molido de fábrica; si muele en su local, elija grano.` | `Cotizar para cafeterías` |
+| `Restaurantes` | `Para el café de la carta y la sobremesa.` | `Cotizar para restaurantes` |
+
+**Sección de cafés:**
+
+| Dónde | Texto exacto |
+|---|---|
+| Antetítulo | `LOS CAFÉS` |
+| Titular | `Los cafés que puede *pedir*` |
+| Bajada | `Son los cafés de la tienda, con la marca de su fabricante. Elija en el formulario los que le interesan.` |
+| Tarjeta, tamaños (nivel 1, gris) | `Tamaños: {tamaños con el formateador de §10.1, unidos con « · »}` · `Presentación: {Grano · Molido}` |
+| Tarjeta, precio | **P46 (a), recomendada:** ninguno; enlace `Ver precios en la ficha` (a `/cafes/<slug>/`). **P46 (b):** cada tamaño con su precio y `Gramo a ${valor}` contiguo (§10.2), y bajo la lista la leyenda de IVA de la ficha. **Nunca** solo el PUM (LEG-207) |
+| Tarjeta, enlace al formulario | `Cotizar este café` |
+| Café agotado | Pastilla `Agotado`, sin enlace de cotización |
+| Lista de cafés que se muestran | **P44 (a), recomendada:** activos con `nsa`. **P44 (b):** todos los activos (requiere nueva aceptación escrita del dueño, LEG-208) |
+| Sin cafés para mostrar | `En este momento no hay cafés disponibles. Escríbanos por WhatsApp al {whatsapp con formato} y le contamos.` |
+| Nota bajo la lista | `En la tienda puede pedir hasta {max_por_linea} bolsas por café y presentación. Para cantidades mayores, coordinamos el pedido por WhatsApp.` (sujeta a P43; nunca con la palabra «mínimo») |
+
+### 11.4 Muestras
+
+| Dónde | Texto exacto |
+|---|---|
+| Bloque en la página (dentro de logística o antes del formulario) | `¿Quiere probar antes? Pida una muestra en el formulario. Las muestras son bolsas cerradas, tal como las empaca el fabricante. Las condiciones se las confirmamos por el chat antes de enviarla.` |
+| Casilla del formulario | `Quiero una muestra` |
+| Ayuda de la casilla | `Le confirmamos por el chat qué café y qué tamaño podemos enviarle, si tiene costo y quién paga el envío.` |
+
+**Mientras D-33 esté abierto:** sin «gratis», «sin costo», «de cortesía», tamaño, número de muestras ni envío. **Cuando D-33 diga que son gratis**, se publica en la página un bloque «Condiciones de las muestras» (quién puede pedirla, cuántas por negocio, tamaño, quién paga el envío, vigencia) y legal redacta el texto. Es una promoción (Ley 1480, art. 5 num. 10 y art. 33). Nunca se porciona café para hacer muestras (LEG-209).
+
+### 11.5 Envío, plazos y pago
+
+| Dónde | Texto exacto |
+|---|---|
+| Antetítulo | `ENVÍO Y PAGO` |
+| Titular | `Así le *llega*` |
+| Nota de diseño (se recomienda) | `Esta página no usa el carrito: su solicitud sale por WhatsApp o por correo. Si prefiere comprar de una vez, agregue los cafés al carrito desde el catálogo.` |
+| Cifra 1 | `{ciudad_despacho}` · `Despachamos desde {ciudad_despacho} a todo Colombia. El envío se calcula por zona y peso, como en cualquier pedido.` |
+| Cifra 2 | `Plazos` · `Hasta {plazo_maximo de la zona 1} en {ciudad_despacho} y su área metropolitana, y hasta {plazo_maximo de la zona 4} en el resto del país, contados desde el día hábil siguiente al pago.` + enlace ` Ver plazos por zona` (a `/envios/#plazos`) |
+| Salvedad de volumen (mismo bloque, misma letra, **obligatoria**, LEG-211) | `Si su pedido pesa más de 5 kg o va a un destino de zona 5, el envío y el plazo se cotizan: se los confirmamos por WhatsApp antes de que pague, y el plazo no pasa de 30 días calendario.` Con la promoción vigente, se agrega: ` Salvo en las siete comunas de Bucaramanga con envío gratis.` |
+| Cifra 3, solo con la promoción vigente (LEG-212) | `Envío gratis en siete comunas de Bucaramanga, con cualquier peso, si verificamos por el chat que la dirección está en una de ellas.` + enlace ` Ver condiciones` (a `/envios/#envio-gratis`) |
+| Cifra 3, promoción terminada (30 días desde `envio_gratis_terminada`) | El aviso de §8.6.1 («El envío gratis en siete comunas de Bucaramanga terminó el…»), letra por letra |
+| Pago | `Paga por transferencia bancaria o Bre-B después de aceptar el total en el chat, y despachamos cuando recibimos el pago. No recibimos efectivo ni pagos contraentrega.` |
+| Precios e IVA | `Los precios son los publicados en cada ficha, {leyenda de IVA de config.csv: «con IVA del 5 % incluido» \| «con todos los impuestos incluidos»}.` |
+| Factura | `En cada compra emitimos factura electrónica.` (Nada más hasta D-35, LEG-213) |
+| Pedidos periódicos (opcional) | `Si necesita café cada cierto tiempo, díganos la frecuencia. Le confirmamos la disponibilidad antes de cada pedido.` |
+| Documentos | `Sus compras se rigen por los ` + `Términos y condiciones` + ` y por ` + `Envíos, devoluciones, retracto y garantía` + `.` (enlaces a `/legal/terminos/` y `/envios/`) |
+
+La cifra 2 lee `data/plazos_envio.csv`; hoy diría «Hasta 3 días hábiles en Bucaramanga… hasta 10 días hábiles en el resto del país». Si el área de la zona 1 cambia, el texto «y su área metropolitana» se revisa con legal.
+
+### 11.6 Formulario de cotización
+
+| Dónde | Texto exacto |
+|---|---|
+| Antetítulo | `COTIZACIÓN` |
+| Titular | `Pida su *cotización*` |
+| Bajada | `Llene sus datos y envíe la solicitud por WhatsApp o por correo. No es un pedido ni lo compromete a comprar. Le respondemos de lunes a viernes, de 7:00 a. m. a 5:00 p. m., con la disponibilidad, el precio y el envío.` |
+| Leyenda de obligatorios | `Todos los campos son obligatorios, salvo los marcados «opcional».` |
+
+| Campo | Etiqueta | Ayuda (siempre visible) | Opciones |
+|---|---|---|---|
+| Negocio | `Nombre del negocio` | — | — |
+| Segmento | `Tipo de negocio` (`legend`) | — | `Hotel` · `Empresa u oficina` · `Cafetería` · `Restaurante` · `Otro` (se recomienda `Otro`, para no obligar a elegir una categoría falsa) |
+| Nombre | `Su nombre` | — | — |
+| Celular | `Celular` | `Le respondemos por WhatsApp a este número.` | — |
+| Correo | `Correo (opcional)` | `Solo si prefiere que le respondamos por correo.` | — |
+| Municipio | `Municipio de entrega` | — | El mismo selector del paso Envío |
+| Comuna | `Comuna (opcional)` | Igual que microcopy §8.2 | Igual que §8.2. Solo con Bucaramanga **y** la promoción vigente |
+| Cafés | `Cafés de interés` (`legend`) | `Elija uno o varios.` | Un café por casilla, con su `nombre` del CSV (según P44), y `Quiero que me recomienden` |
+| Presentación | `Presentación` (`legend`) | `El molido viene molido de fábrica; no molemos a pedido.` | `Grano entero` · `Molido` · `Los dos` · `Aún no lo sé` |
+| Volumen | `Volumen estimado` | `Con sus palabras: cuántas bolsas y de qué tamaño, por ejemplo «10 bolsas de 500 g al mes».` | Texto libre, máximo 300 caracteres |
+| Frecuencia | `Frecuencia` (`legend`) | — | `Una sola vez` · `Cada semana` · `Cada 15 días` · `Cada mes` · `Aún no lo sé` |
+| Muestra | `Quiero una muestra` (casilla, opcional) | §11.4 | — |
+
+| Botón | Texto exacto |
+|---|---|
+| Principal | `Enviar por WhatsApp` |
+| Secundario (P45 a) | `Enviar por correo` |
+
+Diseño propuso «Pedir cotización por WhatsApp» y «Pedir cotización por correo». También son conformes. Legal prefiere los cortos porque el titular ya dice «cotización». Decide diseño. Con cualquiera de los dos, nunca se usa «Comprar», «Hacer pedido» ni «Finalizar».
+
+### 11.7 Casilla, aviso de privacidad y errores
+
+**Casilla de autorización (obligatoria, sin marcar, enlace a `/legal/privacidad/`).** Lee la versión y la fecha (en letras) de `config.csv`:
+
+> ☐ Autorizo a De Santander SAS a tratar los datos que escribí en este formulario para responder mi solicitud de cotización, enviarme la cotización y, si la pedí, coordinar la muestra, por WhatsApp o por correo. Entiendo que la solicitud viaja por WhatsApp (Meta) o por mi correo, y que algunos servicios tratan los datos fuera de Colombia. Leí la Política de tratamiento de datos versión {version_politica_datos} del {fecha_politica_datos}.
+
+Con P45 (b), sin botón de correo: se quitan «, por WhatsApp o por correo» y « o por mi correo».
+
+**Aviso de privacidad** (pie del formulario, encima de los botones y debajo de la casilla; «/legal/privacidad/» es un enlace):
+
+> De Santander SAS (NIT {nit}, {correo_contacto}, WhatsApp {whatsapp con formato}) trata los datos de esta solicitud para responderla, enviarle la cotización, coordinar la muestra si la pide y, si decide comprar, atender su pedido. No los usamos para promociones. Este sitio no guarda lo que usted escribe: los datos viajan solo en el mensaje que usted envía por WhatsApp (Meta) o desde su propio correo, y los conservamos en WhatsApp Business y en nuestro correo (Google), que los tratan fuera de Colombia. Puede conocer, corregir o borrar sus datos y retirar su autorización. Si escribe datos de otra persona, cuente con su autorización. Lea la política en /legal/privacidad/.
+
+Con P45 (b): «o desde su propio correo» se elimina; «y en nuestro correo (Google)» se mantiene, porque la tienda puede responder por correo.
+
+**Errores** (debajo de cada campo y en el resumen):
+
+| Caso | Texto exacto |
+|---|---|
+| Título del resumen de errores | `Revise estos datos para enviar su solicitud:` |
+| Nombre del negocio vacío | `Escriba el nombre del negocio.` |
+| Tipo de negocio sin elegir | `Elija el tipo de negocio.` |
+| Su nombre vacío | `Escriba su nombre.` |
+| Celular vacío o inválido | El mismo texto y la misma regla del paso Envío del pedido |
+| Correo con formato inválido (solo si lo escribió) | `Revise el correo o déjelo en blanco.` |
+| Municipio sin elegir | `Elija el municipio de entrega.` |
+| Ningún café ni «Quiero que me recomienden» | `Elija al menos un café o «Quiero que me recomienden».` |
+| Presentación sin elegir | `Elija la presentación.` |
+| Volumen vacío | `Cuéntenos el volumen estimado.` |
+| Frecuencia sin elegir | `Elija la frecuencia.` |
+| Casilla de autorización sin marcar | `Para enviar su solicitud, autorice el tratamiento de sus datos.` |
+
+### 11.8 Mensaje de WhatsApp y correo
+
+**WhatsApp** (`https://wa.me/{whatsapp}?text=…`). Una línea por campo. Las líneas marcadas «si…» se omiten si no aplican. Sin emojis ni número DS:
+
+```
+¡Hola, De Santander! Les escribo desde la página Para negocios. Envío una solicitud de cotización; todavía no es un pedido.
+
+Negocio: {nombre del negocio}
+Tipo de negocio: {Hotel | Empresa u oficina | Cafetería | Restaurante | Otro}
+Contacto: {su nombre}
+Celular: {celular}
+Correo: {correo}                                   ← si lo escribió
+Entrega en: {municipio} ({departamento})
+Comuna: {comuna}                                   ← si eligió una comuna de la lista
+Cafés de interés: {café 1}; {café 2} | Quiero que me recomienden
+Presentación: {Grano entero | Molido | Grano entero y molido | Aún no lo sé}
+Volumen estimado: {texto}
+Frecuencia: {Una sola vez | Cada semana | Cada 15 días | Cada mes | Aún no lo sé}
+Muestra: quiero una muestra; espero las condiciones.   ← si marcó la casilla
+
+Autorizo el tratamiento de mis datos para responder esta solicitud, según la Política de tratamiento de datos v{version_politica_datos} del {fecha_politica_datos}.
+```
+
+Si eligió café y «Quiero que me recomienden», la línea es `Cafés de interés: {café 1}; {café 2}. También quiero que me recomienden.`. `{fecha_politica_datos}` va en letras («1 de diciembre de 2026»). La comuna **no** lleva «envío gratis» ni un valor: la cotización lo confirma.
+
+**Correo** (`mailto:{correo_contacto}?subject=…&body=…`, con `encodeURIComponent` y saltos de línea `%0D%0A`):
+
+| Parte | Texto exacto |
+|---|---|
+| Asunto | `Solicitud de cotización para negocios: {nombre del negocio}` |
+| Cuerpo | La plantilla de WhatsApp, con la primera línea reemplazada por `Hola, De Santander:` y una línea en blanco, seguida de `Les escribo desde la página Para negocios. Envío una solicitud de cotización; todavía no es un pedido.` El resto es igual, incluida la constancia |
+
+Si el cuerpo supera 1.800 caracteres, el botón de correo no recorta en silencio: muestra `El mensaje es muy largo para el correo. Acorte el volumen estimado o envíelo por WhatsApp.`
+
+### 11.9 Metadatos, navegación, inicio y pie
+
+| Dónde | Texto exacto |
+|---|---|
+| `title` | `Café para negocios \| De Santander` |
+| `description` y `og:description` | `Cotice café santandereano para su hotel, oficina, cafetería o restaurante. Cafés de marcas de Santander, en grano o molido, con despacho desde Bucaramanga.` |
+| `og:title` | `Café para negocios` |
+| `og:image:alt` | El mismo texto alternativo de §11.1 |
+| JSON-LD | Ninguno propio. Se admite `BreadcrumbList` (`Inicio` › `Para negocios`). Sin `Product`, `Offer`, `Service`, `priceRange`, `aggregateRating`, `review` ni `OfferShippingDetails` |
+| Encabezado | `Negocios` |
+| Pie | `Para negocios` |
+| Inicio, titular del bloque | `¿Compras café para un negocio?` |
+| Inicio, texto | `Pide una cotización para tu hotel, oficina, cafetería o restaurante.` |
+| Inicio, enlace (`origen`) | `Ver Para negocios` |
+
+### 11.10 Respuesta de la tienda por el chat (plantilla operativa; no se publica)
+
+**Cotización** (la manda el dueño por WhatsApp; si la solicitud llegó por correo, responde por correo y pide continuar por WhatsApp para cerrar):
+
+```
+Hola, {nombre}. Gracias por escribirnos. Esta es la cotización para {negocio}:
+• {Café} — {Grano entero | Molido} — {tamaño} × {cantidad} = {$ valor}
+Subtotal de productos: {$}
+Envío a {municipio}: {$ | se cotiza: $ | $0 (envío gratis, sujeto a verificar la dirección)}
+Total: {$} (precios con {leyenda de IVA})
+Plazo máximo de entrega: {plazo} desde el día hábil siguiente al pago.
+Pago: transferencia o Bre-B, después de aceptar el total.
+Esta cotización vale hasta el {fecha}. No es un pedido todavía.
+Hasta {max_por_linea} bolsas por café y presentación puede comprarlas en la tienda: {URL}. Si prefiere cerrar aquí, responda ACEPTO. Su compra se rige por los Términos y condiciones v{version_terminos} ({URL}/legal/terminos/) y la Política de tratamiento de datos v{version_politica_datos} ({URL}/legal/privacidad/).
+```
+
+Muestra, si la pidió y mientras D-33 esté abierto: `Sobre la muestra: {café}, {tamaño}, bolsa cerrada de fábrica. {Costo y envío según D-33}. ¿Le parece bien?`
+
+Seguimiento: solo sobre esa solicitud, por el canal que usó el cliente, en el horario de la Ley 2300 de 2023 (`VERIFICAR`), sin promociones. Si pide que no le escriban más, se respeta (LEG-216).
+
+### 11.11 Después del clic: «Solicitud lista»
+
+| Dónde | Texto exacto |
+|---|---|
+| Título (`role="status"`) | `Solicitud lista` |
+| Texto, WhatsApp | `Se abrió WhatsApp con su solicitud escrita. Nos llega solo cuando usted envía ese mensaje.` |
+| Texto, correo | `Se abrió su correo con la solicitud escrita. Nos llega solo cuando usted envía ese correo.` |
+| Respaldo | `¿No se abrió?` + botones `Volver a abrir` y `Copiar mensaje` |
+| Tras copiar | `Mensaje copiado. Péguelo en un chat con el {whatsapp con formato} o en un correo a {correo_contacto}.` |
+| Otros botones | `Editar mis datos` · `Empezar de nuevo` (vacía el formulario y desmarca la casilla) |
+
+La copia vive solo en memoria. Al recargar, se pierde (D2 §2).
+
+### 11.12 Expresiones prohibidas en la página, el inicio, el pie y los metadatos
+
+`suministro constante` · `suministro garantizado` · `abastecimiento` · `stock asegurado` · `nunca se queda sin café` · `precio mayorista` · `precios especiales` · `descuento` · `plan` · `suscripción` · `a la medida` · `pedido mínimo` · `mínimo` · `desde X bolsas` · `exclusivo` · `factura a nombre de su empresa` · `NIT` · `IVA descontable` · `deducible` · `crédito` · `pago a 30 días` · `contraentrega` · `entrega en 24 horas` · `mismo día` · `despacho inmediato` · `molemos` · `tostamos` · `tueste a pedido` · `nuestro café` · `nuestra marca` · `marca blanca` · `con su logo` · `directo del caficultor` · `de la finca a su negocio` · `comercio justo` · `trazabilidad total` · `café de especialidad` · `muestra gratis` · `sin costo` · `respuesta en minutos` · `24/7` · `Café de Santander` (como titular o nombre) · `premium` · `gourmet` · `el mejor` · `exótico` · `selecto` · `ideal para espresso` · `rinde` · testimonios, logos de clientes y cifras de clientes (D-34).
+
+### 11.13 Fundamento
+
+**Exige la norma:** que la página no prometa lo que no existe ni omita lo que limita la oferta (Ley 1480, arts. 23, 29 y 30); promociones con sus condiciones (art. 5 num. 10 y art. 33); el PUM junto al precio, no en su lugar (Circular Única SIC, Título II, num. 2.3.3); no recortar derechos a quien es consumidor (arts. 4, 5 num. 3 y 43); autorización previa, expresa e informada, con finalidad declarada en la política (Ley 1581, arts. 4, 9 y 12; Decreto 1377, arts. 5 y 13); informar la transferencia a Estados Unidos (art. 26). **Se recomienda:** los mismos Términos para todos los compradores, el resumen con ACEPTO en el chat, la vigencia de la cotización, `Otro` en el tipo de negocio, la página sin precios (P46 a), sin Arreboles (P44 a) y el seguimiento con las reglas de la Ley 2300.
