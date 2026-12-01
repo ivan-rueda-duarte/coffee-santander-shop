@@ -79,7 +79,7 @@ describe("firma de la solicitud (LEG-173 (2), §4 bis 1)", () => {
 describe("bloque compacto «Tu pedido» (A1)", () => {
   const nombre = (s: string) => ({ "cafe-casa-martinez": "Café Casa Martínez", "cafe-arreboles": "Café Arreboles" })[s] ?? s;
   it("una línea por café con gramos, presentación en minúscula y cantidad", () => {
-    expect(resumenCompacto([A, B], nombre)).toEqual({ lineas: ["Café Casa Martínez · 250 g · grano × 2", "Café Arreboles · 500 g · molido × 1"], resto: 0 });
+    expect(resumenCompacto([A, B], nombre)).toEqual({ lineas: ["Café Casa Martínez · 250\u00A0g · grano × 2", "Café Arreboles · 500\u00A0g · molido × 1"], resto: 0 });
   });
   it("con más de tres líneas muestra tres y cuenta el resto", () => {
     const r = resumenCompacto([A, B, { ...A, gramos: 500 }, { ...B, gramos: 250 }, { ...A, molienda: "molido" }], nombre);

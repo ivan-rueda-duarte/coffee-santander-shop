@@ -5,6 +5,15 @@ name: Desplegar a GitHub Pages
 on:
   push:
     branches: [main]
+    # Cambios que no tocan el sitio publicado (reportes de QA, pruebas e2e, agentes, notas):
+    # no se vuelve a desplegar. Si un push mezcla estos archivos con otros, sí se despliega.
+    paths-ignore:
+      - "docs/qa/**"
+      - "e2e/**"
+      - "agents/**"
+      - ".claude/**"
+      - "README.md"
+      - "AGENTS.md"
   workflow_dispatch:
   # Sanity avisa aquí cuando se publica contenido (ver docs/DEPLOY.md). Este tipo de evento
   # solo ejecuta el workflow que está en la rama por defecto.
@@ -22,6 +31,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Corre en paralelo con `construir`: si falla, `desplegar` no publica.
+  comprobar:
+    name: Lint, tipos y pruebas unitarias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
   construir:
     runs-on: ubuntu-latest
     env:
@@ -39,9 +63,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+      # Misma caché de fotos que ci.yml (ver allí por qué se actualiza la fecha).
+      - name: Caché de fotos responsivas
+        id: cache-fotos
+        uses: actions/cache@v4
+        with:
+          path: public/fotos-optimizadas
+          key: fotos-${{ hashFiles('public/**', '!public/fotos-optimizadas/**', 'tools/fotos-responsivas.ts', 'src/ui/fotos-responsivas.ts', 'package-lock.json') }}
+      - if: steps.cache-fotos.outputs.cache-hit == 'true'
+        run: find public/fotos-optimizadas -type f -exec touch {} +
+      # Clave aparte de ci.yml: aquí el build lleva basePath de GitHub Pages.
+      - name: Caché de compilación de Next.js
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-pages-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'data/**', 'docs/legal/**') }}
+          restore-keys: next-pages-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       # `build` valida primero los CSV y el contenido de Sanity (prebuild: npm run datos).
       - run: npm run build
       - run: touch out/.nojekyll
@@ -51,7 +88,7 @@ jobs:
           path: out
 
   desplegar:
-    needs: construir
+    needs: [comprobar, construir]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

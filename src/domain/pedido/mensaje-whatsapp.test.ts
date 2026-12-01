@@ -41,8 +41,8 @@ const porCotizar = (motivo: "zona_especial" | "mas_de_5kg"): ResultadoEnvio => (
 
 const ENCABEZADO = `¡Hola, De Santander! Envío mi solicitud de compra N.° DS-261117-1432-K7QM para que me confirmen el total con el envío.
 
-• Café Barichara (Guanentá) — Grano — 500 g × 2 = $100.000
-• Café Oiba (Comunera) — Molido — 250 g × 1 = $25.000
+• Café Barichara (Guanentá) — Grano — 500\u00A0g × 2 = $100.000
+• Café Oiba (Comunera) — Molido — 250\u00A0g × 1 = $25.000
 `;
 
 describe("construirMensaje (D5 §6.4)", () => {
@@ -142,9 +142,16 @@ Quedo atento al valor del envío para confirmar mi pedido.`);
     expect(texto.split("\n")[0]).toBe("¡Hola, De Santander! Envío mi solicitud de compra N.° DS-261117-1432-K7QM para que me confirmen el total con el envío.");
     expect(texto).not.toMatch(/finalizar/i);
   });
+  it("bolsa de 2,5 kg: la línea dice «2,5 kg» (T6, LEG-195), nunca «2500 g» ni «2.500 g», y cabe en 2.000 caracteres", () => {
+    const linea = { nombreCafe: "Café Casa Martínez", provincia: "Guanentá", molienda: "grano" as const, gramos: 2500, cantidad: 2, totalCop: 420000 };
+    const { texto } = construirMensaje({ ...pedido, lineas: [linea], subtotalCop: 420000, costoEnvio: { tipo: "tarifa", zona: 1, clave: "bucaramanga", pesoFacturableG: 5080, escalonKg: 5, valorCop: 15400 } });
+    expect(texto).toContain("• Café Casa Martínez (Guanentá) — Grano — 2,5\u00A0kg × 2 = $420.000");
+    expect(texto).not.toMatch(/2\.?500\s?g/);
+    expect(texto.length).toBeLessThan(LIMITE_MENSAJE);
+  });
   it("omite la provincia si el café no la tiene", () => {
     const { texto } = construirMensaje({ ...pedido, lineas: [{ ...pedido.lineas[0], provincia: null }] });
-    expect(texto).toContain("• Café Barichara — Grano — 500 g");
+    expect(texto).toContain("• Café Barichara — Grano — 500\u00A0g");
   });
   it("con cuatro cafés, documento, correo, código postal, promociones e indicaciones largas cabe en 2.000 caracteres", () => {
     const lleno = { ...envio, nombre: "N".repeat(80), correo: `${"c".repeat(100)}@correo.co`, tipoDocumento: "PAS" as const, numeroDocumento: "A".repeat(20), codigoPostal: "680001", direccion: "D".repeat(120), barrio: "B".repeat(60), indicaciones: "I".repeat(300) };

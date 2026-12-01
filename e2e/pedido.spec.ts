@@ -86,7 +86,7 @@ test.describe("pedido", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Envía el mensaje en WhatsApp" })).toBeFocused();
     expect(href.startsWith("https://wa.me/573001129874?text=")).toBe(true);
     const texto = decodeURIComponent(href.split("?text=")[1]);
-    expect(texto).toContain("• Café Casa Martínez (Guanentá) — Molido — 500 g × 1 = $47.000");
+    expect(texto).toContain("• Café Casa Martínez (Guanentá) — Molido — 500\u00A0g × 1 = $47.000");
     // D5 §6.4 con número DS generado en el navegador (P39 = a, LEG-150).
     expect(texto).toMatch(/^¡Hola, De Santander! Envío mi solicitud de compra N\.° DS-\d{6}-\d{4}-[A-Z2-9]{4} para que me confirmen el total con el envío\./);
     expect(texto).toContain("Subtotal de productos: $47.000 (IVA del 5 % incluido)");

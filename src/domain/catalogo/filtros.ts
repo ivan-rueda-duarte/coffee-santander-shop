@@ -266,6 +266,14 @@ export function etiquetaCafes(n: number): string {
   return `${n} ${n === 1 ? "café" : "cafés"}`;
 }
 
+/**
+ * Encabezado de un grupo por provincia: solo «N cafés». Sin precio ni PUM (decisión del dueño del 2026-11-30:
+ * no se habla de precio en las provincias; LEG-202 lo da por conforme). El precio va en cada tarjeta.
+ */
+export function textoEncabezadoGrupo(cafes: readonly unknown[]): string {
+  return textoContador(cafes.length, []);
+}
+
 /** "4 cafés", "4 cafés en Guanentá", "5 cafés en Guanentá y Comunera", "5 cafés en 3 provincias". */
 export function textoContador(n: number, nombresProvinciasElegidas: readonly string[]): string {
   const total = etiquetaCafes(n);

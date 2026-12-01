@@ -87,6 +87,15 @@ describe("calcularEnvio", () => {
   it("2 × 500 g (1.080 g con el empaque) pagan el primer escalón", () => {
     expect(calcularEnvio([bolsas(500, 2)], BOGOTA, REGLAS)).toMatchObject({ pesoFacturableG: 1080, escalonKg: 1, valorCop: 18000 });
   });
+  it("bolsas de 2,5 kg (revisión legal 2026-11-30): 1 paga el escalón de 5 kg, 2 quedan justo en su límite y 3 van por cotizar", () => {
+    expect(calcularEnvio([bolsas(2500)], BUCARAMANGA, REGLAS)).toMatchObject({ tipo: "tarifa", zona: 1, pesoFacturableG: 2580, escalonKg: 5, valorCop: 15400 });
+    expect(calcularEnvio([bolsas(2500, 2)], BUCARAMANGA, REGLAS)).toMatchObject({ tipo: "tarifa", zona: 1, pesoFacturableG: 5080, escalonKg: 5, valorCop: 15400 });
+    expect(calcularEnvio([bolsas(2500, 3)], BUCARAMANGA, REGLAS)).toEqual({ tipo: "por_cotizar", zona: 1, pesoFacturableG: 7580, motivo: "mas_de_5kg" });
+  });
+  it("una bolsa de 2,5 kg con una de 250 g ya pasa de 5 kg con dos grandes, pero no con una", () => {
+    expect(calcularEnvio([bolsas(2500), bolsas(250)], BOGOTA, REGLAS)).toMatchObject({ pesoFacturableG: 2830, escalonKg: 5, valorCop: 33000 });
+    expect(calcularEnvio([bolsas(2500, 2), bolsas(250)], BOGOTA, REGLAS)).toMatchObject({ tipo: "por_cotizar", motivo: "mas_de_5kg" });
+  });
   it("zona 1 por municipio usa la tarifa de cada uno", () => {
     expect(calcularEnvio([bolsas(250)], { departamento: "Santander", municipio: "Giron" }, REGLAS)).toMatchObject({ zona: 1, clave: "giron", valorCop: 10500 });
   });

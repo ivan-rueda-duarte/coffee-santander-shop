@@ -485,13 +485,18 @@ test.describe("Ficha totalmente agotada (copia con CSV temporal)", () => {
       await expect(form.getByTestId("presentaciones-agotado")).toHaveText(/Grano\s*Molido/);
       await expect(form.getByTestId("ayuda-molienda")).toBeVisible();
 
-      // Tamaños: deshabilitados, ninguno marcado, cada uno con su precio y «Agotado» debajo.
+      // Tamaños: deshabilitados, ninguno marcado, cada uno con su precio y «Agotado» debajo del tamaño.
+      // QA 2026-11-30: filas de tamaño (diseño precio por gramo §2): «Agotado» en la columna izquierda, bajo el tamaño;
+      // precio y PUM en la derecha. textos = [precio, «Agotado»] como antes.
       const pildoras = await form.locator('input[name="gramos"]').evaluateAll((els) =>
         els.map((e) => {
           const i = e as HTMLInputElement;
-          const smalls = [...i.nextElementSibling!.querySelectorAll("small")];
-          const r = smalls.map((s) => s.getBoundingClientRect().top);
-          return { v: i.value, dis: i.disabled, chk: i.checked, textos: smalls.map((s) => s.textContent), debajo: r.length === 2 && r[1] > r[0], borde: getComputedStyle(i.nextElementSibling!).borderTopStyle, op: getComputedStyle(i.closest("label")!).opacity };
+          const fila = i.nextElementSibling!;
+          const [izq, der] = [...fila.children];
+          const tamano = izq.querySelector(".text-sm");
+          const agotado = izq.querySelector(".text-xs");
+          const precio = der?.querySelector(".text-sm") ?? null;
+          return { v: i.value, dis: i.disabled, chk: i.checked, textos: [precio?.textContent ?? null, agotado?.textContent ?? null], debajo: Boolean(tamano && agotado && agotado.getBoundingClientRect().top > tamano.getBoundingClientRect().top), borde: getComputedStyle(fila).borderTopStyle, op: getComputedStyle(i.closest("label")!).opacity };
         }),
       );
       test.info().annotations.push({ type: "pildoras", description: JSON.stringify(pildoras) });
@@ -568,10 +573,14 @@ test.describe("Ficha totalmente agotada (copia con CSV temporal)", () => {
     await page.goto(`${base}/cafes/cafe-casa-martinez/`);
     await page.waitForLoadState("networkidle");
     const form = page.locator("main form").first();
-    const estado = await form.locator('input[name="gramos"]').evaluateAll((els) => els.map((e) => ({ v: (e as HTMLInputElement).value, dis: (e as HTMLInputElement).disabled, chk: (e as HTMLInputElement).checked, smalls: [...e.nextElementSibling!.querySelectorAll("small")].map((s) => s.textContent) })));
+    // QA 2026-11-30: filas de tamaño; «smalls» = textos secundarios de la fila (Agotado, precio, PUM). Un tamaño agotado
+    // de un café con otros disponibles sigue sin precio y, por eso, sin PUM (diseño precio por gramo §2).
+    const estado = await form.locator('input[name="gramos"]').evaluateAll((els) =>
+      els.map((e) => ({ v: (e as HTMLInputElement).value, dis: (e as HTMLInputElement).disabled, chk: (e as HTMLInputElement).checked, smalls: [...e.nextElementSibling!.querySelectorAll(".text-xs, .text-right > .text-sm")].map((s) => s.textContent) })),
+    );
     expect(estado).toEqual([
       { v: "250", dis: true, chk: false, smalls: ["Agotado"] },
-      { v: "500", dis: false, chk: true, smalls: ["$47.000"] },
+      { v: "500", dis: false, chk: true, smalls: ["$47.000", "Gramo a $94,00"] },
     ]);
     await expect(form.locator('input[name="molienda"]')).toHaveCount(2);
     await expect(form.getByRole("group", { name: "Cantidad de bolsas" })).toBeVisible();

@@ -29,7 +29,7 @@ Reglas generales
 | `fabricante_expresion` | `FABRICADO POR` o `ENVASADO POR`, la expresión que usa el rótulo. **Obligatoria si hay `fabricante`** (y no puede ir sola). |
 | `nsa` *(opcional)* | Notificación sanitaria del INVIMA (`NSA-003219-2017`). Reemplaza a la antigua columna `registro_sanitario`. La ficha muestra «Notificación sanitaria INVIMA N.° …» solo cuando existe. Un café **activo sin `nsa`** se publica igual, pero `npm run datos` avisa (decisión del dueño, riesgo aceptado; legal recomienda `activo=no`). |
 | `titular_nsa` *(opcional)* | Titular de la notificación sanitaria, tal como en el INVIMA. Exige `nsa`. |
-| `precio_250g`, `precio_500g`, `precio_1000g` | Precio en pesos de cada tamaño, solo dígitos (`25000`). **Vacío = ese tamaño no se vende.** Hace falta al menos un precio. |
+| `precio_250g`, `precio_500g`, `precio_1000g`, `precio_2500g` | Precio en pesos de cada tamaño, solo dígitos (`25000`). **Vacío = ese tamaño no se vende.** Hace falta al menos un precio. Solo pon precio a un tamaño cuando la bolsa de ese contenido neto exista con su rótulo (para 2,5 kg, ver D-30 a D-32 y P41 en `docs/PENDIENTES.md`). |
 | `agotados` *(opcional)* | Tamaños sin existencias, en lista: `500` o `250\|500`. El café sigue visible y ese tamaño aparece agotado. |
 | `fotos` *(opcional)* | Nombres de los archivos de foto, en lista y en el orden en que se muestran: `1.jpg\|2.jpg\|3.jpg`. La primera es la principal. Ver "Fotos" más abajo. |
 | `foto_descripcion` *(opcional)* | Frase corta que describe las fotos (para lectores de pantalla). Si falta se usa el nombre del café. |
@@ -46,7 +46,7 @@ Reglas generales
 | `moliendas` | `grano`, `molido` o `grano\|molido`. El café viene así de fábrica: la tienda no muele. |
 | `destacado`, `activo`, `orden` *(opcionales)* | `activo=no` retira el café del sitio sin borrar la fila. |
 
-Los tamaños admitidos son 250, 500 y 1000 g. Otro tamaño exige agregar una columna en el código (`TAMANOS_GRAMOS` en `src/domain/catalogo/tipos.ts`).
+Los tamaños admitidos son 250, 500, 1000 y 2500 g (en el sitio se escriben «250 g», «500 g», «1 kg» y «2,5 kg»). Otro tamaño exige agregar una columna en el código (`TAMANOS_GRAMOS` en `src/domain/catalogo/tipos.ts`). En `agotados` el tamaño va en gramos: `2500`.
 
 ### Fotos de los productos
 

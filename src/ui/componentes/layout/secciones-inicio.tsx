@@ -3,6 +3,7 @@ import type { ContenidoHistoria, ContenidoInicio } from "@/application/puertos";
 import type { VistaCatalogo } from "@/application/casos-uso/obtener-catalogo";
 import Link from "next/link";
 import { ANCLA_ENVIO_GRATIS, avisoTerminacion, TEXTOS_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
+import { textoElegirCafes } from "@/domain/catalogo/como-pedir";
 import { BotonEnlace } from "../marca/boton";
 import { Antetitulo, BarraAcento } from "../marca/etiquetas";
 import { Foto, Franja, Hoja, Textura } from "../marca/superficies";
@@ -73,11 +74,10 @@ export function Portada({ catalogo, contenido }: { catalogo: VistaCatalogo; cont
 const textoPasos = (catalogo: VistaCatalogo, contenido: ContenidoInicio | null) => {
   if (contenido && contenido.comoPedir.length) return contenido.comoPedir;
   const { tienda } = catalogo;
-  const tamanos = [...new Set(catalogo.cafes.flatMap((c) => c.presentaciones.map((p) => p.gramos)))].sort((a, b) => a - b);
-  const lista = tamanos.length > 1 ? `${tamanos.slice(0, -1).join(" g, ")} g o ${tamanos[tamanos.length - 1]} g` : `${tamanos[0] ?? 250} g`;
   // Textos de microcopy §2 («Cómo pedir», pasos 1 a 3), ajustados a D1 §3 y §7 de la 1.0 (LEG-165): sin «grano entero» ni medios del CSV.
+  // Paso 1: T3 de la v1.13 (LEG-199), con los tamaños que venden los cafés activos.
   return [
-    { titulo: "Elige tus cafés", texto: `Cada café viene en bolsa de ${lista}, en grano o molido, tal como lo empaca su fabricante. El precio de cada bolsa está en su tarjeta y en su ficha.` },
+    { titulo: "Elige tus cafés", texto: textoElegirCafes(catalogo.cafes.flatMap((c) => c.presentaciones.map((p) => p.gramos))) },
     { titulo: "Envía el pedido por WhatsApp", texto: "Completas tus datos de envío y se abre WhatsApp con tu solicitud de compra ya escrita. Con ese mensaje nos pides el pedido; queda en firme cuando aceptas el total en el chat." },
     { titulo: "Confirmamos envío y pago", texto: `Despachamos desde ${tienda.ciudadDespacho} a todo Colombia. Ves el envío en tu carrito; si hay que cotizarlo, te lo confirmamos antes de que pagues. Pagas por transferencia bancaria o por Bre-B después de aceptar el total.` },
   ];

@@ -812,15 +812,15 @@ test.describe("Ficha con tamaños agotados (copia con CSV temporal)", () => {
             spans.map((s) => {
               const c = getComputedStyle(s);
               const lab = s.parentElement!;
-              // Con todo agotado (1ec9f29) la píldora lleva el precio y debajo «Agotado»: se mide el último <small>.
-              const small = [...s.querySelectorAll("small")].at(-1)!;
+              // QA 2026-11-30: filas de tamaño; «Agotado» va en la columna izquierda, bajo el tamaño (.text-xs).
+              const small = s.children[0].querySelector(".text-xs")!;
               return { borde: c.borderTopStyle, opLabel: getComputedStyle(lab).opacity, opSpan: c.opacity, opSmall: getComputedStyle(small).opacity, texto: small.textContent };
             }),
           );
           for (const p of pildoras) {
             expect(p).toMatchObject({ borde: "dashed", opLabel: "1", opSpan: "1", opSmall: "1", texto: "Agotado" });
           }
-          const c = await contraste(page, 'main article form input[name="gramos"]:disabled + span small:last-of-type');
+          const c = await contraste(page, 'main article form input[name="gramos"]:disabled + span > span:first-child > .text-xs');
           test.info().annotations.push({ type: `contraste-${slug}-${t}-${ancho}`, description: JSON.stringify(c) });
           expect(c.ratio, `${slug} ${t}`).toBeGreaterThanOrEqual(4.5);
           expect(await axeSerio(page, t === "dark"), `${slug} ${t} ${ancho}`).toEqual([]);
