@@ -201,3 +201,7 @@ Resultado: **6 de 6** con `--repeat-each=3`.
 - Siguen abiertos QA-038 (Baja), QA-039 (Media) y QA-040 (Baja), sin cambio.
 - La presentación de 2,5 kg ya está en el CSV: las 10 pruebas de 2,5 kg del spec (ficha, tarjeta, carrito, escalón de 5.080 g, mensaje) pasan contra `out/`.
 - Observación que no es de QA: el dueño publica la presentación de 2,5 kg con riesgo aceptado (decisión del 2026-11-30, P41 = b). LEG-192 (Bloqueante legal) sigue abierto, igual que D-31 y D-32. Esto reemplaza el recordatorio del veredicto de la ronda 1 («no se publica mientras…»).
+
+## Nota del 2026-11-30: pruebas de defectos abiertos como falla esperada
+
+Por decisión del dueño (opción a del PR #4), las pruebas de cierre de QA-038 (3), QA-039 (2) y QA-040 (2) llevan `test.fail(true, "QA-0xx abierto")` para que el CI quede en verde sin perder la vigilancia. Cuando se corrija un defecto, su prueba pasará, Playwright lo reportará como fallo («expected to fail») y hay que quitar la marca y cerrar el defecto.

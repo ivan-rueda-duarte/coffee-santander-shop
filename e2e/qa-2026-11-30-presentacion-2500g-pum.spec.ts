@@ -491,6 +491,9 @@ test.describe("4 tamaños y agotados (build de prueba)", () => {
 // ---------------------------------------------------------------------------------------------------------------
 
 test.describe("QA-040: el orden elegido antes de que llegue el JS se conserva", () => {
+  // Falla esperada mientras QA-040 (Baja) siga abierto (decisión del dueño del 2026-11-30, opción a del PR #4).
+  // Al corregirlo, la prueba pasará y Playwright lo marcará como fallo: quita esta línea y cierra QA-040.
+  test.fail(true, "QA-040 abierto");
   for (const ruta of ["/", "/cafes/"])
     test(`${ruta} con el JS retrasado 2 s: «Ordenar: altitud» sigue elegido y la lista queda plana al hidratar`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
