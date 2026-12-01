@@ -1,0 +1,110 @@
+# Ronda QA — Página «Para negocios» (`/negocios/`, cambio L) — 2026-12-01
+
+Rama `feat/negocios-b2b`, commits `91af113..332cabc` (HEAD `332cabc`). Chromium de Playwright, Linux. Sin push.
+
+Referencias: `PRODUCT.md` (decisión del 2026-12-01 y su actualización, P42 a P46 = a), `docs/diseno/2026-12-01-negocios-b2b.md`, `docs/legal/revisiones/2026-12-01-negocios-b2b.md` («Puntos para que QA verifique»), `docs/legal/microcopy-legal.md` §11 (v1.14), `docs/PENDIENTES.md` (compuerta LEG-204).
+
+## Cómo se probaron los estados que dependen de datos
+
+No se tocó ningún CSV ni documento del repositorio. Se construyó una **copia de HEAD** (`git archive`, con su propio `node_modules`) en el scratchpad y, en ella, una variante por estado; cada `out/` se sirvió con `npx serve` en su puerto:
+
+| Puerto | Variante | Cambio en la copia | Variable |
+|---|---|---|---|
+| 4741 | preview | ninguno | `NEGOCIOS_PREVISUALIZAR=si` |
+| 4742 | agotado | Casa Martínez `agotados = 250\|500\|2500` | ídem |
+| 4743 | sinnsa | Casa Martínez sin `nsa` (ningún café activo con NSA) | ídem |
+| 4744 | nopromo | `envio_gratis_desde` vacío | ídem |
+| 4745 | terminada | `envio_gratis_terminada,2026-11-30` | ídem |
+| 4746 | politica11 | `version_politica_datos,1.1` y rótulo «Versión 1.1» en `politica-tratamiento-datos.md` (simula la publicación de legal) | ninguna |
+| 4747 | pages-politica11 | lo mismo con `GITHUB_PAGES=true`, servido bajo `/coffee-santander-shop/` | ninguna |
+
+## Comandos ejecutados y resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` · `npm run typecheck` | pasan |
+| `npx vitest run --coverage` | **796 de 796** (53 archivos). Cobertura de `src/domain/`: 99,74 % sentencias, 96,82 % ramas; `negocios/` 100 % / 98,82 % |
+| `E2E_PUERTO=4720 npx playwright test` (build normal, suite completa) | **672 pasan, 7 fallan, 93 omitidas** (5,8 min). Fallan **solo los 7 previos**: QA-038 ×3, QA-039 ×2, QA-040 ×2 (criterios de cierre de defectos abiertos, ya fallaban en `91af113`). **QA-018 pasa** a 360 y 1440 px (`qa-2026-11-18-ux-media.spec.ts` › «QA-018 · JS inicial de inicio … ≤ 150 KiB»). `negocios-cerrado.spec.ts`: 4 de 4. Toda la regresión del pedido (Envío, comuna, documento, código postal, select superpuesto, tres pasos, vaciar el pedido) pasa tras el refactor a `ui/componentes/formularios/campos.tsx` |
+| `npm run e2e:negocios` (oficial del desarrollador, puerto 4174) | **20 de 20** |
+| `NEGOCIOS_PREVISUALIZAR=si E2E_PUERTO=4741 E2E_NEG_*_URL=… npx playwright test e2e/qa-2026-12-01-negocios.spec.ts e2e/negocios.spec.ts` | **44 pasan, 2 fallan, 1 omitida**. Fallan las dos pruebas de criterio de cierre de **QA-042** y **QA-043** (a propósito). La omitida es la de la compuerta cerrada, que corre en el build normal |
+| `E2E_PUERTO=4720 npx playwright test e2e/qa-2026-12-01-negocios.spec.ts` (build normal) | compuerta cerrada: **1 de 1** (ningún texto propio de la página en `out/`) |
+| Build `GITHUB_PAGES=true NEGOCIOS_PREVISUALIZAR=si npm run build` y `… npx next build` | **fallan los dos** con «NEGOCIOS_PREVISUALIZAR=si no se puede usar en el despliegue (GITHUB_PAGES=true)… (LEG-204)». Correcto |
+| Build con `version_politica_datos,1.1` sin cambiar el documento | **falla** `npm run datos`: «politica-tratamiento-datos.md: declara la versión «1.0» y data/config.csv dice «1.1»». Correcto: la compuerta no se abre solo cambiando el CSV |
+| `grep -riE "gourmet\|premium\|exótic\|mágic\|el mejor\|Café de Santander"` en `out-preview/negocios/index.html` | 0 coincidencias |
+| `grep -rEi "service_role\|SANITY_API_TOKEN\|sk[A-Za-z0-9]{20,}"` en los `out/` de previsualización y de 1.1 | 0 |
+
+Veredicto: **APTO CON OBSERVACIONES para merge.** No hay defectos Bloqueantes ni Altos. Se abren QA-042 (Media) y QA-043 (Baja). **Publicar `/negocios/` depende además de LEG-204:** la Política de datos 1.1 validada por el abogado y publicada en el mismo build, con `version_politica_datos,1.1` en `config.csv`. Mientras tanto, el build normal no contiene nada de la página (verificado).
+
+## Verificación punto por punto
+
+1. **Suite completa en el build normal:** solo los 7 fallos previos (QA-038, 039, 040). QA-018 pasa (ver tabla).
+2. **Compuerta.**
+   - Sin la variable: no hay `out/negocios/`, `/negocios/` responde 404, no hay enlaces en encabezado, pie ni inicio, el sitemap no la lista, y ningún archivo de `out/` (html, txt, xml, js, json, css) contiene textos propios de la página («para su negocio», «Pida su», «solicitud de cotización», «Solicitud lista», «Cotizar para hoteles», «Café para negocios», «Para negocios», «Les escribo desde la página»…). En el JS queda solo el nombre de la propiedad `enlaceNegocios` del encabezado, sin ruta ni texto.
+   - Con la variable: `<meta name="robots" content="noindex, nofollow">` y fuera del sitemap (con `NEXT_PUBLIC_SITE_URL` definido).
+   - Con `GITHUB_PAGES=true` y la variable: el build falla (ver tabla).
+   - Con la Política 1.1 de verdad (variante 4746): sin `robots`, en el sitemap (`https://ejemplo.test/negocios/`), canónica propia, enlaces en encabezado, pie e inicio, casilla con «versión 1.1» y `/legal/privacidad/` con «Versión 1.1». Con basePath (4747): todos los enlaces e imágenes de `/negocios/` y del bloque del inicio llevan `/coffee-santander-shop/` y responden 200.
+3. **Textos.** Todos los de §11.1 a §11.7 están en la página letra por letra (prueba con 70 textos, incluidos la casilla y el aviso de privacidad con los datos de `config.csv`), y los 12 errores de §11.7. Metadatos de §11.9 exactos. Sin JSON-LD propio. No aparece ninguna expresión de §11.12 ni de la marca v4.1 en la página, los metadatos, el bloque del inicio ni el pie. Se excluyen dos frases que §11 exige: «No recibimos efectivo ni pagos contraentrega.» y el NIT del vendedor en el aviso y en el pie. Sin «$» ni «Gramo a» (P46 = a). Arreboles no aparece en tarjetas, casillas ni en ningún texto visible (P44 = a).
+4. **Mensaje y correo.** WhatsApp y `mailto:` comparados completos contra §11.8: líneas opcionales omitidas, «Otro», solo «Quiero que me recomienden», café + «También quiero que me recomienden.», comuna, «Otra comuna o no la sé» (sin línea), muestra, constancia con la versión y la fecha de `config.csv`. Sin «DS-», «gratis» ni «$». El correo usa `%0D%0A` en todos los saltos. No queda nada del formulario en la URL, en `history.state` ni en `history.length`, ni en `localStorage`, `sessionStorage`, cookies, IndexedDB, Cache Storage o `sendBeacon`. Tampoco viaja en ninguna petición: todas son GET sin datos, salvo `wa.me`. Enter en un campo no envía nada. Todos los `<button>` de `main` son `type="button"`. El `<form>` no tiene `action` ni `method`.
+5. **Comuna.** Solo con Bucaramanga y la promoción vigente; se vacía al cambiar de municipio. Con la promoción apagada (4744) o terminada (4745), no aparece con Bucaramanga y el mensaje no lleva «Comuna:».
+6. **Accesibilidad.**
+   - axe (wcag2a/aa, 21a/aa, 22aa) sin violaciones serias ni críticas a 360 y 1280 px en reposo, con errores, con comuna y su ayuda abierta, en «Solicitud lista» con «Ver el mensaje» abierto, con café agotado y sin cafés.
+   - Contraste calculado de **todo** texto visible ≥ 4,5:1 (3:1 en texto grande) en los mismos estados. Incluye `ink-muted` sobre `surface-sunken` (#5f554c sobre #efe4d1) y el texto sobre los cuatro tintes de tarjeta (menta-50, arcilla-50, crema-50, niebla-100).
+   - Teclado: tarjeta → Enter → foco en «Pida su cotización»; Tab al primer campo; flechas en las píldoras con contorno de foco visible; Espacio en casillas y en el botón; foco en el resumen de errores; cada enlace del resumen lleva a su campo.
+   - Reflujo a 320, 640 (zoom 200 % de 1280), 768, 1024 y 1440 px sin desborde horizontal en reposo, con errores ni en «Solicitud lista». Objetivos ≥ 44 px a 320 y 360 px.
+   - Movimiento reducido: sin desplazamiento suave, transiciones de la comuna y de «Solicitud lista» en 0,01 ms y sin animaciones en curso.
+   - Sin JavaScript: `<noscript>` sin `<form>`, con los enlaces directos y el aviso. Los botones de las tarjetas quedan visibles pero no hacen nada (**QA-043**).
+7. **Café agotado:** pastilla «Agotado», sin «Cotizar este café», casilla deshabilitada con su pastilla, el resumen lleva a «Quiero que me recomienden». **Ningún café con NSA:** texto de §11.3 exacto con enlace `wa.me`, sin tarjetas ni nota de tope, solo «Quiero que me recomienden», mensaje correcto.
+8. **Regresión del checkout:** toda la suite del pedido pasa (punto 1).
+
+## Defectos
+
+| ID | Severidad | Área | Título | Responsable | Estado |
+|---|---|---|---|---|---|
+| QA-042 | Media | Legal visible / promoción | Con la promoción terminada, el bloque de envío de `/negocios/` sigue encabezado por la cifra «Envío gratis» | desarrollador-fullstack (texto: legal-cumplimiento) | Abierto |
+| QA-043 | Baja | Mejora progresiva / accesibilidad | Sin JavaScript, las tarjetas muestran cinco botones «Cotizar…» que no hacen nada | desarrollador-fullstack (diseño decide la forma) | Abierto |
+
+Siguen abiertos de rondas anteriores, sin relación con este cambio: QA-038, QA-039, QA-040.
+
+### QA-042 — Con la promoción terminada, la cifra del bloque sigue diciendo «Envío gratis»
+- Severidad: Media (no afecta hoy: la promoción está vigente; afecta el día en que el dueño la termine).
+- Entorno: Chromium, 1280 × 900 y 360 × 740, rama `feat/negocios-b2b`, commit `332cabc`; copia con `envio_gratis_terminada,2026-11-30` y previsualización (puerto 4745).
+- Pasos para reproducir: 1. Construir con `envio_gratis_terminada` dentro de los 30 días del aviso. 2. Abrir `/negocios/#logistica`.
+- Resultado esperado: microcopy §11.5, «Cifra 3, promoción terminada: el aviso de §8.6.1, letra por letra». La revisión legal, en «Puntos para que QA verifique», dice: «Con la promoción terminada, el bloque muestra el aviso de §8.6.1 y no «Envío gratis…»».
+- Resultado obtenido: el número 800 de la cifra (`ds-stat__num`, `TEXTOS_ENVIO_GRATIS.etiqueta`) dice **«Envío gratis»** en grande, y debajo, en letra pequeña, «El envío gratis en siete comunas de Bucaramanga terminó el 30 de noviembre de 2026…». Leída de lejos, la tarjeta anuncia una promoción que ya terminó (Ley 1480, art. 33; LEG-212). En `secciones-negocios.tsx`, `LogisticaNegocios` pinta la misma etiqueta en los dos estados.
+- Evidencia: `docs/qa/capturas/2026-12-01-QA-042-terminada-1280.png`. La prueba es `e2e/qa-2026-12-01-negocios.spec.ts` › «promoción terminada… no «Envío gratis…»», con `E2E_NEG_TERMINADA_URL`. Traza en `test-results/qa-2026-12-01-negocios-QA--53d7c-omuna-salvedad-sin-«Salvo…»-chromium/trace.zip`.
+- Responsable sugerido: desarrollador-fullstack. En el estado terminado, la cifra no debe decir «Envío gratis»: se quita, o se usa la que legal y diseño definan. Este punto está ligado a la desviación «cifra Envío gratis», que legal debe confirmar.
+
+### QA-043 — Sin JavaScript, los botones de las tarjetas no hacen nada
+- Severidad: Baja.
+- Entorno: Chromium con `javaScriptEnabled: false`, 360 × 740, commit `332cabc`, previsualización.
+- Pasos para reproducir: 1. Desactivar JavaScript. 2. Abrir `/negocios/`. 3. Pulsar «Cotizar para hoteles» o «Cotizar este café».
+- Resultado esperado: sin JavaScript, cada control visible hace algo. Las tarjetas podrían ser enlaces a `#cotizar`, que lleva al bloque `<noscript>` con WhatsApp y correo, y el script puede mejorarlos después. Otra opción es ocultarlas con `noscript:hidden`, como el formulario. Diseño §2.6 solo prevé el bloque `<noscript>`.
+- Resultado obtenido: quedan visibles 5 `<button>` que no responden («Cotizar para hoteles», «… empresas», «… cafeterías», «… restaurantes», «Cotizar este café»). El usuario sin JavaScript pulsa y no pasa nada.
+- Evidencia: `docs/qa/capturas/2026-12-01-QA-043-sin-js-360.png`. La prueba es `e2e/qa-2026-12-01-negocios.spec.ts` › «sin JavaScript: … ningún botón visible que no haga nada».
+- Responsable sugerido: desarrollador-fullstack, con diseño para elegir entre enlace y ocultar.
+
+## Desviaciones reportadas por el desarrollador (para confirmar por legal o diseño; QA no las trata como defectos)
+
+| # | Desviación | Lo que verificó QA | Confirma |
+|---|---|---|---|
+| D1 | «Ver plazos por zona» enlaza a `/envios/#6-plazos-de-entrega` y no a `#plazos` (§11.5) | `#plazos` no existe en `/envios/`. `#6-plazos-de-entrega` sí existe y es el ancla que usa la ficha. Funciona | legal (corregir §11.5) |
+| D2 | El campo «Comuna» va en tuteo (§8.2: «Elige tu comuna», «Si no eliges…», «pagas la tarifa normal», «Escríbenos tu dirección…») en una página de «usted» | Confirmado. **Además**, el selector heredado del paso Envío dice «Elige el departamento» y «Elige el municipio», y el error de celular dice «Escribe un celular…». §11.6 y §11.7 piden «el mismo selector» y «el mismo texto», así que es conforme a la letra, pero mezcla «tú» y «usted». La frase «pagas la tarifa normal» supone una compra, no una cotización | legal (variante en «usted» o aceptar) |
+| D3 | Títulos solo para lectores de pantalla «Beneficios» y «Tipos de negocio» (§11 no les da texto) | Son neutros y no afirman nada. axe pasa | legal / diseño |
+| D4 | Desplegable «Ver el mensaje» en «Solicitud lista» (no está en §11.11) | Muestra el mismo texto del mensaje y es el respaldo cuando el portapapeles falla. Vive solo en memoria. axe y contraste pasan | legal / diseño |
+| D5 | Cifra «Envío gratis» como número de la tercera tarjeta (§11.5 no la da) | Con la promoción vigente es conforme con el texto de al lado. Con la promoción terminada es **QA-042** | legal / diseño |
+| D6 | Pie: columna propia «Negocios» con el enlace «Para negocios» (diseño §7 la pedía junto a «Envíos») | Objetivo de 44 px, solo con la compuerta abierta | diseño |
+| D7 | Banda de segmentos en `surface-sunken` (diseño §2: menta-50) y formulario en banda monte-900 también a 360 px (diseño §2.6: a sangre sobre pergamino en celular) | Contraste calculado ≥ 4,5:1 y axe sin violaciones en los dos anchos. La ficha del formulario es pergamino dentro de monte. Ver `2026-12-01-negocios-360.png` | diseño |
+
+Observación adicional para diseño (O-1): en el inicio, el bloque nuevo «¿Compras café para un negocio? / Ver Para negocios» va justo después del párrafo que ya existía en «Cómo pedir»: «¿Compras para tu negocio o necesitas más de 20 bolsas de un café? Escríbenos por WhatsApp…». Quedan dos llamados casi iguales, uno detrás del otro, con destinos distintos (WhatsApp y `/negocios/`). Captura: `docs/qa/capturas/2026-12-01-inicio-dos-llamados-360.png`. Sugerencia: con la compuerta abierta, ese párrafo podría remitir a la página o retirarse. Decide diseño con legal.
+
+Observación O-2: el aviso «correo demasiado largo» (§11.8, más de 1.800 caracteres) no se puede alcanzar desde la interfaz. Con los topes de los campos (negocio 80, nombre 80, correo 120, volumen 300), el cuerpo más largo ronda los 1.100 caracteres. No es un defecto: es una salvaguarda.
+
+## Paridad v1
+
+No aplica: `/negocios/` no existe en la v1 (`docs/INVENTARIO-V1.md`). La página de inicio, el catálogo, la ficha y el pedido mantienen la paridad de rondas anteriores (suite completa sin regresiones).
+
+## Cobertura
+
+- Unitarias: `src/domain/negocios/` 100 % de sentencias y 98,82 % de ramas. Cubren el mensaje, el correo, la validación, la compuerta, los cafés con NSA y los textos.
+- e2e nuevas: `e2e/qa-2026-12-01-negocios.spec.ts` (27 pruebas) se suman a `e2e/negocios.spec.ts` (20) y `e2e/negocios-cerrado.spec.ts` (4). Las variantes de datos solo corren con `E2E_NEG_AGOTADO_URL`, `E2E_NEG_SINNSA_URL`, `E2E_NEG_NOPROMO_URL`, `E2E_NEG_TERMINADA_URL`, `E2E_NEG_POLITICA11_URL` y `E2E_NEG_PAGES_URL`. Se omiten en la suite normal.
+- Sin probar: Firefox y WebKit (el proyecto solo configura Chromium); lectores de pantalla reales; Lighthouse de `/negocios/`, que no se mide mientras la página no se publique (noindex).

@@ -121,3 +121,40 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # /negocios/ no existe en el build normal (LEG-204): se prueba con la previsualización, en su propio build y puerto.
+  e2e-negocios:
+    name: Pruebas e2e de /negocios/ (previsualización)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Caché del navegador de Playwright
+        id: cache-playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Instalar Chromium
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Instalar dependencias del sistema para Chromium
+        if: steps.cache-playwright.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Pruebas e2e de /negocios/
+        run: npm run e2e:negocios
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: informe-playwright-negocios
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

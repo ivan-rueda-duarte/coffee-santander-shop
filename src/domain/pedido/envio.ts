@@ -18,6 +18,12 @@ export function formatearCelular(celular: string): string {
   return m ? `${m[1]} ${m[2]} ${m[3]}` : celular;
 }
 
+/** Celular del pedido: la misma regla y el mismo texto de error los usa el formulario de «Para negocios» (microcopy §11.7). */
+export const esquemaCelular = z
+  .string({ error: "Escribe tu celular." })
+  .transform(normalizarCelular)
+  .refine((v) => /^3\d{9}$/.test(v), { error: "Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567." });
+
 const textoRequerido = (campo: string, min: number, max: number, verbo = "Escribe") =>
   z
     .string({ error: `${verbo} ${campo}.` })
@@ -107,10 +113,7 @@ export function crearEsquemaEnvio(codigosDepartamento: Readonly<Record<string, s
   return z
     .object({
       nombre: textoRequerido("tu nombre", 2, 80),
-      celular: z
-        .string({ error: "Escribe tu celular." })
-        .transform(normalizarCelular)
-        .refine((v) => /^3\d{9}$/.test(v), { error: "Escribe un celular colombiano de 10 dígitos, por ejemplo 300 123 4567." }),
+      celular: esquemaCelular,
       tipoDocumento: textoOpcional(10),
       numeroDocumento: z
         .string()

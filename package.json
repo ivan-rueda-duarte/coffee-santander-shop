@@ -13,6 +13,7 @@
     "test:cambios": "vitest run --changed origin/main",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:negocios": "NEGOCIOS_PREVISUALIZAR=si E2E_PUERTO=4174 playwright test e2e/negocios.spec.ts",
     "e2e:cambios": "playwright test --only-changed=origin/main",
     "datos": "tsx tools/validar-datos.ts",
     "fotos": "tsx tools/fotos-responsivas.ts",

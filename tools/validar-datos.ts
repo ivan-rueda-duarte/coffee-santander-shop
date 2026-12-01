@@ -7,6 +7,8 @@ import { ErrorDatos } from "../src/infrastructure/csv/lector";
 import { cargarCatalogoDesdeDisco } from "../src/infrastructure/csv/repositorio-catalogo-csv";
 import { DOCUMENTOS_LEGALES, leerDocsLegalesDesdeDisco, numeralEnvioGratisPublicado, problemasDocsLegales, revisarEnvioGratisEnDocs } from "../src/infrastructure/legal/legal-md";
 import { fechaDelBuild, modoPruebaEnvioGratis } from "../src/infrastructure/entorno";
+import { previsualizarNegocios } from "../src/infrastructure/compuerta-negocios";
+import { decidirNegocios, VARIABLE_PREVISUALIZAR_NEGOCIOS, VERSION_POLITICA_NEGOCIOS } from "../src/domain/negocios/publicacion";
 import { ANCLA_ENVIO_GRATIS, errorNumeralTerminacion, erroresTerminacion, estadoEnvioGratis, lineaPromocionNoVigente } from "../src/domain/envio/envio-gratis";
 
 // Next lee .env.local solo; este script corre fuera de Next.
@@ -62,6 +64,19 @@ async function main() {
       revision.errores.forEach((e) => console.warn(`  - ${e}`));
     }
     console.log(`Envío gratis por comunas: encendido desde ${estado.promo.desde} en ${estado.promo.comunas.length} comunas de ${estado.promo.municipio}.`);
+  }
+
+  // Página «Para negocios» (LEG-204): solo con la Política de datos 1.1 publicada, o en una previsualización local.
+  const negocios = decidirNegocios(catalogo.tienda.legal.versionPoliticaDatos, previsualizarNegocios());
+  if (negocios.motivo === "politica-pendiente") {
+    console.log(`Para negocios: NO se publica (version_politica_datos ${catalogo.tienda.legal.versionPoliticaDatos} es anterior a ${VERSION_POLITICA_NEGOCIOS}; LEG-204). Para verla en local: ${VARIABLE_PREVISUALIZAR_NEGOCIOS}=si.`);
+  } else {
+    if (negocios.motivo === "previsualizacion") console.warn(`\n${VARIABLE_PREVISUALIZAR_NEGOCIOS}=si: build de PREVISUALIZACIÓN con /negocios/ abierta (noindex, fuera del sitemap). No se despliega.`);
+    else console.log(`Para negocios: se publica (version_politica_datos ${catalogo.tienda.legal.versionPoliticaDatos}).`);
+    // El aviso de privacidad del formulario y el botón de correo nombran estos datos; sin ellos la página no se publica incompleta.
+    const v = catalogo.tienda.vendedor;
+    const faltan = ([["razon_social", v.razonSocial], ["nit", v.nit], ["correo_contacto", v.correoContacto]] as const).filter(([, valor]) => !valor).map(([clave]) => clave);
+    if (faltan.length) throw new ErrorDatos([`config.csv: /negocios/ se publica pero faltan ${faltan.join(", ")}, que el aviso de privacidad y el botón de correo del formulario nombran (microcopy §11.7).`]);
   }
 
   const cliente = crearClienteSanity();

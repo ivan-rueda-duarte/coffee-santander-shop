@@ -1,23 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, type ReactNode, type SelectHTMLAttributes } from "react";
-import { ANCLA_ENVIO_GRATIS, aplicaAlMunicipio, ayudaCampoComuna, ayudaComunaElegida, comunaCubierta, comunasAlfabeticas, OPCION_OTRA_COMUNA, TEXTOS_ENVIO_GRATIS } from "@/domain/envio/envio-gratis";
+import { useMemo } from "react";
+import { aplicaAlMunicipio } from "@/domain/envio/envio-gratis";
 import type { PromocionEnvioGratis } from "@/domain/envio/tipos";
 import { DOCUMENTO_OBLIGATORIO, MAX_DOCUMENTO, MAX_INDICACIONES, TIPOS_DOCUMENTO, type FinalidadDocumento, type TipoDocumento } from "@/domain/pedido/envio";
 import { TEXTOS_PAGO } from "@/domain/pedido/tienda";
-import divipolaCrudo from "@/data/divipola.json";
-import { IconoAlerta, IconoChevron } from "../marca/iconos";
+import { Campo, CampoComuna, DEPARTAMENTOS, entrada, SelectSuperpuesto } from "../formularios/campos";
 
-interface Departamento {
-  codigo: string;
-  nombre: string;
-  municipios: { codigo: string; nombre: string }[];
-}
-export const DEPARTAMENTOS = (divipolaCrudo as { departamentos: Departamento[] }).departamentos;
-
-/** Nombre del departamento → código DIVIPOLA («Santander» → «68»), para validar el código postal. */
-export const CODIGOS_DEPARTAMENTO: Readonly<Record<string, string>> = Object.fromEntries(DEPARTAMENTOS.map((d) => [d.nombre, d.codigo]));
+// El flujo del pedido importa estas dos constantes de aquí desde antes de compartir los campos.
+export { CODIGOS_DEPARTAMENTO, DEPARTAMENTOS } from "../formularios/campos";
 
 /** Textos exactos de docs/legal/microcopy-legal.md §4.1 y §4.2. */
 const ETIQUETA_TIPO_DOCUMENTO: Record<TipoDocumento, string> = {
@@ -65,55 +56,6 @@ export const ENVIO_VACIO: ValoresEnvio = {
   indicaciones: "",
 };
 
-const entrada = "mt-1 w-full rounded-md border border-line-strong bg-surface-raised px-3 py-3 text-base text-ink placeholder:text-ink-muted/70 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-inset aria-[invalid=true]:ring-danger";
-
-/** `entrada` sin margen ni color de texto: el texto visible lo pinta un <span> encima (QA-002). */
-const entradaSuperpuesta = `${entrada.replace("mt-1 ", "").replace(" text-ink ", " ").replace(" px-3 ", " pl-4 ")} col-start-1 row-start-1 appearance-none pr-10 text-transparent forced-colors:text-[CanvasText] [&>option]:text-ink`;
-
-/**
- * QA-002 / QA-005: un <select> nativo no parte líneas y corta las opciones largas («Permiso por Protección
- * Temporal (PPT)», «Archipiélago de San Andrés, Providencia y Santa Catalina»). El texto visible lo pinta un
- * <span> (aria-hidden) en la misma celda de la rejilla, que sí parte líneas y da la altura; el select conserva
- * el valor, el foco y la lectura para lectores de pantalla. Como la flecha nativa toma el color del texto
- * (transparente), el select va sin apariencia nativa y la flecha es un IconoChevron. Con colores forzados el
- * span se oculta y se ve el texto nativo del select. Los textos de las opciones no cambian.
- */
-function SelectSuperpuesto({ textoVisible, disabled, children, ...rest }: Omit<SelectHTMLAttributes<HTMLSelectElement>, "className"> & { textoVisible: string }) {
-  const tinta = disabled ? "text-ink-muted" : "text-ink";
-  return (
-    <div className="mt-1 grid">
-      <select {...rest} disabled={disabled} className={entradaSuperpuesta}>
-        {children}
-      </select>
-      <span aria-hidden="true" className={`pointer-events-none col-start-1 row-start-1 self-center border border-transparent py-3 pl-4 pr-10 text-base forced-colors:hidden ${tinta}`}>
-        {textoVisible}
-      </span>
-      <IconoChevron width={16} height={16} className={`pointer-events-none col-start-1 row-start-1 mr-3 self-center justify-self-end ${tinta}`} />
-    </div>
-  );
-}
-
-/** `ayudaFija`: la ayuda sigue visible junto al error (cuando trae un enlace que sirve para corregirlo). */
-function Campo({ id, etiqueta, error, ayuda, ayudaFija, opcional, children }: { id: string; etiqueta: string; error?: string; ayuda?: ReactNode; ayudaFija?: boolean; opcional?: boolean; children: ReactNode }) {
-  return (
-    <div>
-      <label htmlFor={id} className="text-sm font-bold">
-        {etiqueta}
-        {opcional && <span className="font-medium text-ink-muted"> (opcional)</span>}
-      </label>
-      {children}
-      {ayuda && (!error || ayudaFija) && <p id={`${id}-ayuda`} className="caption mt-1 text-ink-muted">{ayuda}</p>}
-      {error && (
-        // M9: texto en tinta con ícono; la grana solo en el borde del campo y en el ícono.
-        <p id={`${id}-error`} className="ds-error mt-1">
-          <IconoAlerta className="ds-error__icon" />
-          <span>{error}</span>
-        </p>
-      )}
-    </div>
-  );
-}
-
 export function FormularioEnvio({
   valores,
   errores,
@@ -129,7 +71,6 @@ export function FormularioEnvio({
   const documentoObligatorio = DOCUMENTO_OBLIGATORIO !== false;
   // Campo «Comuna» (diseño 2026-11-09 §1; microcopy §8.2): solo con el municipio de la promoción.
   const conComuna = aplicaAlMunicipio(envioGratis, valores.departamento, valores.municipio);
-  const comunaElegida = conComuna ? comunaCubierta(valores, envioGratis) : null;
   const municipios = useMemo(() => DEPARTAMENTOS.find((d) => d.nombre === valores.departamento)?.municipios ?? [], [valores.departamento]);
   /** Campos sin «(opcional)» (decisión 2026-11-04). aria-required y no `required`: la validación es propia y sin globos del navegador. */
   const obligatorios = new Set<keyof ValoresEnvio>(["nombre", "celular", "departamento", "municipio", "direccion", ...(documentoObligatorio ? (["tipoDocumento", "numeroDocumento"] as const) : [])]);
@@ -208,44 +149,8 @@ export function FormularioEnvio({
           ))}
         </SelectSuperpuesto>
       </Campo>
-      {conComuna && (
-        // Aparece solo con opacidad (150 ms, ease-out) y sin transición con prefers-reduced-motion. Sin error: es opcional.
-        <div className="motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out motion-safe:starting:opacity-0" data-testid="campo-comuna">
-          <Campo
-            id="comuna"
-            etiqueta={TEXTOS_ENVIO_GRATIS.etiquetaCampo}
-            opcional
-            ayudaFija
-            ayuda={
-              <>
-                {comunaElegida ? ayudaComunaElegida(comunaElegida) : ayudaCampoComuna(envioGratis)}{" "}
-                <Link className="underline underline-offset-4" href={`/envios/#${ANCLA_ENVIO_GRATIS}`} target="_blank" rel="noopener noreferrer">
-                  {TEXTOS_ENVIO_GRATIS.enlaceCondiciones}
-                </Link>
-              </>
-            }
-          >
-            <SelectSuperpuesto
-              {...propsSelect("comuna", true)}
-              aria-invalid={undefined}
-              autoComplete="off"
-              textoVisible={comunaElegida ?? (valores.comuna === OPCION_OTRA_COMUNA ? TEXTOS_ENVIO_GRATIS.otraComuna : TEXTOS_ENVIO_GRATIS.primeraOpcion)}
-            >
-              <option value="">{TEXTOS_ENVIO_GRATIS.primeraOpcion}</option>
-              {comunasAlfabeticas(envioGratis).map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-              <option value={OPCION_OTRA_COMUNA}>{TEXTOS_ENVIO_GRATIS.otraComuna}</option>
-            </SelectSuperpuesto>
-          </Campo>
-          <details className="caption mt-0 text-ink-muted" data-testid="como-consultar-comuna">
-            <summary className="cursor-pointer py-3.5 underline underline-offset-4">Cómo consulto de qué comuna soy</summary>
-            <span className="mt-1 block">Escríbenos tu dirección por WhatsApp y te decimos a qué comuna pertenece.</span>
-          </details>
-        </div>
-      )}
+      {/* Campo «Comuna» (diseño 2026-11-09 §1; microcopy §8.2): solo con el municipio de la promoción. */}
+      <CampoComuna valor={valores.comuna} envioGratis={envioGratis} departamento={valores.departamento} municipio={valores.municipio} alCambiar={(comuna) => alCambiar({ comuna })} />
       <Campo
         id="codigoPostal"
         etiqueta="Código postal"

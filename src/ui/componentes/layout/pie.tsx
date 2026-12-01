@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RUTA_NEGOCIOS, TEXTOS_NAVEGACION_NEGOCIOS } from "@/domain/negocios/textos";
 import { TEXTOS_PAGO, type ConfigTienda } from "@/domain/pedido/tienda";
 import { leyendaIvaPie } from "@/domain/pedido/iva";
 import { formatearWhatsapp } from "@/domain/pedido/mensaje-whatsapp";
@@ -17,7 +18,8 @@ const LEGALES = [
 export const TEXTO_PIE_ENVIOS =
   "Enviamos a todo Colombia desde Bucaramanga. Ves el valor del envío en tu carrito; en algunos destinos y en pedidos de más de 5 kg te lo confirmamos por WhatsApp antes de que pagues.";
 
-export function Pie({ tienda, anio }: { tienda: ConfigTienda; anio: number }) {
+/** `negocios`: /negocios/ existe en este build (LEG-204); sin ella el pie no la menciona. */
+export function Pie({ tienda, anio, negocios = false }: { tienda: ConfigTienda; anio: number; negocios?: boolean }) {
   const v = tienda.vendedor;
   return (
     <footer data-theme="dark">
@@ -48,6 +50,16 @@ export function Pie({ tienda, anio }: { tienda: ConfigTienda; anio: number }) {
                 </Link>
               </dd>
             </div>
+            {negocios && (
+              <div>
+                <dt className="overline text-eyebrow">{TEXTOS_NAVEGACION_NEGOCIOS.encabezado}</dt>
+                <dd className="mt-1">
+                  <Link href={RUTA_NEGOCIOS} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                    {TEXTOS_NAVEGACION_NEGOCIOS.pie}
+                  </Link>
+                </dd>
+              </div>
+            )}
             <div>
               <dt className="overline text-eyebrow">Pagos</dt>
               <dd className="mt-1 text-ink-muted">{TEXTOS_PAGO.pie}</dd>

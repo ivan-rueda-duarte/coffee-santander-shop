@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { FocusEvent } from "react";
+import { useCatalogo } from "@/ui/hooks/use-catalogo";
 import { useCarrito } from "../carrito/carrito-provider";
 import { IconoBolsa } from "../marca/iconos";
 
@@ -24,6 +25,7 @@ const ENLACES = [
   { href: "/envios/", texto: "Envíos" },
 ];
 
+
 /**
  * QA-027: Chromium no desplaza un contenedor al enfocar un elemento que ya se ve en parte, y «Envíos» quedaba bajo el
  * fundido. Al enfocar un enlace de la tira se desplaza solo lo necesario; scroll-px-6 lo saca del fundido de 24 px.
@@ -42,6 +44,10 @@ function actual(href: string, ruta: string): "page" | undefined {
 
 export function Encabezado() {
   const { totales, abrirCajon } = useCarrito();
+  const { catalogo } = useCatalogo();
+  // «Negocios» va al final: los demás destinos son del consumidor y este es otra audiencia. El enlace llega del servidor solo con
+  // /negocios/ publicada (LEG-204): con la compuerta cerrada, el código del navegador no contiene ni la ruta ni el texto.
+  const enlaces = catalogo.enlaceNegocios ? [...ENLACES, catalogo.enlaceNegocios] : ENLACES;
   const bolsas = totales.bolsas;
   const ruta = usePathname();
   return (
@@ -50,7 +56,7 @@ export function Encabezado() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:gap-4 md:px-8">
           <Marca />
           <nav aria-label="Principal" className="hidden items-center gap-7 text-sm font-semibold text-ink md:flex">
-            {ENLACES.map((e) => (
+            {enlaces.map((e) => (
               <Link key={e.href} href={e.href} aria-current={actual(e.href, ruta)} className="underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2">
                 {e.texto}
               </Link>
@@ -82,7 +88,7 @@ export function Encabezado() {
           <ul
             onFocus={traerALaVista}
             className="flex scroll-px-6 overflow-x-auto overscroll-x-contain px-2 pr-6 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [&::-webkit-scrollbar]:hidden">
-            {ENLACES.map((e) => (
+            {enlaces.map((e) => (
               <li key={e.href}>
                 <Link
                   href={e.href}

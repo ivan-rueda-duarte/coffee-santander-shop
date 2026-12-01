@@ -11,6 +11,12 @@ export interface VistaCatalogo extends Catalogo {
   /** Controles de filtro que tienen sentido con los datos de hoy. */
   filtrosVisibles: Dimension[];
   limites: LimitesCatalogo;
+  /**
+   * Enlace del encabezado a /negocios/ (LEG-204): solo viene cuando la página existe en este build (Política de datos 1.1
+   * publicada o previsualización local). Con la compuerta cerrada la clave ni se serializa, y ni la ruta ni su texto llegan al
+   * navegador. Lo decide la capa app.
+   */
+  enlaceNegocios?: { href: string; texto: string };
 }
 
 export async function obtenerCatalogo(repo: CatalogoRepositorio): Promise<VistaCatalogo> {
