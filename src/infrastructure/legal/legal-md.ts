@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ContenidoLegal, ContenidoRepositorio } from "@/application/puertos";
 import { numeralEnvioGratis, numeralEnvioGratisBorrador, revisarPublicacionEnvioGratis, type RevisionPublicacion } from "@/domain/legal/envio-gratis";
+import { frasesFaltantesPoliticaNegocios } from "@/domain/legal/politica-negocios";
 import { parsearTextoLegal, problemasTextoLegal, valoresTextoLegal, type RotuloLegal } from "@/domain/legal/texto-legal";
 import type { FinEnvioGratis, PromocionEnvioGratis } from "@/domain/envio/tipos";
 import type { BloqueEstructurado } from "@/domain/marca/reglas-texto";
@@ -132,4 +133,9 @@ export function condicionesEnvioGratis(publicado: readonly BloqueEstructurado[],
     if (deBorrador) return deBorrador;
   }
   throw new ErrorDatos([`${CARPETA_LEGAL}/${archivo}: el texto publicado no tiene el numeral «Envío gratis en comunas de Bucaramanga» y config.csv enciende el envío gratis (envio_gratis_desde). Legal publica el numeral 13 ese mismo día (LEG-106, LEG-167).`]);
+}
+
+/** Frases de la finalidad de cotización (LEG-222) que el texto público de la Política de datos no trae. Vacío = trae las tres. */
+export function frasesFaltantesEnPolitica(leer: LeerDocumento, legal: VersionesLegales): string[] {
+  return frasesFaltantesPoliticaNegocios(bloquesPublicados(leer, "privacidad", legal));
 }

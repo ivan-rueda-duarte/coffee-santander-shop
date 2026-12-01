@@ -5,9 +5,10 @@ import { verificarContenido } from "../src/application/casos-uso/verificar-conte
 import { crearClienteSanity, RepositorioContenidoSanity } from "../src/infrastructure/sanity/contenido-sanity";
 import { ErrorDatos } from "../src/infrastructure/csv/lector";
 import { cargarCatalogoDesdeDisco } from "../src/infrastructure/csv/repositorio-catalogo-csv";
-import { DOCUMENTOS_LEGALES, leerDocsLegalesDesdeDisco, numeralEnvioGratisPublicado, problemasDocsLegales, revisarEnvioGratisEnDocs } from "../src/infrastructure/legal/legal-md";
+import { DOCUMENTOS_LEGALES, frasesFaltantesEnPolitica, leerDocsLegalesDesdeDisco, numeralEnvioGratisPublicado, problemasDocsLegales, revisarEnvioGratisEnDocs } from "../src/infrastructure/legal/legal-md";
 import { fechaDelBuild, modoPruebaEnvioGratis } from "../src/infrastructure/entorno";
 import { previsualizarNegocios } from "../src/infrastructure/compuerta-negocios";
+import { errorPoliticaSinNegocios } from "../src/domain/legal/politica-negocios";
 import { decidirNegocios, VARIABLE_PREVISUALIZAR_NEGOCIOS, VERSION_POLITICA_NEGOCIOS } from "../src/domain/negocios/publicacion";
 import { ANCLA_ENVIO_GRATIS, errorNumeralTerminacion, erroresTerminacion, estadoEnvioGratis, lineaPromocionNoVigente } from "../src/domain/envio/envio-gratis";
 
@@ -76,6 +77,11 @@ async function main() {
     // El aviso de privacidad del formulario y el botón de correo nombran estos datos; sin ellos la página no se publica incompleta.
     const v = catalogo.tienda.vendedor;
     const faltan = ([["razon_social", v.razonSocial], ["nit", v.nit], ["correo_contacto", v.correoContacto]] as const).filter(([, valor]) => !valor).map(([clave]) => clave);
+    // LEG-222: abrir la página por la política exige que su texto público declare la finalidad; el número de versión no basta.
+    if (negocios.motivo === "politica") {
+      const sinFinalidad = errorPoliticaSinNegocios(catalogo.tienda.legal.versionPoliticaDatos, frasesFaltantesEnPolitica(leerDocsLegalesDesdeDisco(), catalogo.tienda.legal));
+      if (sinFinalidad) throw new ErrorDatos([sinFinalidad]);
+    }
     if (faltan.length) throw new ErrorDatos([`config.csv: /negocios/ se publica pero faltan ${faltan.join(", ")}, que el aviso de privacidad y el botón de correo del formulario nombran (microcopy §11.7).`]);
   }
 

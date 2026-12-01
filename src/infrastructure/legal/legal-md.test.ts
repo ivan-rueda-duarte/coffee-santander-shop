@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LEGAL_PRUEBA, PROMOCION_PRUEBA } from "@/domain/pruebas/fixtures";
 import { ErrorDatos } from "../csv/lector";
 import { RepositorioContenidoVacio } from "../sanity/contenido-sanity";
-import { cargarLegalDesdeDocs, condicionesEnvioGratis, condicionesEnvioGratisTerminada, conLegalDesdeDocs, DOCUMENTOS_LEGALES, leerDocsLegalesDesdeDisco, numeralEnvioGratisPublicado, problemasDocsLegales, revisarEnvioGratisEnDocs } from "./legal-md";
+import { cargarLegalDesdeDocs, condicionesEnvioGratis, condicionesEnvioGratisTerminada, conLegalDesdeDocs, DOCUMENTOS_LEGALES, frasesFaltantesEnPolitica, leerDocsLegalesDesdeDisco, numeralEnvioGratisPublicado, problemasDocsLegales, revisarEnvioGratisEnDocs } from "./legal-md";
 import { cargarCatalogoDesdeDisco } from "../csv/repositorio-catalogo-csv";
 
 // Estas pruebas leen los documentos reales de docs/legal/ y data/config.csv: si legal deja un marcador
@@ -124,5 +124,24 @@ describe("envío gratis con los documentos de docs/legal/", () => {
   it("terminada: toma el numeral publicado", () => {
     const fin = { desde: PROMO.desde };
     expect(condicionesEnvioGratisTerminada(publicado, leer, fin, false)).toEqual(condicionesEnvioGratis(publicado, leer, PROMO, false));
+  });
+});
+
+describe("finalidad de las solicitudes de cotización en la política pública (LEG-222)", () => {
+  const conTexto = (consumidor: string) => () => `# Política\n\nVersión «Versión 1.1 · vigente desde 2026-12-01»\n\n## Texto para el consumidor\n\n### 1. Algo\n\n${consumidor}\n\n---\n`;
+
+  it("la política 1.0 vigente no trae la finalidad (por eso /negocios/ sigue cerrada)", () => {
+    expect(frasesFaltantesEnPolitica(leer, legal)).toHaveLength(3);
+  });
+  it("una política con el bloque de negocios no echa nada de menos", () => {
+    const texto = [
+      "**Solicitudes de cotización de negocios (página «Para negocios»).** Si nos mandas una solicitud…",
+      "- Las solicitudes de cotización de la página «Para negocios» que no terminan en compra se conservan durante doce (12) meses.",
+      "- En la página «Para negocios» marcas una casilla de autorización, sin marcar.",
+    ].join("\n");
+    expect(frasesFaltantesEnPolitica(conTexto(texto), legal)).toEqual([]);
+  });
+  it("una versión nueva sin el bloque falla aunque el número sea 1.1 o mayor", () => {
+    expect(frasesFaltantesEnPolitica(conTexto("Los pedidos de la tienda…"), { ...legal, versionPoliticaDatos: "1.2" })).toHaveLength(3);
   });
 });
