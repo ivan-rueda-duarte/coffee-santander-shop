@@ -129,7 +129,7 @@ export function ComoPedir({ catalogo, contenido }: { catalogo: VistaCatalogo; co
  */
 export function BloqueNegocios() {
   return (
-    <section aria-labelledby="titulo-negocios-inicio" className="border-t border-line bg-arcilla-50 px-5 py-12 md:px-8 md:py-14" data-testid="bloque-negocios-inicio">
+    <section aria-labelledby="titulo-negocios-inicio" className="border-t border-line bg-arcilla-50 px-5 py-12 md:px-8 md:py-14" data-theme="light" data-testid="bloque-negocios-inicio">
       <div className="mx-auto flex max-w-6xl flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
         <div className="max-w-2xl">
           <h2 id="titulo-negocios-inicio" className="h3 text-ink-title">{TEXTOS_NAVEGACION_NEGOCIOS.inicioTitular}</h2>

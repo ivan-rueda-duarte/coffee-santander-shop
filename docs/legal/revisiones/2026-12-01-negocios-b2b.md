@@ -344,7 +344,7 @@ En el paso Envío del pedido, los textos en «tú» de §8.2 y del celular **no 
 
 | # | Estado tras la verificación |
 |---|---|
-| LEG-204 | **Abierto, Bloqueante para publicar.** La compuerta funciona (V2, con LEG-221 y LEG-222). Falta que el abogado valide la Política 1.1. El borrador completo está listo en `docs/legal/borradores/politica-tratamiento-datos-v1.1.md`, con D-36 = doce (12) meses. El build no lo lee. |
+| LEG-204 | **Cerrado el 2026-12-01.** La Política 1.1, validada por el abogado, se publicó en `politica-tratamiento-datos.md` con `config.csv` en 1.1 y la fecha 2026-12-01, en un solo commit (§P). La compuerta quedó abierta. El borrador `docs/legal/borradores/politica-tratamiento-datos-v1.1.md` es historial. |
 | LEG-205 | **Abierto, Alta.** Plantilla de §11.10 lista (operativa). Falta que el abogado valide la frase de D1 §1 (V7). No bloquea la publicación. Sin la frase, el camino B queda apoyado solo en el resumen con enlace y en el ACEPTO. |
 | LEG-206 | **Cerrado** (P42 a). La página no menciona un régimen propio y remite a los Términos y a `/envios/`. |
 | LEG-207 | **Cerrado en el código** (P46 a). QA confirma en `out/` que no aparecen «$» ni «Gramo a». |
@@ -358,7 +358,7 @@ En el paso Envío del pedido, los textos en «tú» de §8.2 y del celular **no 
 | LEG-215 | **Cumple.** |
 | LEG-216 | **Abierto, operativo.** Regla de seguimiento de §11.10. |
 | LEG-217 | **Abierto, operativo.** Plantilla con vigencia. |
-| LEG-218 | **Resuelto en el borrador 1.1** (D-36 = 12 meses). Se cierra al publicar la 1.1. |
+| LEG-218 | **Cerrado el 2026-12-01** (D-36 = 12 meses, §6 de la Política 1.1 publicada). |
 | LEG-219 | **Cumple.** Sin JSON-LD propio. |
 
 ## V7. Lo que va al abogado

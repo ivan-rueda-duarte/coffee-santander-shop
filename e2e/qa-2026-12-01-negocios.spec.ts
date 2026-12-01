@@ -23,7 +23,10 @@ import { fechaEnLetras, leerConfig } from "./ayudas";
 //   - Build normal (sin variable): solo corre el bloque de la compuerta cerrada.
 
 const PREVISUALIZACION = process.env.NEGOCIOS_PREVISUALIZAR === "si";
-const CERRADA = !PREVISUALIZACION && Number.parseFloat(leerConfig("version_politica_datos")) < 1.1;
+const POLITICA_VIGENTE = Number.parseFloat(leerConfig("version_politica_datos")) >= 1.1;
+const CERRADA = !PREVISUALIZACION && !POLITICA_VIGENTE;
+/** La página existe en el build: previsualización local o Política de datos 1.1 publicada (compuerta abierta, LEG-204). */
+const ABIERTA = PREVISUALIZACION || POLITICA_VIGENTE;
 const RUTA = "/negocios/";
 const WA = () => leerConfig("whatsapp");
 const WA_FORMATO = () => WA().replace(/^(57)(\d{3})(\d{3})(\d{4})$/, "+$1 $2 $3 $4");
@@ -158,8 +161,8 @@ async function textoWhatsapp(page: Page): Promise<string> {
 // ---------------------------------------------------------------------------------------------------------------------
 // 1. Previsualización con los datos del repositorio
 // ---------------------------------------------------------------------------------------------------------------------
-test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
-  test.skip(!PREVISUALIZACION, "Solo con NEGOCIOS_PREVISUALIZAR=si");
+test.describe("QA 2026-12-01 · /negocios/", () => {
+  test.skip(!ABIERTA, "Solo con NEGOCIOS_PREVISUALIZAR=si o con la Política de datos 1.1 publicada (version_politica_datos ≥ 1.1)");
 
   test("§11.1 a §11.6: cada texto de la página, letra por letra", async ({ page }) => {
     await page.goto(RUTA);
@@ -475,7 +478,9 @@ test.describe("QA 2026-12-01 · /negocios/ (previsualización)", () => {
     await page.goto(RUTA);
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(ld.join("\n")).not.toMatch(/"(Product|Offer|AggregateOffer|Service|OfferShippingDetails)"|priceRange|aggregateRating|"review"/);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    // noindex solo en la previsualización con la Política anterior a la 1.1; publicada, la página se indexa.
+    if (PREVISUALIZACION && !POLITICA_VIGENTE) await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    else await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     expect(await page.title()).toBe("Café para negocios | De Santander");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Café para negocios");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(

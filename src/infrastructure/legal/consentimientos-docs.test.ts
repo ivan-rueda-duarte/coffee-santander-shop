@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { avisoPrivacidad, avisoPrivacidadCotizacion, casillaCotizacion, casillaDatos, casillaPromocionesCorreo, casillaPromocionesWhatsapp, casillaTerminos } from "@/domain/legal/consentimientos";
@@ -50,23 +50,19 @@ describe("casillas y aviso de privacidad = documento de legal (D2, D5 §6.3)", (
 // abogado (cambio C17; manda sobre el microcopy §11.7). Sección «Casilla del formulario de “Para negocios”» y «Aviso de
 // privacidad del formulario de “Para negocios”».
 //
-// FUENTE: el documento público docs/legal/politica-tratamiento-datos.md cuando ya trae esas secciones (después de publicar la 1.1);
-// mientras no, el borrador validado en docs/legal/borradores/. No hay nada que cambiar a mano al publicar: en cuanto legal pase las
-// dos secciones al documento público, esta prueba pasa a compararse con él. Para forzar una fuente, cambie `RUTA_FUENTE_NEGOCIOS`.
-const ENCABEZADO_CASILLA = "# Casilla del formulario de «Para negocios»";
-const ENCABEZADO_AVISO = "# Aviso de privacidad del formulario de «Para negocios»";
-const RUTA_PUBLICA = join(process.cwd(), "docs/legal/politica-tratamiento-datos.md");
-const RUTA_BORRADOR = join(process.cwd(), "docs/legal/borradores/politica-tratamiento-datos-v1.1.md");
-const publicaTrae = existsSync(RUTA_PUBLICA) && readFileSync(RUTA_PUBLICA, "utf8").includes(ENCABEZADO_CASILLA);
-const RUTA_FUENTE_NEGOCIOS = publicaTrae ? RUTA_PUBLICA : RUTA_BORRADOR;
+// FUENTE: el documento público docs/legal/politica-tratamiento-datos.md, que trae esas dos secciones desde la publicación de la
+// 1.1 (2026-12-01). El borrador de docs/legal/borradores/ quedó como historial y esta prueba ya no lo lee.
+const ENCABEZADO_CASILLA = "## Casilla del formulario de «Para negocios»";
+const ENCABEZADO_AVISO = "## Aviso de privacidad del formulario de «Para negocios»";
+const RUTA_FUENTE_NEGOCIOS = join(process.cwd(), "docs/legal/politica-tratamiento-datos.md");
 const mdNegocios = readFileSync(RUTA_FUENTE_NEGOCIOS, "utf8");
 
-/** Líneas de una sección «# …» hasta el siguiente encabezado de primer nivel (o el final). */
+/** Líneas de una sección «## …» hasta el siguiente encabezado de primer o segundo nivel (o el final). */
 function seccionNegocios(encabezado: string): string[] {
   const lineas = mdNegocios.split(/\r?\n/);
   const inicio = lineas.findIndex((l) => l.trim() === encabezado);
   if (inicio === -1) throw new Error(`${RUTA_FUENTE_NEGOCIOS}: no tiene la sección «${encabezado}».`);
-  const fin = lineas.findIndex((l, i) => i > inicio && /^# /.test(l));
+  const fin = lineas.findIndex((l, i) => i > inicio && /^#{1,2} /.test(l));
   return lineas.slice(inicio + 1, fin === -1 ? undefined : fin);
 }
 /** La primera cita «> » de las líneas, con las llaves sustituidas por los valores de config.csv. */
@@ -79,7 +75,7 @@ function citaNegocios(lineas: string[], desde = 0): string {
   return con.replace(/\{([^}]+)\}/g, (llave, clave: string) => (Object.hasOwn(propios, clave) ? propios[clave] : llave));
 }
 
-describe(`formulario de «Para negocios» = Política 1.1 validada (C17; fuente: ${publicaTrae ? "documento público" : "borrador validado"})`, () => {
+describe(`formulario de «Para negocios» = Política 1.1 validada (C17; fuente: documento público)`, () => {
   const casilla = seccionNegocios(ENCABEZADO_CASILLA);
 
   it("casilla de autorización", () => {

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { enviarPorWhatsapp, leerConfig, puntoEnProvincia } from "./ayudas";
+import { DESTINOS_NAVEGACION, enviarPorWhatsapp, leerConfig, NEGOCIOS_ABIERTA, puntoEnProvincia } from "./ayudas";
 
 // Ronda QA 2026-11-18 (cierre de la severidad media): M4, M8 y ficha totalmente agotada (2643d92, 1a0eb04, 1ec9f29,
 // 1117886, fc8b8f8), y verificación de QA-018, QA-025, QA-026 y QA-027 (ff08d1d, 50bb2ca, 25af37b, a131ef3).
@@ -66,11 +66,13 @@ test.describe("M4 · orden, titulares, texto del mapa y fuente", () => {
       const secciones = await page.locator("main section[aria-labelledby]").evaluateAll((ss) =>
         ss.filter((s) => !s.parentElement?.closest("section")).map((s) => ({ id: s.id, titulo: document.getElementById(s.getAttribute("aria-labelledby")!)?.textContent?.trim() })),
       );
-      expect(secciones.map((s) => s.id).slice(1)).toEqual(["mapa", "catalogo", "pedir", "historia"]);
+      // Con /negocios/ publicada (LEG-204) el inicio trae, entre «Cómo pedir» e «Historia», el bloque «¿Compras café para un negocio?» (sin id).
+      expect(secciones.map((s) => s.id).slice(1)).toEqual(["mapa", "catalogo", "pedir", ...(NEGOCIOS_ABIERTA ? [""] : []), "historia"]);
       expect(secciones[0].titulo).toMatch(/^El café que crece/);
       expect(secciones[1].titulo).toBe("Santander, provincia a provincia");
       expect(secciones[2].titulo).toBe("Elige por provincia");
       expect(secciones[3].titulo).toBe("Cómo pedir");
+      if (NEGOCIOS_ABIERTA) expect(secciones[4].titulo).toBe("¿Compras café para un negocio?");
       // Remate en itálica 400 en los dos titulares (marca v4.1).
       for (const [id, remate] of [["titulo-mapa", "provincia a provincia"], ["titulo-catalogo", "provincia"]]) {
         const em = page.locator(`#${id} em`);
@@ -116,7 +118,7 @@ test.describe("M4 · orden, titulares, texto del mapa y fuente", () => {
       // La navegación sigue el orden de las secciones.
       const nav = page.getByRole("navigation", { name: "Principal" });
       await expect(nav).toHaveCount(1);
-      await expect(nav.getByRole("link")).toHaveText(["Mapa", "Cafés", "Cómo pedir", "Historia", "Envíos"]);
+      await expect(nav.getByRole("link")).toHaveText(DESTINOS_NAVEGACION);
 
       // El botón de la portada sigue yendo al catálogo (salta el mapa).
       await expect(page.locator("main section").first().getByRole("link", { name: "Ver cafés" })).toHaveAttribute("href", /#catalogo$/);

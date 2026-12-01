@@ -6,8 +6,8 @@ medios_pago,transferencia|bre-b
 max_cantidad,20
 version_terminos,1.0
 fecha_terminos,2026-11-17
-version_politica_datos,1.0
-fecha_politica_datos,2026-11-17
+version_politica_datos,1.1
+fecha_politica_datos,2026-12-01
 iva_tarifa,5
 razon_social,De Santander SAS
 nit,902.121.184-8

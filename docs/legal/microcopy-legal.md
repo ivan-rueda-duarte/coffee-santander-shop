@@ -616,7 +616,7 @@ Revisión: `revisiones/2026-11-30-presentacion-2500g.md`.
 
 ## 11. Página «Para negocios» (`/negocios/`) (v1.14; LEG-204 a LEG-219)
 
-Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: `docs/diseno/2026-12-01-negocios-b2b.md`. **Estado:** textos de interfaz revisados por legal. No se publican hasta que la Política de tratamiento de datos v1.1 esté validada por el abogado y salga en el mismo build (LEG-204). *(v1.16)* La Política 1.1 quedó validada por el abogado el 2026-12-01. Se publica en el mismo commit y el mismo build que la página, con la lista de pasos de la revisión v0.3, §P. Las variantes que dependen de una decisión del dueño (P43 a P46) están marcadas.
+Revisión: `revisiones/2026-12-01-negocios-b2b.md`. Especificación de diseño: `docs/diseno/2026-12-01-negocios-b2b.md`. **Estado: publicada el 2026-12-01** con la Política de tratamiento de datos 1.1 (LEG-204 cerrado): textos de interfaz revisados por legal y en el mismo build que la política. *(v1.16)* La Política 1.1 quedó validada por el abogado el 2026-12-01. Se publica en el mismo commit y el mismo build que la página, con la lista de pasos de la revisión v0.3, §P. Las variantes que dependen de una decisión del dueño (P43 a P46) están marcadas.
 
 **Trato.** La página es comercial y va de **usted** (marca v4.1 y diseño §1). La casilla va en primera persona. El bloque del inicio va de **tú**, como el resto de la portada.
 

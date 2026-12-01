@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { enviarPorWhatsapp } from "./ayudas";
+import { DESTINOS_NAVEGACION, enviarPorWhatsapp } from "./ayudas";
 
 // Ronda QA 2026-11-19: verificación de QA-029 (5982339, «fix(estilos): pesos y tamaños de control según marca»).
 // Criterios: docs/diseno/2026-11-18-ux-auditoria-media.md § QA-029, «Entrega para qa-pruebas (QA-029)».
@@ -276,7 +276,7 @@ test.describe("QA-029 · /envios/ (tarjetas por zona)", () => {
 });
 
 test.describe("QA-029 · tira de navegación a 360", () => {
-  test("enlaces en 600 y de 44 px de alto; «Envíos» asoma bajo el fundido sin deslizar", async ({ page }) => {
+  test("enlaces en 600 y de 44 px de alto; el último destino asoma bajo el fundido sin deslizar", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
@@ -293,8 +293,9 @@ test.describe("QA-029 · tira de navegación a 360", () => {
       expect(e.peso, e.texto!).toBe("600");
       expect(e.alto, e.texto!).toBeGreaterThanOrEqual(44);
     }
-    const envios = m.enlaces.at(-1)!;
-    expect(envios.texto).toBe("Envíos");
+    // Con /negocios/ publicada (LEG-204) «Negocios» es el último destino y queda fuera de la tira; «Envíos» sigue siendo el que asoma.
+    expect(m.enlaces.at(-1)!.texto).toBe(DESTINOS_NAVEGACION.at(-1));
+    const envios = m.enlaces.find((e) => e.texto === "Envíos")!;
     // Asoma: empieza dentro de la tira visible y termina fuera (o bajo los 24 px del fundido), lo que indica que hay más.
     expect(envios.izquierda, "«Envíos» empieza dentro de la tira").toBeLessThan(m.derechaTira - 8);
     expect(envios.derecha, "«Envíos» queda cortado o bajo el fundido").toBeGreaterThan(m.derechaTira - 24);

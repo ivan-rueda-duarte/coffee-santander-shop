@@ -1,4 +1,4 @@
-> **Validada por el abogado responsable el 2026-12-01 (A1 a A6; A4 = b).** Versión 1.1. Pendiente solo de la fecha de publicación; hasta entonces no se publica.
+> **Publicada el 2026-12-01 en `politica-tratamiento-datos.md`; desde entonces este archivo es historial.** Validada por el abogado responsable el 2026-12-01 (A1 a A6; A4 = b). Versión 1.1. La prueba `consentimientos-docs.test.ts` ya no lo lee: compara con el documento público.
 
 # Política de tratamiento de datos personales: propuesta de versión 1.1, corregida (para el abogado)
 

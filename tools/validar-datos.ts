@@ -34,7 +34,7 @@ async function main() {
   // Páginas legales publicadas desde docs/legal/ (LEG-084): sin marcadores internos y con la versión de config.csv.
   const problemasLegales = problemasDocsLegales(leerDocsLegalesDesdeDisco(), catalogo.tienda.legal);
   if (problemasLegales.length) throw new ErrorDatos(problemasLegales);
-  console.log(`Documentos legales publicables: ${Object.keys(DOCUMENTOS_LEGALES).length} (versión ${catalogo.tienda.legal.versionTerminos}, vigentes desde ${catalogo.tienda.legal.fechaTerminos}).`);
+  console.log(`Documentos legales publicables: ${Object.keys(DOCUMENTOS_LEGALES).length} (Términos y complementos versión ${catalogo.tienda.legal.versionTerminos}, vigentes desde ${catalogo.tienda.legal.fechaTerminos}; Política de datos versión ${catalogo.tienda.legal.versionPoliticaDatos}, vigente desde ${catalogo.tienda.legal.fechaPoliticaDatos}).`);
 
   // Envío gratis por comunas (microcopy §8): no se enciende sin los documentos versión 2 publicados (LEG-106).
   const promo = catalogo.envios.envioGratis;

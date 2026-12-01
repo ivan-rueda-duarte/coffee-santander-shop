@@ -23,17 +23,30 @@ describe("documentos legales publicados desde docs/legal/", () => {
       expect(c.version).toBe(d.version === "terminos" ? legal.versionTerminos : legal.versionPoliticaDatos);
       expect(c.vigenteDesde).toBe(d.version === "terminos" ? legal.fechaTerminos : legal.fechaPoliticaDatos);
       expect(c.contenido.length).toBeGreaterThan(5);
-      expect(c.contenido[0].tipo).toBe("titulo");
+      // La política 1.1 abre con la nota «Novedades de la versión 1.1» (C18); los demás documentos, con su primer subtítulo.
+      expect(c.contenido[0].tipo).toBe(seccion === "privacidad" ? "parrafo" : "titulo");
+      expect(c.contenido.some((b) => b.tipo === "titulo")).toBe(true);
       const texto = c.contenido.map((b) => b.texto).join("\n");
       expect(texto).not.toMatch(/TODO\(|DECISIÓN|VERIFICAR|<!--|\[|\]|\{|\}|BORRADOR|Notas para el abogado/);
     });
   }
-  it("la versión publicada es la 1.0 vigente desde el 2026-11-17 (paquete del abogado, §0)", () => {
-    expect(legal).toEqual({ versionTerminos: "1.0", fechaTerminos: "2026-11-17", versionPoliticaDatos: "1.0", fechaPoliticaDatos: "2026-11-17" });
+  it("los Términos siguen en la 1.0 del 2026-11-17 y la Política de datos es la 1.1 del 2026-12-01 (LEG-204)", () => {
+    expect(legal).toEqual({ versionTerminos: "1.0", fechaTerminos: "2026-11-17", versionPoliticaDatos: "1.1", fechaPoliticaDatos: "2026-12-01" });
   });
   it("D2 §13 sustituye las llaves con config.csv (LEG-142)", () => {
     const texto = cargarLegalDesdeDocs(leer, legal, "privacidad")!.contenido.map((b) => b.texto).join("\n");
-    expect(texto).toContain("Esta política rige desde el 17 de noviembre de 2026 (versión 1.0).");
+    expect(texto).toContain("Esta política rige desde el 1 de diciembre de 2026 (versión 1.1).");
+  });
+  it("C18: /legal/privacidad/ empieza por la nota «Novedades de la versión 1.1» y no trae negritas ni llaves", () => {
+    const bloques = cargarLegalDesdeDocs(leer, legal, "privacidad")!.contenido;
+    expect(bloques[0].tipo).toBe("parrafo");
+    expect(bloques[0].texto.startsWith("Novedades de la versión 1.1. Agregamos la página «Para negocios»")).toBe(true);
+    expect(bloques[1]).toEqual({ tipo: "titulo", texto: "1. Quién trata tus datos" });
+    expect(bloques.map((b) => b.texto).join("\n")).not.toMatch(/\*|[{}]/);
+  });
+  it("A4 = b: el §7 usa la frase del abogado sobre las condiciones de transmisión y el correo en Gmail", () => {
+    const texto = cargarLegalDesdeDocs(leer, legal, "privacidad")!.contenido.map((b) => b.texto).join("\n");
+    expect(texto).toContain("cuando el servicio lo permite; Google presta el correo con sus propias condiciones de privacidad.");
   });
   it("D3 se publica en /envios/ y D4 sin datos duplicados (LEG-141, LEG-148)", () => {
     expect(DOCUMENTOS_LEGALES["envios-devoluciones"].ruta).toBe("/envios/");
@@ -132,8 +145,11 @@ describe("envío gratis con los documentos de docs/legal/", () => {
 describe("finalidad de las solicitudes de cotización en la política pública (LEG-222)", () => {
   const conTexto = (consumidor: string) => () => `# Política\n\nVersión «Versión 1.1 · vigente desde 2026-12-01»\n\n## Texto para el consumidor\n\n### 1. Algo\n\n${consumidor}\n\n---\n`;
 
-  it("la política 1.0 vigente no trae la finalidad (por eso /negocios/ sigue cerrada)", () => {
-    expect(frasesFaltantesEnPolitica(leer, legal)).toHaveLength(3);
+  it("la política 1.1 vigente trae la finalidad (por eso /negocios/ se publica)", () => {
+    expect(frasesFaltantesEnPolitica(leer, legal)).toEqual([]);
+  });
+  it("la política 1.0 anterior no la traía: el documento sin el bloque deja /negocios/ cerrada", () => {
+    expect(frasesFaltantesEnPolitica(conTexto("Los pedidos de la tienda…"), legal)).toHaveLength(3);
   });
   it("una política con el bloque de negocios no echa nada de menos", () => {
     const texto = [

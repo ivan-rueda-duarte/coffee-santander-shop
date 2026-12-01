@@ -2,10 +2,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { estadoEnvioGratisE2E, fechaEnLetras, leerConfig } from "./ayudas";
 
-// Página «Para negocios» (docs/diseno/2026-12-01-negocios-b2b.md; microcopy §11). Solo corre con la previsualización:
-//   npm run e2e:negocios   (NEGOCIOS_PREVISUALIZAR=si; construye out/ con la página abierta).
-// El build normal no la contiene (ver negocios-cerrado.spec.ts).
+// Página «Para negocios» (docs/diseno/2026-12-01-negocios-b2b.md; microcopy §11). Corre cuando la página está en el build:
+//   - con la previsualización (npm run e2e:negocios, NEGOCIOS_PREVISUALIZAR=si), o
+//   - con la Política de datos 1.1 publicada (version_politica_datos ≥ 1.1 en config.csv; LEG-204), en el build normal.
+// Con la Política anterior a la 1.1 y sin previsualización el build no la contiene (ver negocios-cerrado.spec.ts).
 const PREVISUALIZACION = process.env.NEGOCIOS_PREVISUALIZAR === "si";
+const POLITICA_VIGENTE = Number.parseFloat(leerConfig("version_politica_datos")) >= 1.1;
+const ABIERTA = PREVISUALIZACION || POLITICA_VIGENTE;
 
 const CONSTANCIA = () =>
   `Autorizo el tratamiento de mis datos para responder esta solicitud de cotización, hacerle seguimiento, coordinar la muestra si la pedí y, si compro, atender mi pedido, según la Política de tratamiento de datos v${leerConfig("version_politica_datos")} del ${fechaEnLetras(leerConfig("fecha_politica_datos"))}.`;
@@ -50,8 +53,8 @@ async function capturarMailto(page: Page) {
 }
 const mailtos = (page: Page) => page.evaluate(() => (window as unknown as { __mailto?: string[] }).__mailto ?? []);
 
-test.describe("/negocios/ (previsualización)", () => {
-  test.skip(!PREVISUALIZACION, "Solo con NEGOCIOS_PREVISUALIZAR=si (npm run e2e:negocios)");
+test.describe("/negocios/", () => {
+  test.skip(!ABIERTA, "Solo con NEGOCIOS_PREVISUALIZAR=si (npm run e2e:negocios) o con la Política de datos 1.1 publicada");
 
   test("estructura, textos de legal y navegación", async ({ page }) => {
     const r = await page.goto("/negocios/");
@@ -66,8 +69,9 @@ test.describe("/negocios/ (previsualización)", () => {
     // Navegación: encabezado con aria-current, pie con el enlace.
     await expect(page.getByRole("navigation", { name: "Principal" }).first().getByRole("link", { name: "Negocios" })).toHaveAttribute("aria-current", "page");
     await expect(page.locator("footer").getByRole("link", { name: "Para negocios" })).toHaveAttribute("href", "/negocios/");
-    // Previsualización con la Política 1.0: noindex.
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    // Previsualización con la Política 1.0: noindex. Con la 1.1 publicada la página se indexa.
+    if (PREVISUALIZACION && !POLITICA_VIGENTE) await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    else await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });
 
   test("P44 a y P46 a: solo cafés con NSA, sin precios ni «Gramo a»", async ({ page }) => {
