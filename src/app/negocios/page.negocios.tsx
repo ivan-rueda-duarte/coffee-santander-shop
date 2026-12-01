@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PaginaNegocios() {
   const catalogo = await cargarCatalogo();
-  if (!catalogo.negociosPublicado) throw new Error("/negocios/ se construyó con la compuerta cerrada (LEG-204): next.config.ts no debió incluirla.");
+  if (!catalogo.enlaceNegocios) throw new Error("/negocios/ se construyó con la compuerta cerrada (LEG-204): next.config.ts no debió incluirla.");
   const { tienda } = catalogo;
   const cafes = cafesParaNegocios(catalogo.cafes);
 

@@ -12,7 +12,7 @@ export default async function Inicio() {
       <SeccionMapa catalogo={catalogo} fuente={datosMapa.fuente} />
       <SeccionCatalogo cafes={catalogo.cafes} />
       <ComoPedir catalogo={catalogo} contenido={inicio} />
-      {catalogo.negociosPublicado && <BloqueNegocios />}
+      {catalogo.enlaceNegocios && <BloqueNegocios />}
       <Historia catalogo={catalogo} contenido={historia} />
     </>
   );

@@ -6,6 +6,7 @@ import { finEnvioGratis, promocionActiva } from "@/domain/envio/envio-gratis";
 import { fechaDelBuild } from "@/infrastructure/entorno";
 import { previsualizarNegocios } from "@/infrastructure/compuerta-negocios";
 import { decidirNegocios, type DecisionNegocios } from "@/domain/negocios/publicacion";
+import { RUTA_NEGOCIOS, TEXTOS_NAVEGACION_NEGOCIOS } from "@/domain/negocios/textos";
 import { cargarLegalDesdeDocs, conLegalDesdeDocs, leerDocsLegalesDesdeDisco } from "@/infrastructure/legal/legal-md";
 
 // Se ejecuta en el build (Server Components). Los repositorios se eligen aquí, en la capa app.
@@ -40,7 +41,7 @@ export const cargarCatalogo = cache(async (): Promise<VistaCatalogo> => {
     ...vista,
     municipios: vista.municipios.filter((m) => conCafe.has(m.slug)),
     envios: { ...vista.envios, envioGratis, finEnvioGratis: fin },
-    negociosPublicado: decisionNegocios(vista.tienda.legal.versionPoliticaDatos).publicado,
+    ...(decisionNegocios(vista.tienda.legal.versionPoliticaDatos).publicado ? { enlaceNegocios: { href: RUTA_NEGOCIOS, texto: TEXTOS_NAVEGACION_NEGOCIOS.encabezado } } : {}),
   };
 });
 

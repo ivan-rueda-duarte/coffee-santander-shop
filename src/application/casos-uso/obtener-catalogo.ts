@@ -12,10 +12,11 @@ export interface VistaCatalogo extends Catalogo {
   filtrosVisibles: Dimension[];
   limites: LimitesCatalogo;
   /**
-   * /negocios/ existe en este build (LEG-204): Política de datos 1.1 publicada o previsualización local. Si es false, ningún
-   * enlace, bloque ni entrada del sitemap la menciona. Lo decide la capa app; aquí solo viaja.
+   * Enlace del encabezado a /negocios/ (LEG-204): solo viene cuando la página existe en este build (Política de datos 1.1
+   * publicada o previsualización local). Con la compuerta cerrada la clave ni se serializa, y ni la ruta ni su texto llegan al
+   * navegador. Lo decide la capa app.
    */
-  negociosPublicado: boolean;
+  enlaceNegocios?: { href: string; texto: string };
 }
 
 export async function obtenerCatalogo(repo: CatalogoRepositorio): Promise<VistaCatalogo> {
@@ -26,6 +27,5 @@ export async function obtenerCatalogo(repo: CatalogoRepositorio): Promise<VistaC
     provinciasProximas: provinciasProximas(catalogo),
     filtrosVisibles: [...dimensionesVisibles(catalogo.cafes)],
     limites: limitesCatalogo(catalogo.cafes),
-    negociosPublicado: false,
   };
 }

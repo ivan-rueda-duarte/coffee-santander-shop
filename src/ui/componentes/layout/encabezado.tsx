@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { FocusEvent } from "react";
-import { RUTA_NEGOCIOS, TEXTOS_NAVEGACION_NEGOCIOS } from "@/domain/negocios/textos";
 import { useCatalogo } from "@/ui/hooks/use-catalogo";
 import { useCarrito } from "../carrito/carrito-provider";
 import { IconoBolsa } from "../marca/iconos";
@@ -26,8 +25,6 @@ const ENLACES = [
   { href: "/envios/", texto: "Envíos" },
 ];
 
-/** «Negocios» va al final: los demás destinos son del consumidor y este es otra audiencia. Solo existe con /negocios/ publicada (LEG-204). */
-const ENLACE_NEGOCIOS = { href: RUTA_NEGOCIOS, texto: TEXTOS_NAVEGACION_NEGOCIOS.encabezado };
 
 /**
  * QA-027: Chromium no desplaza un contenedor al enfocar un elemento que ya se ve en parte, y «Envíos» quedaba bajo el
@@ -48,7 +45,9 @@ function actual(href: string, ruta: string): "page" | undefined {
 export function Encabezado() {
   const { totales, abrirCajon } = useCarrito();
   const { catalogo } = useCatalogo();
-  const enlaces = catalogo.negociosPublicado ? [...ENLACES, ENLACE_NEGOCIOS] : ENLACES;
+  // «Negocios» va al final: los demás destinos son del consumidor y este es otra audiencia. El enlace llega del servidor solo con
+  // /negocios/ publicada (LEG-204): con la compuerta cerrada, el código del navegador no contiene ni la ruta ni el texto.
+  const enlaces = catalogo.enlaceNegocios ? [...ENLACES, catalogo.enlaceNegocios] : ENLACES;
   const bolsas = totales.bolsas;
   const ruta = usePathname();
   return (
