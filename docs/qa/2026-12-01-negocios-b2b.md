@@ -60,8 +60,8 @@ Veredicto: **APTO CON OBSERVACIONES para merge.** No hay defectos Bloqueantes ni
 
 | ID | Severidad | Área | Título | Responsable | Estado |
 |---|---|---|---|---|---|
-| QA-042 | Media | Legal visible / promoción | Con la promoción terminada, el bloque de envío de `/negocios/` sigue encabezado por la cifra «Envío gratis» | desarrollador-fullstack (texto: legal-cumplimiento) | Abierto |
-| QA-043 | Baja | Mejora progresiva / accesibilidad | Sin JavaScript, las tarjetas muestran cinco botones «Cotizar…» que no hacen nada | desarrollador-fullstack (diseño decide la forma) | Abierto |
+| QA-042 | Media | Legal visible / promoción | Con la promoción terminada, el bloque de envío de `/negocios/` sigue encabezado por la cifra «Envío gratis» | desarrollador-fullstack (texto: legal-cumplimiento) | Corregido — pendiente verificación |
+| QA-043 | Baja | Mejora progresiva / accesibilidad | Sin JavaScript, las tarjetas muestran cinco botones «Cotizar…» que no hacen nada | desarrollador-fullstack (diseño decide la forma) | Corregido — pendiente verificación |
 
 Siguen abiertos de rondas anteriores, sin relación con este cambio: QA-038, QA-039, QA-040.
 
@@ -73,6 +73,7 @@ Siguen abiertos de rondas anteriores, sin relación con este cambio: QA-038, QA-
 - Resultado obtenido: el número 800 de la cifra (`ds-stat__num`, `TEXTOS_ENVIO_GRATIS.etiqueta`) dice **«Envío gratis»** en grande, y debajo, en letra pequeña, «El envío gratis en siete comunas de Bucaramanga terminó el 30 de noviembre de 2026…». Leída de lejos, la tarjeta anuncia una promoción que ya terminó (Ley 1480, art. 33; LEG-212). En `secciones-negocios.tsx`, `LogisticaNegocios` pinta la misma etiqueta en los dos estados.
 - Evidencia: `docs/qa/capturas/2026-12-01-QA-042-terminada-1280.png`. La prueba es `e2e/qa-2026-12-01-negocios.spec.ts` › «promoción terminada… no «Envío gratis…»», con `E2E_NEG_TERMINADA_URL`. Traza en `test-results/qa-2026-12-01-negocios-QA--53d7c-omuna-salvedad-sin-«Salvo…»-chromium/trace.zip`.
 - Responsable sugerido: desarrollador-fullstack. En el estado terminado, la cifra no debe decir «Envío gratis»: se quita, o se usa la que legal y diseño definan. Este punto está ligado a la desviación «cifra Envío gratis», que legal debe confirmar.
+- **Estado: Corregido — pendiente verificación.** Commit `cb01d5e` (rama `fix/negocios-correcciones`; también LEG-220). Causa raíz: `LogisticaNegocios` reutilizaba `TEXTOS_ENVIO_GRATIS.etiqueta` como cifra grande en los dos estados. Ahora la cifra dice «Siete comunas» (vigente) o «Promoción terminada» (terminada), textos de la microcopy v1.15 §11.5 en `TEXTOS_ENVIO_NEGOCIOS`. Para verificar: la prueba de cierre con `E2E_NEG_TERMINADA_URL`, y que con la promoción vigente la cifra ya no diga «Envío gratis» (también la prueba «bloque de envío gratis…» de `e2e/negocios.spec.ts`).
 
 ### QA-043 — Sin JavaScript, los botones de las tarjetas no hacen nada
 - Severidad: Baja.
@@ -82,6 +83,7 @@ Siguen abiertos de rondas anteriores, sin relación con este cambio: QA-038, QA-
 - Resultado obtenido: quedan visibles 5 `<button>` que no responden («Cotizar para hoteles», «… empresas», «… cafeterías», «… restaurantes», «Cotizar este café»). El usuario sin JavaScript pulsa y no pasa nada.
 - Evidencia: `docs/qa/capturas/2026-12-01-QA-043-sin-js-360.png`. La prueba es `e2e/qa-2026-12-01-negocios.spec.ts` › «sin JavaScript: … ningún botón visible que no haga nada».
 - Responsable sugerido: desarrollador-fullstack, con diseño para elegir entre enlace y ocultar.
+- **Estado: Corregido — pendiente verificación.** Commit `f11c046` (rama `fix/negocios-correcciones`). Causa raíz: los cinco botones dependen de React para preseleccionar el formulario y se pintaban también sin script. Se ocultan con `noscript:hidden!` (el `!` es necesario: `.ds-btn` define `display` fuera de una capa y vencería a la utilidad). Se eligió ocultar y no enlazar a `#cotizar` porque cambiar el rol de `button` a `link` rompería las pruebas que buscan `getByRole("button", { name: "Cotizar…" })` (dos de `negocios.spec.ts`, tres de este informe) y quitaría la activación con Espacio. Sin JavaScript siguen disponibles «Pedir cotización» (ancla a `#cotizar`) y el bloque `<noscript>` con WhatsApp y correo. Si diseño prefiere enlaces, se cambia a `BotonEnlace` y se actualizan esas pruebas. Para verificar: la prueba de cierre «sin JavaScript…».
 
 ## Desviaciones reportadas por el desarrollador (para confirmar por legal o diseño; QA no las trata como defectos)
 
